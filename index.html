@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>chesspvp online</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
@@ -32,6 +33,7 @@
         .font-arcade {
             font-family: var(--font-arcade);
         }
+        #mp-code { user-select: text; -webkit-user-select: text; border-radius: 0; }
 
         /* Full-viewport game canvas */
         #game-canvas {
@@ -380,14 +382,14 @@
         <!-- ==================== LOBBY SCREEN (#lobby-screen) ==================== -->
         <div id="lobby-screen" class="pointer-auto my-auto mx-auto w-full max-w-5xl max-h-[88vh] overflow-y-auto pixel-panel p-3.5 sm:p-5 flex flex-col gap-3 relative">
 
-            <!-- Top Lobby Navigation Bar: Active SINGLEPLAYER + Disabled MULTIPLAYER (COMING SOON) -->
+            <!-- Top Lobby Navigation Bar: SINGLEPLAYER / online MULTIPLAYER -->
             <nav aria-label="Lobby mode navigation" class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-800 pb-2.5">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" id="nav-singleplayer" aria-pressed="true" class="pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-amber-400 text-slate-950">
                         ▶ SINGLEPLAYER
                     </button>
-                    <button type="button" id="nav-multiplayer" disabled aria-disabled="true" tabindex="-1" class="pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-slate-800/80 text-slate-400 border-slate-700 select-none">
-                        🔒 MULTIPLAYER • COMING SOON
+                    <button type="button" id="nav-multiplayer" aria-pressed="false" class="pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-slate-800 text-slate-200 hover:bg-slate-700">
+                        🌐 MULTIPLAYER
                     </button>
                 </div>
                 <span class="text-[8px] sm:text-[9px] text-amber-300/80"><span id="pad-status" class="text-emerald-300"></span> ARCADE LOBBY</span>
@@ -435,6 +437,45 @@
                     <button type="button" id="rand-p2" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🎲 RANDOM P2/AI: OFF</button>
                     <button type="button" id="rand-map" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🗺 RANDOM MAP: OFF</button>
                 </div>
+            </div>
+
+            <!-- Online multiplayer panel (#multiplayer-controls) -->
+            <div id="multiplayer-controls" class="hidden flex flex-col items-center gap-2">
+                <div id="mp-menu" class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" id="mp-quick" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-emerald-400 text-slate-950">⚡ QUICK MATCH</button>
+                    <button type="button" id="mp-create" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-sky-400 text-slate-950">➕ CREATE ROOM</button>
+                    <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1 items-center">
+                        <input id="mp-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" class="w-20 bg-slate-900 text-amber-300 text-center font-arcade text-[9px] py-1.5 outline-none border-2 border-slate-700 focus:border-amber-400 uppercase">
+                        <button type="button" id="mp-join" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-rose-500 text-white">JOIN</button>
+                    </div>
+                </div>
+                <div id="mp-room" class="hidden pixel-box w-full p-2.5 flex flex-col gap-2 text-[8px] sm:text-[9px] leading-relaxed">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-400">ROOM</span>
+                            <span id="mp-room-code" class="font-arcade text-sm sm:text-base text-amber-300 tracking-widest"></span>
+                            <button type="button" id="mp-copy" class="pixel-btn px-2 py-1 bg-slate-800 text-slate-200 hover:bg-slate-700">COPY LINK</button>
+                        </div>
+                        <div id="mp-opp" class="text-slate-300"></div>
+                        <div class="flex items-center gap-2">
+                            <span id="mp-ping" class="text-emerald-300"></span>
+                            <button type="button" id="mp-leave" class="pixel-btn px-2 py-1 bg-rose-600/80 text-white hover:bg-rose-500">LEAVE</button>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
+                            <button type="button" id="mp-bo-1" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950">BO1</button>
+                            <button type="button" id="mp-bo-3" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO3</button>
+                            <button type="button" id="mp-bo-5" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO5</button>
+                        </div>
+                        <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
+                            <button type="button" id="mp-rand-map" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🗺 RANDOM MAP: OFF</button>
+                        </div>
+                    </div>
+                    <div id="mp-host-note" class="text-center text-slate-400 text-[7px] sm:text-[8px]"></div>
+                </div>
+                <div id="mp-status" class="text-[8px] sm:text-[9px] text-amber-300 min-h-[12px] text-center"></div>
+                <div class="text-[7px] sm:text-[8px] text-slate-400 text-center leading-relaxed">ONLINE CONTROLS: WASD MOVE • SPACE JUMP • F ATTACK • G SPECIAL • H BLOCK (ARROWS / K / L / ; ALSO WORK)</div>
             </div>
 
             <!-- Fighters Grid (No stat bars; larger glyphs with minimal top gap) -->
@@ -529,6 +570,13 @@
                 </div>
             </div>
         </div>
+
+        <!-- Online status widgets -->
+        <div id="net-toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-[70] pixel-panel px-4 py-2 text-[9px] sm:text-[10px] text-amber-300 text-center max-w-[90vw]"></div>
+        <div id="net-wait" class="hidden fixed inset-x-0 top-[38%] z-40 flex justify-center pointer-events-none">
+            <div class="pixel-panel px-4 py-3 text-[10px] sm:text-xs text-amber-300 animate-pulse">⏳ WAITING FOR OPPONENT...</div>
+        </div>
+        <div id="net-hud" class="hidden fixed bottom-2 left-3 z-30 text-[8px] text-emerald-300/90 pointer-events-none"></div>
 
     </div>
 
@@ -1111,6 +1159,7 @@
         }
 
         function setPaused(v, silent) {
+            if (NET.room && v) return;   // no pausing an online match
             const changed = paused !== v;
             paused = v;
             Music.setMuffled(v);
@@ -1124,6 +1173,7 @@
         }
 
         function togglePause() {
+            if (NET.room && appState !== 'lobby') return;
             if (appState === 'playing') setPaused(!paused);
             else if (paused) setPaused(false);
             else {
@@ -1132,7 +1182,10 @@
             }
         }
 
-        window.addEventListener('blur', () => { if (appState === 'playing' && !paused) setPaused(true, true); });
+        window.addEventListener('blur', () => {
+            Object.keys(realKeys).forEach(k => { realKeys[k] = false; });
+            if (appState === 'playing' && !paused && !NET.room) setPaused(true, true);
+        });
 
         /* =====================================================================
            GAMEPAD SUPPORT (standard mapping). Pad 1 -> P1, pad 2 -> P2 (PvP only).
@@ -1178,13 +1231,15 @@
 
             const anyStart = pads.some(g => g.buttons[9] && g.buttons[9].pressed);
             if (anyStart && !padStartPrev) {
-                if (appState === 'playing' || paused) togglePause();
+                if (appState === 'playing' || paused) { if (!NET.room) togglePause(); }
                 else if (appState === 'lobby') document.getElementById('fight-btn').click();
                 else if (appState === 'victory' && document.getElementById('game-over-overlay').classList.contains('is-open')) {
                     document.getElementById('btn-rematch').click();
                 }
             }
             padStartPrev = anyStart;
+
+            if (NET.room) { padPrev = [{}, {}]; return; }   // online: pad is sampled by the net layer
 
             for (let pi = 0; pi < 2; pi++) {
                 const gp = (pi === 1 && mode !== 'pvp') ? null : pads[pi];
@@ -1480,7 +1535,10 @@
         let victoryCloseTimeout = null;
 
         const keys = {};
+        const realKeys = {};   // what the player is physically holding (online mode samples this)
         window.addEventListener('keydown', e => {
+            if (e.target && e.target.tagName === 'INPUT') return;   // typing a room code
+            realKeys[e.code] = true;
             if (e.code === 'Escape') {
                 document.getElementById('settings-popup').classList.add('hidden');
                 document.getElementById('controls-popup').classList.add('hidden');
@@ -1499,10 +1557,10 @@
             if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) || e.code === 'Space') {
                 e.preventDefault();
             }
-            if (!keys[e.code] && appState === 'playing' && !paused) handlePress(e.code);
+            if (!keys[e.code] && appState === 'playing' && !paused && !NET.room) handlePress(e.code);
             keys[e.code] = true;
         });
-        window.addEventListener('keyup', e => { keys[e.code] = false; });
+        window.addEventListener('keyup', e => { keys[e.code] = false; realKeys[e.code] = false; });
 
         /* =====================================================================
            SMOOTH GAME! OVERLAY TRANSITION HELPERS (#game-over-overlay)
@@ -1580,7 +1638,7 @@
                         <div class="text-slate-300 text-[8px] leading-relaxed mt-1">${active.desc}</div>
                     </div>
                 </div>
-                <span class="text-[8px] px-2 py-1 bg-slate-800 border border-slate-600 text-slate-300 shrink-0">SLOT: ${pickSlot === 1 ? 'P1' : 'P2 / AI'}</span>
+                <span class="text-[8px] px-2 py-1 bg-slate-800 border border-slate-600 text-slate-300 shrink-0">${NET.room ? 'YOU: ' + (pickSlot === 1 ? 'P1' : 'P2') : 'SLOT: ' + (pickSlot === 1 ? 'P1' : 'P2 / AI')}</span>
             `;
 
             const sg = document.getElementById('stage-grid');
@@ -1635,14 +1693,26 @@
 
         function pickFighter(id) {
             playSfx('click');
+            if (NET.room && NET.inMatch) return;
             if (pickSlot === 1) p1Pick = id;
             else p2Pick = id;
+            if (NET.room) {
+                if (NET.role === 'guest') NET.myReady = false;   // changing fighter cancels READY
+                netSendLobby();
+                mpRefresh();
+            }
             renderLobby();
         }
 
         function pickStage(id) {
+            if (NET.room) {
+                if (NET.role !== 'host') { netToast('ONLY THE HOST PICKS THE MAP'); return; }
+                if (NET.inMatch) return;
+                NET.baseStage = id;
+            }
             playSfx('click');
             stageId = id;
+            if (NET.room) netSendLobby();
             renderLobby();
         }
 
@@ -1690,6 +1760,7 @@
             document.getElementById('fight-btn').addEventListener('click', startMatch);
             document.getElementById('btn-rematch').addEventListener('click', () => {
                 playSfx('click');
+                if (NET.room) { netRematchPressed(); return; }
                 closeVictoryOverlay(() => (series && !series.over) ? startRound() : startMatch());
             });
             document.getElementById('btn-return-lobby').addEventListener('click', () => {
@@ -1713,7 +1784,7 @@
             if (notNearFoe.length) idxs = notNearFoe;
             const fresh = idxs.filter(i => i !== f.lastSpawn);
             if (fresh.length) idxs = fresh;
-            const pick = idxs[Math.floor(Math.random() * idxs.length)];
+            const pick = idxs[Math.floor(simRand() * idxs.length)];
             f.lastSpawn = pick;
             return pts[pick];
         }
@@ -1767,6 +1838,7 @@
         }
 
         function startMatch() {
+            if (NET.tabMP) { netFightPressed(); return; }
             if (randomStage) {
                 const sids = Object.keys(STAGES);
                 const pool = lobbyStage ? sids.filter(i => i !== stageId) : sids;   // rematch: avoid repeating the last map
@@ -1795,6 +1867,7 @@
             if (!series) series = newSeries();
             series.round++;
             series.over = false;
+            if (NET.room) tick = 0;          // online: every round starts from an identical clock
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -1821,6 +1894,7 @@
             let count = 3;
             cdTxt.textContent = count;
             cdTxt.style.color = '#fcd34d';
+            if (NET.room) { netStartLockstep(); return; }   // online: countdown is frame-driven (see netRunFrame)
             countdownInterval = setInterval(() => {
                 count--;
                 if (count > 0) {
@@ -1841,6 +1915,11 @@
         }
 
         function returnToLobby() {
+            if (NET.room && NET.inMatch) {
+                NET.inMatch = false; NET.lockstep = false;
+                netSend({ t: 'quit' });
+                netBackToRoomLobby();
+            }
             if (lobbyStage) { stageId = lobbyStage; lobbyStage = null; renderLobby(); }
             setPaused(false, true);
             if (countdownInterval) {
@@ -1865,6 +1944,10 @@
             document.getElementById('hud-p2-tag').textContent = mode === 'bot'
                 ? (difficulty === 'easy' ? 'CHILL' : difficulty === 'medium' ? 'ARCADE' : 'GM')
                 : 'P2';
+            if (NET.room) {
+                const me = document.getElementById('hud-p' + (NET.slot + 1) + '-name');
+                me.textContent += ' (YOU)';
+            }
         }
 
         /* =====================================================================
@@ -2347,7 +2430,13 @@
            PHYSICS & MATCH LOOP
            ===================================================================== */
         function update() {
+            if (NET.room) { netUpdate(); return; }
             pollGamepads();
+            simStep();
+        }
+
+        // One deterministic 1/60s simulation step (identical on both machines when online)
+        function simStep() {
             if (paused) return;
             tick++;
             if (hitstop > 0) { hitstop--; return; }
@@ -3833,11 +3922,746 @@
             requestAnimationFrame(loop);
         }
 
+        /* =====================================================================
+           ONLINE MULTIPLAYER  (Supabase Realtime: broadcast + presence)
+
+           How it works
+           - Both browsers run the exact same simulation (this game is deterministic
+             apart from respawn picks, which use a shared seeded RNG online).
+           - Only inputs travel over the network: classic delay-based lockstep.
+             Each frame needs both players' inputs; inputs are sampled D frames early
+             (D is picked from the measured ping) so normal latency never stalls.
+           - Every 2 seconds both sides compare a checksum of the game state. If they
+             ever disagree (e.g. different Math.sin rounding across browsers), the guest
+             asks the host for a snapshot and snaps back into sync.
+           - Rooms are plain Realtime channels, so there is nothing to set up in the
+             Supabase dashboard: no tables, no policies.
+           ===================================================================== */
+        const SUPABASE_URL = 'https://soqgtxpcekespdbytmjr.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_UdbK0Z36hj49Akf4rNevRA_Mml0AIqw';
+
+        const NET_BATCH = 3;            // frames of input per message (20 msgs / sec)
+        const NET_CHECK_EVERY = 120;    // frames between desync checks
+        const NET_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        // Key codes that handlePress()/update() read for each slot (slot 0 = P1, slot 1 = P2)
+        const NET_CODES = [
+            { l: 'KeyA', r: 'KeyD', u: 'KeyW', d: 'KeyS', j: 'Space', a: 'KeyF', s: 'KeyG', b: 'KeyH' },
+            { l: 'ArrowLeft', r: 'ArrowRight', u: 'ArrowUp', d: 'ArrowDown', j: 'ArrowUp', a: 'KeyK', s: 'KeyL', b: 'Semicolon' }
+        ];
+
+        const NET = {
+            room: false, tabMP: false, searching: false, pairing: false,
+            client: null, ch: null, qch: null,
+            id: Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4),
+            code: '', role: 'host', slot: 0, quick: false, joined: false, joinTimer: null,
+            oppPresent: false, oppReady: false, myReady: false,
+            inMatch: false, lockstep: false,
+            frame: 0, generated: 0, sent: 0, D: 6,
+            localIn: {}, remoteIn: {}, remoteMax: -1, prevMask: [0, 0],
+            hashes: {}, remoteHashes: {}, resyncWait: false, resyncs: 0,
+            rng: 1, rtt: 0, lastRecv: 0, stall: 0, hudTick: 0,
+            rematch: { me: false, opp: false },
+            baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null
+        };
+
+        const nEl = id => document.getElementById(id);
+
+        /* ---------- tiny helpers ---------- */
+        function netStr32(s) {
+            let h = 0x811c9dc5;
+            for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+            return h >>> 0;
+        }
+
+        function netRandomCode() {
+            let c = '';
+            for (let i = 0; i < 5; i++) c += NET_CODE_CHARS[Math.floor(Math.random() * NET_CODE_CHARS.length)];
+            return c;
+        }
+
+        // Shared seeded RNG (mulberry32). Used for anything that changes gameplay online.
+        function simRand() {
+            if (!NET.room) return Math.random();
+            NET.rng = (NET.rng + 0x6D2B79F5) | 0;
+            let t = NET.rng;
+            t = Math.imul(t ^ (t >>> 15), t | 1);
+            t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+
+        function netToast(msg, ms) {
+            const el = nEl('net-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(NET.toastTimer);
+            NET.toastTimer = setTimeout(() => el.classList.add('hidden'), ms || 2800);
+        }
+
+        function mpStatus(msg) { const el = nEl('mp-status'); if (el) el.textContent = msg || ''; }
+
+        function netSend(payload) {
+            if (!NET.ch) return;
+            try {
+                const r = NET.ch.send({ type: 'broadcast', event: 'm', payload });
+                if (r && r.catch) r.catch(() => {});
+            } catch (err) { /* channel closing */ }
+        }
+
+        function netGetClient() {
+            if (NET.client) return NET.client;
+            if (!window.supabase || !window.supabase.createClient) return null;
+            NET.client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+                realtime: { params: { eventsPerSecond: 60 } },
+                auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+            });
+            return NET.client;
+        }
+
+        /* ---------- lobby UI ---------- */
+        const MP_BTN_ON = 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950';
+        const MP_BTN_OFF = 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+
+        function mpRefresh() {
+            const inRoom = NET.room, host = NET.role === 'host';
+            nEl('mp-menu').classList.toggle('hidden', inRoom);
+            nEl('mp-room').classList.toggle('hidden', !inRoom);
+            nEl('mp-quick').textContent = NET.searching ? '✖ CANCEL SEARCH' : '⚡ QUICK MATCH';
+            nEl('mp-create').disabled = NET.searching;
+            nEl('mp-join').disabled = NET.searching;
+
+            if (inRoom) {
+                nEl('mp-room-code').textContent = NET.quick ? 'QUICK' : NET.code;
+                nEl('mp-copy').classList.toggle('hidden', NET.quick);
+                let txt;
+                if (!NET.oppPresent) txt = 'WAITING FOR OPPONENT...';
+                else if (host) txt = NET.oppReady ? 'OPPONENT READY ✔' : 'OPPONENT IS PICKING...';
+                else txt = NET.myReady ? 'READY ✔ WAITING FOR HOST' : 'PICK A FIGHTER THEN PRESS READY';
+                nEl('mp-opp').textContent = txt;
+                nEl('mp-ping').textContent = NET.rtt ? `${Math.round(NET.rtt)}MS` : '';
+                [1, 3, 5].forEach(n => {
+                    const b = nEl('mp-bo-' + n);
+                    b.className = bestOf === n ? MP_BTN_ON : MP_BTN_OFF;
+                    b.disabled = !host || NET.inMatch;
+                });
+                const rm = nEl('mp-rand-map');
+                rm.textContent = '🗺 RANDOM MAP: ' + (randomStage ? 'ON' : 'OFF');
+                rm.className = randomStage ? MP_BTN_ON : MP_BTN_OFF;
+                rm.disabled = !host || NET.inMatch;
+                nEl('mp-host-note').textContent = host ? 'YOU ARE THE HOST: YOU PICK THE MAP AND SERIES LENGTH' : 'THE HOST PICKS THE MAP AND SERIES LENGTH';
+            }
+
+            const fb = nEl('fight-btn');
+            if (NET.tabMP) {
+                let label, dis = false;
+                if (!inRoom) { label = '🌐 FIND AN OPPONENT FIRST'; dis = true; }
+                else if (NET.inMatch) { label = '⚔ MATCH IN PROGRESS'; dis = true; }
+                else if (!NET.oppPresent) { label = '⏳ WAITING FOR OPPONENT'; dis = true; }
+                else if (host) { label = NET.oppReady ? '▶ FIGHT' : '⏳ WAITING FOR OPPONENT TO READY UP'; dis = !NET.oppReady; }
+                else { label = NET.myReady ? '✖ CANCEL READY' : '✔ READY'; }
+                fb.textContent = label;
+                fb.disabled = dis;
+            } else {
+                fb.textContent = '▶ FIGHT';
+                fb.disabled = false;
+            }
+        }
+
+        const MP_NAV_ON = 'pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-amber-400 text-slate-950';
+        const MP_NAV_OFF = 'pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-slate-800 text-slate-200 hover:bg-slate-700';
+
+        function netShowTab(mp) {
+            NET.tabMP = mp;
+            nEl('singleplayer-controls').classList.toggle('hidden', mp);
+            nEl('multiplayer-controls').classList.toggle('hidden', !mp);
+            nEl('nav-singleplayer').className = mp ? MP_NAV_OFF : MP_NAV_ON;
+            nEl('nav-multiplayer').className = mp ? MP_NAV_ON : MP_NAV_OFF;
+            nEl('nav-singleplayer').setAttribute('aria-pressed', mp ? 'false' : 'true');
+            nEl('nav-multiplayer').setAttribute('aria-pressed', mp ? 'true' : 'false');
+            if (!mp) { netCancelSearch(); netLeaveRoom(); mpStatus(''); }
+            mpRefresh();
+        }
+
+        /* ---------- connection: rooms ---------- */
+        function netCloseChannel() {
+            clearTimeout(NET.joinTimer);
+            if (NET.ch) {
+                const ch = NET.ch;
+                NET.ch = null;
+                try { ch.untrack(); } catch (err) {}
+                try { NET.client.removeChannel(ch); } catch (err) {}
+            }
+        }
+
+        function netCreateRoom() {
+            if (!netGetClient()) { mpStatus('ONLINE SERVICE FAILED TO LOAD. CHECK YOUR CONNECTION.'); return; }
+            netCancelSearch(); netLeaveRoom();
+            netOpenChannel(netRandomCode(), 'host', false);
+        }
+
+        function netJoinRoom(code) {
+            code = (code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (code.length < 4) { mpStatus('ENTER A ROOM CODE'); return; }
+            if (!netGetClient()) { mpStatus('ONLINE SERVICE FAILED TO LOAD. CHECK YOUR CONNECTION.'); return; }
+            netCancelSearch(); netLeaveRoom();
+            netOpenChannel(code, 'guest', false);
+        }
+
+        function netOpenChannel(code, role, quick) {
+            NET.code = code; NET.role = role; NET.slot = role === 'host' ? 0 : 1; NET.quick = quick;
+            NET.joined = false; NET.oppPresent = false;
+            mpStatus(quick ? 'OPPONENT FOUND. CONNECTING...' : (role === 'host' ? 'CREATING ROOM...' : 'JOINING ROOM...'));
+            const ch = NET.client.channel('cp-room-' + code, {
+                config: { broadcast: { self: false, ack: false }, presence: { key: NET.id } }
+            });
+            NET.ch = ch;
+            ch.on('broadcast', { event: 'm' }, e => { if (NET.ch === ch) netOnMsg(e.payload); });
+            ch.on('presence', { event: 'sync' }, () => { if (NET.ch === ch) netOnPresence(); });
+            ch.subscribe(status => {
+                if (NET.ch !== ch) return;
+                if (status === 'SUBSCRIBED') ch.track({ id: NET.id, role, t: Date.now() });
+                else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') netFail('COULD NOT CONNECT TO THE SERVER');
+            });
+            NET.joinTimer = setTimeout(() => {
+                if (NET.ch !== ch) return;
+                if (quick) { if (!NET.oppPresent) netRequeue(); }
+                else if (!NET.joined) netFail('ROOM NOT FOUND');
+            }, quick ? 6000 : 4500);
+        }
+
+        function netFail(msg) {
+            netCancelSearch();
+            netLeaveRoom();
+            mpStatus(msg);
+            netToast(msg);
+        }
+
+        function netRequeue() {
+            // Paired, but the other player never showed up (they cancelled, or we raced): search again
+            const again = NET.searching;
+            netCloseChannel();
+            NET.searching = again;
+            if (again) {
+                mpStatus('SEARCHING FOR AN OPPONENT...');
+                setTimeout(() => { if (NET.searching && !NET.ch && !NET.qch) { NET.searching = false; netQuickMatch(); } }, 300 + Math.random() * 1200);
+            }
+        }
+
+        function netRoster() {
+            if (!NET.ch) return [];
+            return Object.values(NET.ch.presenceState()).flat().filter(p => p && p.id)
+                .sort((a, b) => ((a.role === 'host' ? 0 : 1) - (b.role === 'host' ? 0 : 1)) || (a.t - b.t) || (a.id < b.id ? -1 : 1));
+        }
+
+        function netOnPresence() {
+            const roster = netRoster();
+            const idx = roster.findIndex(p => p.id === NET.id);
+            if (idx < 0) return;
+            if (idx > 1) { netFail('ROOM IS FULL'); return; }
+            const hostHere = roster.some(p => p.role === 'host');
+
+            if (!NET.joined) {
+                if (NET.role === 'guest' && !hostHere) return;      // keep waiting for the host to show up
+                if (NET.quick && roster.length < 2) return;
+                NET.joined = true;
+                netEnterRoom();
+            } else if (NET.role === 'guest' && !hostHere) {
+                netToast('THE HOST CLOSED THE ROOM');
+                netLeaveRoom();
+                return;
+            }
+
+            const opp = roster.slice(0, 2).find(p => p.id !== NET.id);
+            if (opp && !NET.oppPresent) {
+                NET.oppPresent = true;
+                NET.lastRecv = performance.now();
+                netToast('OPPONENT CONNECTED', 1800);
+                netSendLobby();
+                mpStatus('');
+                mpRefresh();
+            } else if (!opp && NET.oppPresent) {
+                netOpponentGone('OPPONENT LEFT');
+            }
+        }
+
+        function netEnterRoom() {
+            clearTimeout(NET.joinTimer);
+            NET.room = true;
+            NET.searching = false;
+            NET.saved = { p1Pick, p2Pick, stageId, bestOf, randomStage, randomP2, mode, pickSlot };
+            mode = 'pvp';
+            pickSlot = NET.slot + 1;
+            if (NET.slot === 1) p2Pick = NET.saved.p1Pick;      // guest brings their usual fighter
+            NET.baseStage = stageId;
+            NET.myReady = false; NET.oppReady = false;
+            NET.rematch = { me: false, opp: false };
+            NET.rtt = 0;
+            clearInterval(NET.pingTimer);
+            NET.pingTimer = setInterval(netPing, 2000);
+            mpStatus('');
+            mpRefresh();
+            renderLobby();
+        }
+
+        function netLeaveRoom() {
+            clearInterval(NET.pingTimer);
+            const wasRoom = NET.room;
+            const wasInMatch = NET.inMatch;
+            if (NET.ch && wasInMatch) netSend({ t: 'quit' });
+            netCloseChannel();
+            NET.room = false; NET.joined = false; NET.lockstep = false; NET.inMatch = false;
+            NET.oppPresent = false; NET.oppReady = false; NET.myReady = false; NET.quick = false;
+            NET.rematch = { me: false, opp: false };
+            nEl('net-wait').classList.add('hidden');
+            nEl('net-hud').classList.add('hidden');
+            if (NET.saved) {
+                const s = NET.saved;
+                NET.saved = null;
+                p1Pick = s.p1Pick; p2Pick = s.p2Pick; stageId = s.stageId; bestOf = s.bestOf;
+                randomStage = s.randomStage; randomP2 = s.randomP2; mode = s.mode; pickSlot = s.pickSlot;
+                window.__quiet = true;
+                try { setBestOf(bestOf); setRandomStage(randomStage); setMode(mode); setPickSlot(pickSlot); } finally { window.__quiet = false; }
+            }
+            if (wasRoom && appState !== 'lobby') returnToLobby();
+            renderLobby();
+            mpRefresh();
+        }
+
+        function netOpponentGone(msg) {
+            const wasInMatch = NET.inMatch;
+            NET.oppPresent = false; NET.oppReady = false;
+            NET.rematch = { me: false, opp: false };
+            NET.lockstep = false; NET.inMatch = false;
+            nEl('net-wait').classList.add('hidden');
+            netToast(msg);
+            if (NET.quick) { netLeaveRoom(); mpStatus(msg); return; }
+            if (wasInMatch || appState !== 'lobby') returnToLobby();
+            netBackToRoomLobby();
+        }
+
+        function netBackToRoomLobby() {
+            NET.myReady = false; NET.oppReady = false;
+            NET.rematch = { me: false, opp: false };
+            nEl('net-wait').classList.add('hidden');
+            if (NET.role === 'host' && NET.baseStage && STAGES[NET.baseStage]) stageId = NET.baseStage;
+            netSendLobby();
+            mpRefresh();
+            renderLobby();
+        }
+
+        /* ---------- connection: quick match ---------- */
+        function netQuickMatch() {
+            if (NET.searching) { netCancelSearch(); mpStatus(''); mpRefresh(); return; }
+            if (!netGetClient()) { mpStatus('ONLINE SERVICE FAILED TO LOAD. CHECK YOUR CONNECTION.'); return; }
+            netLeaveRoom();
+            NET.searching = true;
+            mpStatus('SEARCHING FOR AN OPPONENT...');
+            mpRefresh();
+            const q = NET.client.channel('cp-queue-v1', { config: { presence: { key: NET.id } } });
+            NET.qch = q;
+            q.on('presence', { event: 'sync' }, () => {
+                if (NET.qch !== q || NET.pairing) return;
+                const list = Object.values(q.presenceState()).flat().filter(p => p && p.id)
+                    .sort((a, b) => (a.t - b.t) || (a.id < b.id ? -1 : 1));
+                const i = list.findIndex(p => p.id === NET.id);
+                if (i < 0) return;
+                const a = list[i & ~1], b = list[i | 1];
+                if (!a || !b) return;                 // odd one out: keep waiting
+                NET.pairing = true;
+                const code = 'Q' + netStr32(a.id + b.id).toString(36).toUpperCase().padStart(4, '0').slice(0, 4);
+                const role = a.id === NET.id ? 'host' : 'guest';
+                NET.qch = null;
+                try { q.untrack(); NET.client.removeChannel(q); } catch (err) {}
+                NET.pairing = false;
+                netOpenChannel(code, role, true);
+            });
+            q.subscribe(status => {
+                if (NET.qch !== q) return;
+                if (status === 'SUBSCRIBED') q.track({ id: NET.id, t: Date.now() });
+                else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+                    netCancelSearch();
+                    mpStatus('COULD NOT CONNECT TO THE SERVER');
+                    mpRefresh();
+                }
+            });
+        }
+
+        function netCancelSearch() {
+            if (NET.qch) {
+                const q = NET.qch;
+                NET.qch = null;
+                try { q.untrack(); NET.client.removeChannel(q); } catch (err) {}
+            }
+            if (NET.searching && !NET.room) netCloseChannel();
+            NET.searching = false;
+        }
+
+        /* ---------- messages ---------- */
+        function netSendLobby() {
+            if (!NET.ch) return;
+            if (NET.role === 'host') {
+                netSend({ t: 'lobby', f: p1Pick, st: NET.baseStage || stageId, bo: bestOf, rn: randomStage });
+            } else {
+                netSend({ t: 'lobby', f: p2Pick, rd: NET.myReady });
+            }
+        }
+
+        function netPing() {
+            if (NET.ch && NET.oppPresent) netSend({ t: 'ping', ts: performance.now() });
+        }
+
+        function netOnMsg(p) {
+            if (!p || !NET.room) return;
+            NET.lastRecv = performance.now();
+            switch (p.t) {
+                case 'lobby':
+                    if (NET.inMatch) return;
+                    if (NET.role === 'host') {
+                        if (FIGHTERS[p.f]) p2Pick = p.f;
+                        NET.oppReady = !!p.rd;
+                    } else {
+                        if (FIGHTERS[p.f]) p1Pick = p.f;
+                        if (STAGES[p.st]) { stageId = p.st; NET.baseStage = p.st; }
+                        if ([1, 3, 5].includes(p.bo)) bestOf = p.bo;
+                        randomStage = !!p.rn;
+                    }
+                    mpRefresh();
+                    renderLobby();
+                    break;
+                case 'ping': netSend({ t: 'pong', ts: p.ts }); break;
+                case 'pong': {
+                    const s = performance.now() - p.ts;
+                    NET.rtt = NET.rtt ? NET.rtt * 0.6 + s * 0.4 : s;
+                    mpRefresh();
+                    break;
+                }
+                case 'go': if (NET.role === 'guest') netApplyGo(p.cfg); break;
+                case 'in': {
+                    if (!NET.lockstep) return;
+                    for (let i = 0; i < p.m.length; i++) {
+                        const f = p.f + i;
+                        if (NET.remoteIn[f] === undefined) NET.remoteIn[f] = p.m[i];
+                        if (f > NET.remoteMax) NET.remoteMax = f;
+                    }
+                    break;
+                }
+                case 'cs':
+                    if (!NET.lockstep) return;
+                    NET.remoteHashes[p.f] = p.h;
+                    netCheckHash(p.f);
+                    break;
+                case 'rs':
+                    if (NET.role === 'host' && NET.lockstep) {
+                        netFlush(true);
+                        netSend({ t: 'snap', f: NET.frame, s: netSnapshot() });
+                    }
+                    break;
+                case 'snap':
+                    if (NET.role === 'guest' && NET.lockstep) netApplySnap(p);
+                    break;
+                case 'next':
+                    NET.rematch.opp = true;
+                    netMaybeGo();
+                    break;
+                case 'quit': netRemoteQuit(); break;
+            }
+        }
+
+        function netRemoteQuit() {
+            const wasActive = NET.inMatch || appState !== 'lobby';
+            NET.lockstep = false; NET.inMatch = false;
+            NET.oppReady = false;
+            netToast('OPPONENT LEFT THE MATCH');
+            if (wasActive) returnToLobby();
+            netBackToRoomLobby();
+        }
+
+        /* ---------- starting matches ---------- */
+        function netFightPressed() {
+            if (!NET.room) { netToast('FIND AN OPPONENT FIRST'); return; }
+            if (!NET.oppPresent) { netToast('WAITING FOR AN OPPONENT'); return; }
+            if (NET.inMatch) return;
+            if (NET.role === 'guest') {
+                NET.myReady = !NET.myReady;
+                playSfx('click');
+                netSendLobby();
+                mpRefresh();
+                return;
+            }
+            if (!NET.oppReady) { netToast('OPPONENT IS NOT READY YET'); return; }
+            netHostGo('match');
+        }
+
+        function netHostGo(kind) {
+            let st = kind === 'round' ? stageId : (NET.baseStage || stageId);
+            if (kind === 'match' && randomStage) {
+                const ids = Object.keys(STAGES).filter(i => i !== NET.lastStage);
+                st = ids[Math.floor(Math.random() * ids.length)];
+            }
+            const D = Math.max(5, Math.min(14, Math.ceil((NET.rtt / 2 + 40) / (1000 / 60)) + 1));
+            const cfg = { kind, f0: p1Pick, f1: p2Pick, st, bo: bestOf, D, seed: (Math.random() * 4294967296) >>> 0 };
+            netSend({ t: 'go', cfg });
+            netApplyGo(cfg);
+        }
+
+        function netApplyGo(cfg) {
+            if (!FIGHTERS[cfg.f0] || !FIGHTERS[cfg.f1] || !STAGES[cfg.st]) return;
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+            mode = 'pvp';
+            p1Pick = cfg.f0; p2Pick = cfg.f1; activeP2 = cfg.f1;
+            stageId = cfg.st; bestOf = cfg.bo; lobbyStage = null;
+            NET.D = cfg.D;
+            NET.rng = (cfg.seed >>> 0) || 1;
+            NET.lastStage = cfg.st;
+            NET.inMatch = true;
+            NET.myReady = false; NET.oppReady = false;
+            NET.rematch = { me: false, opp: false };
+            if (cfg.kind === 'match') series = newSeries();
+            mpRefresh();
+            startRound();
+        }
+
+        function netRematchPressed() {
+            if (NET.rematch.me) return;
+            NET.rematch.me = true;
+            const b = nEl('btn-rematch');
+            b.disabled = true;
+            b.textContent = 'WAITING FOR OPPONENT...';
+            netSend({ t: 'next' });
+            netMaybeGo();
+        }
+
+        function netMaybeGo() {
+            if (NET.role !== 'host' || !NET.rematch.me || !NET.rematch.opp || !NET.inMatch) return;
+            netHostGo(series && !series.over ? 'round' : 'match');
+        }
+
+        /* ---------- lockstep ---------- */
+        function netStartLockstep() {
+            NET.frame = 0;
+            NET.localIn = {}; NET.remoteIn = {}; NET.remoteMax = -1;
+            for (let i = 0; i < NET.D; i++) NET.localIn[i] = 0;
+            NET.generated = NET.D; NET.sent = 0;
+            NET.prevMask = [0, 0];
+            NET.hashes = {}; NET.remoteHashes = {};
+            NET.resyncWait = false; NET.stall = 0; NET.hudTick = 0;
+            NET.lastRecv = performance.now();
+            NET.lockstep = true;
+            nEl('net-hud').classList.remove('hidden');
+            netFlush(true);
+        }
+
+        function netInputMask() {
+            const k = realKeys;
+            const gp = getPads()[0];
+            const pad = gp ? readPad(gp) : null;
+            let m = 0;
+            if (k.KeyA || k.ArrowLeft || (pad && pad.left)) m |= 1;
+            if (k.KeyD || k.ArrowRight || (pad && pad.right)) m |= 2;
+            if (k.KeyW || k.ArrowUp || (pad && pad.up)) m |= 4;
+            if (k.KeyS || k.ArrowDown || (pad && pad.down)) m |= 8;
+            if (k.Space || (pad && pad.jump)) m |= 16;
+            if (k.KeyF || k.KeyK || (pad && pad.attack)) m |= 32;
+            if (k.KeyG || k.KeyL || (pad && pad.special)) m |= 64;
+            if (k.KeyH || k.Semicolon || (pad && pad.block)) m |= 128;
+            return m;
+        }
+
+        function netFlush(force) {
+            if (NET.generated - NET.sent >= NET_BATCH || (force && NET.generated > NET.sent)) {
+                const arr = [];
+                for (let i = NET.sent; i < NET.generated; i++) arr.push(NET.localIn[i]);
+                netSend({ t: 'in', f: NET.sent, m: arr });
+                NET.sent = NET.generated;
+            }
+        }
+
+        // Called once per 1/60s step by update() while online
+        function netUpdate() {
+            pollGamepads();                       // lobby / overlay Start button only
+            const now = performance.now();
+            if (NET.lockstep && now - NET.lastRecv > 8000) { netOpponentGone('CONNECTION LOST'); return; }
+
+            if (!NET.lockstep) {
+                // Lobby or end-of-round screen: just let visuals animate
+                if (appState === 'victory') simStep();
+                return;
+            }
+
+            for (let n = 0; n < 2; n++) {
+                while (NET.generated < NET.frame + NET.D) {
+                    NET.localIn[NET.generated] = netInputMask();
+                    NET.generated++;
+                }
+                const f = NET.frame;
+                const theirs = NET.remoteIn[f];
+                if (theirs === undefined) {
+                    netFlush(true);
+                    NET.stall++;
+                    if (NET.stall === 12) nEl('net-wait').classList.remove('hidden');
+                    return;
+                }
+                if (NET.stall) { NET.stall = 0; nEl('net-wait').classList.add('hidden'); }
+                netFlush(false);
+                const mine = NET.localIn[f];
+                netRunFrame(f, NET.slot === 0 ? [mine, theirs] : [theirs, mine]);
+                if (!NET.lockstep) return;
+                // Only run a catch-up frame when the opponent's inputs are well ahead of us
+                if (NET.remoteMax - NET.frame <= NET.D + 3) break;
+            }
+        }
+
+        function netRunFrame(f, masks) {
+            // Frame-driven version of the 3-2-1-GO countdown (650 ms = 39 frames per step)
+            if (appState === 'countdown') {
+                const cdTxt = nEl('countdown-text');
+                if (f === 39) { cdTxt.textContent = '2'; playSfx('count'); }
+                else if (f === 78) { cdTxt.textContent = '1'; playSfx('count'); }
+                else if (f === 117) {
+                    cdTxt.textContent = 'GO!'; cdTxt.style.color = '#38bdf8';
+                    playSfx('go'); appState = 'playing';
+                }
+            }
+            if (f === 156) {
+                nEl('countdown-overlay').classList.add('hidden');
+                nEl('countdown-text').style.color = '#fcd34d';
+            }
+
+            // Feed both players' inputs through the same code paths the keyboard uses
+            for (let s = 0; s < 2; s++) {
+                const m = masks[s], c = NET_CODES[s];
+                keys[c.l] = !!(m & 1); keys[c.r] = !!(m & 2); keys[c.u] = !!(m & 4); keys[c.d] = !!(m & 8);
+                keys[c.b] = !!(m & 128);
+            }
+            if (appState === 'playing') {
+                for (let s = 0; s < 2; s++) {
+                    const edge = masks[s] & ~NET.prevMask[s], c = NET_CODES[s];
+                    if (edge & 16) handlePress(c.j);
+                    if (edge & 8) handlePress(c.d);
+                    if (edge & 32) handlePress(c.a);
+                    if (edge & 64) handlePress(c.s);
+                    if (edge & 128) handlePress(c.b);
+                }
+            }
+            NET.prevMask = masks.slice();
+
+            simStep();
+            NET.frame = f + 1;
+
+            if (appState === 'victory') {
+                NET.lockstep = false;
+                nEl('net-wait').classList.add('hidden');
+                nEl('btn-rematch').disabled = false;
+                return;
+            }
+
+            if ((f + 1) % NET_CHECK_EVERY === 0) {
+                const h = netHash();
+                NET.hashes[f] = h;
+                netSend({ t: 'cs', f, h });
+                netCheckHash(f);
+                const old = f - 900;
+                Object.keys(NET.localIn).forEach(k => { if (+k < old) delete NET.localIn[k]; });
+                Object.keys(NET.remoteIn).forEach(k => { if (+k < old) delete NET.remoteIn[k]; });
+            }
+
+            if (++NET.hudTick % 30 === 0) {
+                nEl('net-hud').textContent = `🌐 ONLINE  ${Math.round(NET.rtt)}MS  DELAY ${NET.D}F` + (NET.resyncs ? `  SYNC x${NET.resyncs}` : '');
+            }
+        }
+
+        /* ---------- desync detection & repair ---------- */
+        function netHash() {
+            let s = tick + '|' + NET.rng + '|' + hitstop + '|' + projectiles.length + '|' + appState;
+            fighters.forEach(f => {
+                s += '|' + [f.x, f.y, f.vx, f.vy, f.shieldEnergy].map(v => v.toFixed(2)).join(',') + ',' +
+                    [f.damage, f.stocks, f.hitstun, f.invuln, f.attackTimer, f.specialCd, f.respawnTimer, f.dashTimer, f.jumpsLeft].join(',');
+            });
+            return netStr32(s);
+        }
+
+        function netCheckHash(f) {
+            const a = NET.hashes[f], b = NET.remoteHashes[f];
+            if (a === undefined || b === undefined) return;
+            delete NET.hashes[f]; delete NET.remoteHashes[f];
+            if (a === b) return;
+            NET.resyncs++;
+            console.warn('[net] desync detected at frame', f, '- resyncing');
+            if (NET.role === 'guest' && !NET.resyncWait) {
+                NET.resyncWait = true;
+                netSend({ t: 'rs', f });
+            }
+        }
+
+        function netSnapshot() {
+            const clone = o => JSON.parse(JSON.stringify(o));
+            return {
+                fighters: fighters.map(f => { const o = Object.assign({}, f); delete o.def; return clone(o); }),
+                projectiles: clone(projectiles),
+                series: clone(series),
+                tick, hitstop, appState, rng: NET.rng, pm: NET.prevMask.slice()
+            };
+        }
+
+        function netApplySnap(p) {
+            const s = p.s;
+            fighters = s.fighters.map(o => Object.assign(o, { def: FIGHTERS[o.id] }));
+            projectiles = s.projectiles;
+            series = s.series;
+            tick = s.tick; hitstop = s.hitstop; appState = s.appState; NET.rng = s.rng;
+            NET.prevMask = s.pm.slice();
+            NET.frame = p.f;
+            Object.keys(NET.hashes).forEach(k => { if (+k >= p.f) delete NET.hashes[k]; });
+            NET.resyncWait = false;
+        }
+
+        /* ---------- wiring ---------- */
+        function netInit() {
+            nEl('nav-multiplayer').addEventListener('click', () => { playSfx('click'); netShowTab(true); });
+            nEl('nav-singleplayer').addEventListener('click', () => netShowTab(false));
+            nEl('mp-quick').addEventListener('click', () => { playSfx('click'); netQuickMatch(); });
+            nEl('mp-create').addEventListener('click', () => { playSfx('click'); netCreateRoom(); });
+            nEl('mp-join').addEventListener('click', () => { playSfx('click'); netJoinRoom(nEl('mp-code').value); });
+            nEl('mp-code').addEventListener('input', e => {
+                e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            });
+            nEl('mp-code').addEventListener('keydown', e => {
+                if (e.code === 'Enter') { e.preventDefault(); netJoinRoom(e.target.value); }
+            });
+            nEl('mp-leave').addEventListener('click', () => { playSfx('click'); netLeaveRoom(); mpStatus(''); });
+            nEl('mp-copy').addEventListener('click', () => {
+                const url = location.origin + location.pathname + '?room=' + NET.code;
+                const done = () => netToast('INVITE LINK COPIED', 1600);
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => netToast(url, 6000));
+                else netToast(url, 6000);
+            });
+            [1, 3, 5].forEach(n => nEl('mp-bo-' + n).addEventListener('click', () => {
+                if (NET.role !== 'host' || NET.inMatch) return;
+                playSfx('click'); bestOf = n; netSendLobby(); mpRefresh();
+            }));
+            nEl('mp-rand-map').addEventListener('click', () => {
+                if (NET.role !== 'host' || NET.inMatch) return;
+                playSfx('click'); randomStage = !randomStage; netSendLobby(); mpRefresh();
+            });
+            window.addEventListener('pagehide', () => { if (NET.ch && NET.inMatch) netSend({ t: 'quit' }); });
+
+            if (!window.supabase) mpStatus('ONLINE SERVICE FAILED TO LOAD. CHECK YOUR CONNECTION.');
+
+            // Invite links: ?room=ABCDE
+            const want = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            if (want) {
+                netShowTab(true);
+                nEl('mp-code').value = want;
+                netJoinRoom(want);
+            }
+        }
+
         window.onload = () => {
             loadSettings();
             buildControlsExtras();
             setTimeout(applySavedUi, 0);
             bindAllButtons();
+            netInit();
             renderLobby();
             loop();
         };
