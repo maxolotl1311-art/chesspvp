@@ -294,6 +294,246 @@
                 animation-duration: 0.01ms !important;
             }
         }
+
+        /* ===== LOBBY REMAKE v2 (full screen) ===== */
+        .ui-layer > div:first-child { position: relative; z-index: 6; }
+        .lobby {
+            --ink: #15100b; --paper: #ecdfc2; --tan: #b9a782; --wood: #241a12; --wood2: #33261b;
+            --red: #d5442f; --gold: #e0a526; --mute: #7a6a4c; --soft: #d8c9a6;
+            position: fixed; inset: 0; z-index: 1; overflow: hidden;
+            display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 33vw, 460px); grid-template-rows: minmax(0, 1fr) auto;
+            background: var(--wood); color: var(--paper);
+        }
+        .lobby, .lobby * { font-family: 'Silkscreen', 'Press Start 2P', monospace; letter-spacing: 0.02em; }
+        .lobby.hidden, .lobby .hidden { display: none !important; }
+        .lobby button { cursor: pointer; color: inherit; background: none; border: 0; }
+        .lobby button:disabled { cursor: not-allowed; }
+
+        /* stage */
+        .stage { grid-column: 1; grid-row: 1; position: relative; overflow: hidden; padding: 62px 36px 0; display: flex; flex-direction: column; min-height: 0; }
+        .lb-title { position: relative; z-index: 2; margin: 0; font-size: clamp(34px, 5.2vw, 70px); font-weight: 700; line-height: .9; text-transform: lowercase; transform: rotate(-2deg); transform-origin: left; text-shadow: 4px 4px 0 #000; }
+        .lb-title em { font-style: normal; font-size: .3em; background: var(--red); color: var(--paper); padding: 3px 8px; margin-left: 12px; vertical-align: middle; text-shadow: none; letter-spacing: .1em; }
+        .floor { position: absolute; left: -15%; right: -15%; bottom: 0; height: 46%; z-index: 0; pointer-events: none;
+            background: repeating-conic-gradient(#4a3624 0% 25%, #2e2117 0% 50%) 50% 0 / 110px 110px;
+            transform: perspective(380px) rotateX(58deg); transform-origin: 50% 100%; }
+        .finfo { position: relative; z-index: 1; flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: clamp(48px, 7vw, 150px); padding-bottom: 6vh; }
+        .fi-text { max-width: clamp(340px, 26vw, 520px); padding-bottom: 4vh; }
+        .fi-slot { font-size: 11px; color: var(--tan); text-transform: lowercase; margin-bottom: 8px; }
+        .fi-name { font-size: clamp(40px, 6.4vw, 92px); line-height: .85; text-transform: lowercase; text-shadow: 5px 5px 0 #000; }
+        .fi-spec { display: inline-block; margin: 14px 0 12px; font-size: 13px; background: var(--red); color: var(--paper); padding: 4px 9px; text-transform: lowercase; }
+        .fi-desc { margin: 0; font-size: 13px; line-height: 1.6; color: var(--tan); }
+        .fi-piece { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; }
+        .fi-glyph { font-size: clamp(130px, 40vh, 380px); line-height: .9; color: var(--paper); font-variant-emoji: text; text-shadow: 8px 8px 0 #000; position: relative; z-index: 1; }
+        .fi-shadow { position: absolute; left: 10%; width: 80%; bottom: -2px; height: 20px; z-index: 0; background: #000; opacity: .5; border-radius: 50%; }
+
+        /* piece strip */
+        .dock { --bw: min(56vw, 1000px); grid-column: 1; grid-row: 2; padding: 0 36px 26px; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+        .dock .sec-title { width: var(--bw); max-width: 100%; }
+        .sec-title { font-size: 12px; color: var(--tan); margin-bottom: 8px; text-transform: lowercase; }
+        .sec-title::first-letter { text-transform: uppercase; }
+        .board { display: grid; grid-template-columns: repeat(6, 1fr); width: var(--bw); max-width: 100%; border: 3px solid var(--ink); box-shadow: 6px 6px 0 #000; }
+        .fcard { position: relative; aspect-ratio: 1 / 1; display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .08s; }
+        .fcard.lt { background: var(--paper); color: var(--ink); }
+        .fcard.dk { background: #6b4f36; color: var(--paper); }
+        .fcard:hover { transform: translateY(-4px); z-index: 2; }
+        .fcard .glyph { font-size: clamp(30px, 4.4vw, 54px); line-height: 1; font-variant-emoji: text; }
+        .fcard .nm { font-size: 11px; text-transform: lowercase; }
+        .fcard .tag { position: absolute; top: 4px; right: 4px; font-size: 9px; padding: 1px 4px; background: var(--ink); color: var(--paper); }
+        .fcard .tag.t2 { background: var(--red); }
+        .fcard.sel-p1 { outline: 4px solid var(--gold); outline-offset: -4px; z-index: 1; }
+        .fcard.sel-p2 { outline: 4px solid var(--red); outline-offset: -4px; z-index: 1; }
+
+        /* paper sheet */
+        .sheet { grid-column: 2; grid-row: 1 / 3; min-height: 0; background: var(--paper); color: var(--ink); border-left: 4px solid var(--ink); display: flex; flex-direction: column; padding: 18px 24px 22px; z-index: 3; }
+        .sheet .sec-title { color: var(--mute); }
+        .lb-tabs { display: flex; align-items: flex-end; justify-content: flex-end; gap: 22px; padding-bottom: 12px; border-bottom: 4px solid var(--ink); margin-bottom: 16px; }
+        .lb-pad { margin-right: auto; font-size: 10px; color: var(--mute); }
+        .lobby .tab { font-size: 20px; padding: 2px 0 4px; color: var(--mute); border-bottom: 4px solid transparent; margin-bottom: -16px; text-transform: lowercase; }
+        .lobby .tab:hover { color: var(--ink); }
+        .lobby .tab.on { color: var(--ink); border-bottom-color: var(--red); }
+        .sheet-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 4px 14px 0; }
+        .arena-t { margin-top: 22px; }
+        .stack { display: flex; flex-direction: column; gap: 12px; }
+        .row { display: flex; flex-direction: column; gap: 5px; }
+        .lab { font-size: 11px; color: var(--mute); }
+        .seg { display: flex; flex-wrap: wrap; border: 2px solid var(--ink); width: fit-content; max-width: 100%; }
+        .chip { font-size: 12px; padding: 7px 11px; border-right: 2px solid var(--ink) !important; }
+        .chip:last-child { border-right: 0 !important; }
+        .chip:hover { background: var(--soft); }
+        .chip.on { background: var(--ink); color: var(--paper); }
+        .chip.on.p1 { background: var(--gold); color: var(--ink); }
+        .chip.on.p2 { background: var(--red); color: var(--paper); }
+        .act { font-size: 13px; padding: 9px 12px; text-align: left; border: 2px solid var(--ink) !important; }
+        .act.grow { flex: 1; }
+        .act:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
+        .act:disabled { opacity: .4; }
+        .act.sm { font-size: 11px; padding: 4px 8px; }
+        .joinrow { display: flex; gap: 8px; }
+        .codein { flex: 1; min-width: 0; background: transparent; border: 0; border-bottom: 3px solid var(--ink); color: var(--ink); font-size: 16px; padding: 4px; outline: none; text-transform: uppercase; }
+        .codein:focus { border-bottom-color: var(--red); }
+        .codein::placeholder { color: var(--mute); text-transform: lowercase; }
+        .box { border: 2px dashed var(--ink); padding: 10px; }
+        .roomtop { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+        .roomcode { font-size: 22px; color: var(--red); letter-spacing: .15em; }
+        .note { font-size: 11px; line-height: 1.5; text-transform: lowercase; }
+        .note.dim { color: var(--mute); }
+        .note.warn { color: var(--red); min-height: 14px; }
+        .note::first-letter { text-transform: uppercase; }
+        .slist { display: flex; flex-direction: column; }
+        .srow { display: flex !important; align-items: center; gap: 10px; text-align: left; font-size: 13px; padding: 9px 2px; border-bottom: 2px solid var(--soft) !important; color: var(--mute) !important; text-transform: lowercase; }
+        .srow i { width: 12px; height: 12px; flex: none; border: 2px solid var(--ink); }
+        .srow:hover { color: var(--ink) !important; }
+        .srow.active { color: var(--ink) !important; }
+        .srow.active::after { content: '<'; margin-left: auto; color: var(--red); }
+        .fightbtn { font-size: clamp(22px, 2.6vw, 30px); padding: 16px; background: var(--red) !important; color: var(--paper) !important; border: 3px solid var(--ink) !important; box-shadow: 5px 5px 0 var(--ink); text-transform: lowercase; transition: transform .08s, box-shadow .08s; }
+        .fightbtn::first-letter { text-transform: uppercase; }
+        .fightbtn:hover:not(:disabled) { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+        .fightbtn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+        .fightbtn:disabled { background: var(--soft) !important; color: var(--mute) !important; box-shadow: none; }
+
+        @media (max-width: 900px) {
+            .lobby { display: block; overflow-y: auto; }
+            .stage { min-height: 62vh; padding: 62px 18px 0; }
+            .dock { padding: 14px 18px 22px; }
+            .sheet { border-left: 0; border-top: 4px solid var(--ink); }
+            .fi-piece { margin-right: 0; }
+            .fi-glyph { font-size: clamp(110px, 28vw, 220px); }
+        }
+
+        /* ===== MOTION ===== */
+        .lobby { --ease: cubic-bezier(.22, 1, .36, 1); --spring: cubic-bezier(.34, 1.56, .64, 1); }
+        .lobby button { transition: transform .18s var(--ease), background-color .2s ease, color .2s ease, box-shadow .2s var(--ease), opacity .2s ease, border-color .2s ease; -webkit-tap-highlight-color: transparent; }
+        .lobby button:not(.fightbtn):not(.fcard):active:not(:disabled) { transform: scale(.94); }
+        .lobby button:focus-visible { outline: 3px solid var(--red); outline-offset: 2px; }
+        @keyframes lb-up { from { opacity: 0; transform: translateY(16px); } }
+        @keyframes lb-rise { from { opacity: 0; transform: translateY(10px); } }
+        @keyframes lb-fade { from { opacity: 0; } }
+        @keyframes lb-sheet { from { opacity: 0; transform: translateX(46px); } }
+        @keyframes lb-titlein { from { opacity: 0; transform: rotate(-2deg) translateX(-50px); } }
+        @keyframes lb-slide { from { opacity: 0; transform: translateX(-28px); } }
+        @keyframes lb-piece { 0% { opacity: 0; transform: translateY(46px) scale(.78) rotate(-9deg); } 100% { opacity: 1; transform: none; } }
+        @keyframes lb-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+        @keyframes lb-shadow { 0%, 100% { transform: scale(1); opacity: .5; } 50% { transform: scale(.82); opacity: .32; } }
+        @keyframes lb-card { from { opacity: 0; transform: translateY(26px) scale(.88); } }
+        @keyframes lb-pop { 0% { transform: scale(.7); } 55% { transform: scale(1.3); } 100% { transform: scale(1.2); } }
+        @keyframes lb-chip { 0% { transform: scale(.9); } 60% { transform: scale(1.07); } 100% { transform: scale(1); } }
+        @keyframes lb-popup { from { opacity: 0; transform: translateY(-8px) scale(.97); } }
+
+        /* screen entrance (replays every time the lobby is shown) */
+        .lobby:not(.hidden) .sheet { animation: lb-sheet .55s var(--ease) both; }
+        .lobby:not(.hidden) .dock .sec-title { animation: lb-up .5s var(--ease) .1s backwards; }
+        .lobby:not(.hidden) .lb-title { animation: lb-titlein .65s var(--ease) backwards, lb-float 4.2s ease-in-out .65s infinite; }
+        .lb-title em { display: inline-block; animation: lb-tag 3.1s ease-in-out .4s infinite; }
+        @keyframes lb-float {
+            0%, 100% { transform: rotate(-2deg) translateY(0); text-shadow: 4px 4px 0 #000; }
+            50% { transform: rotate(-1deg) translateY(-10px); text-shadow: 6px 12px 0 #000; }
+        }
+        @keyframes lb-tag { 0%, 100% { transform: rotate(0deg) translateY(0); } 50% { transform: rotate(3deg) translateY(-5px); } }
+        .lobby:not(.hidden) .floor { animation: lb-fade 1s ease backwards; }
+
+        /* tabs */
+        .lobby .tab { transition: color .2s ease, border-color .3s var(--ease); }
+
+        /* rule chips + mp buttons */
+        .chip.on { animation: lb-chip .32s var(--spring); }
+        .act:active:not(:disabled) { transform: scale(.96); }
+        .stack > * { animation: lb-rise .42s var(--ease) backwards; }
+        .stack > :nth-child(2) { animation-delay: .05s; }
+        .stack > :nth-child(3) { animation-delay: .1s; }
+        .stack > :nth-child(4) { animation-delay: .15s; }
+        .stack > :nth-child(5) { animation-delay: .2s; }
+        .stack > :nth-child(6) { animation-delay: .25s; }
+        .sheet .sec-title, .slist { animation: lb-rise .45s var(--ease) .12s backwards; }
+
+        /* piece cards */
+        .lobby .fcard { transition: transform .3s var(--spring), box-shadow .22s ease, background-color .2s ease; animation: lb-card .55s var(--spring) calc(var(--i, 0) * 65ms + 160ms) backwards; }
+        .lobby .fcard:hover { transform: translateY(-6px); }
+        .lobby .fcard:active { transform: translateY(-2px) scale(.96); }
+        .lobby .fcard .glyph { display: inline-block; transition: transform .3s var(--spring); }
+        .lobby .fcard:hover .glyph { transform: scale(1.14); }
+        .lobby .fcard .tag { opacity: 0; transform: scale(.3); transition: opacity .15s ease, transform .3s var(--spring); }
+        .lobby .fcard .tag.show { opacity: 1; transform: scale(1); }
+        .lobby .fcard.sel-p1, .lobby .fcard.sel-p2 { outline: none; transform: translateY(-9px); z-index: 2; }
+        .lobby .fcard.sel-p1 { box-shadow: inset 0 0 0 4px var(--gold), 0 12px 0 -4px rgba(0, 0, 0, .45); }
+        .lobby .fcard.sel-p2 { box-shadow: inset 0 0 0 4px var(--red), 0 12px 0 -4px rgba(0, 0, 0, .45); }
+        .lobby .fcard.sel-p1 .glyph, .lobby .fcard.sel-p2 .glyph { transform: scale(1.2); animation: lb-pop .4s var(--spring); }
+
+        /* big stage */
+        .fi-slot, .fi-name, .fi-spec, .fi-desc { animation: lb-slide .55s var(--ease) backwards; }
+        .fi-name { animation-delay: .05s; }
+        .fi-spec { animation-delay: .1s; }
+        .fi-desc { animation-delay: .15s; }
+        .fi-piece { animation: lb-bob 3.4s ease-in-out infinite; }
+        .fi-glyph { display: inline-block; transform-origin: 50% 100%; animation: lb-piece .7s var(--spring) backwards; }
+        .fi-shadow { animation: lb-shadow 3.4s ease-in-out infinite; }
+
+        /* arena list */
+        .lobby .srow { transition: padding-left .28s var(--ease), color .2s ease; }
+        .lobby .srow:hover { padding-left: 9px; }
+        .lobby .srow.active { padding-left: 12px; }
+        .srow::after { content: '<'; margin-left: auto; color: var(--red); opacity: 0; transform: translateX(12px); transition: opacity .2s ease, transform .3s var(--spring); }
+        .srow.active::after { opacity: 1; transform: none; }
+        .srow i { transition: transform .3s var(--spring); }
+        .srow.active i { transform: rotate(45deg) scale(1.2); }
+        .srow .sname { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+        .srow .shint { font-size: 9px; line-height: 1.4; opacity: .8; }
+        .srow canvas.sthumb { margin-left: auto; width: 84px; height: 45px; flex: none; border: 2px solid var(--ink); image-rendering: pixelated; opacity: .8; transition: opacity .2s ease; }
+        .srow:hover canvas.sthumb, .srow.active canvas.sthumb { opacity: 1; }
+        .srow.has-thumb::after, .srow.has-thumb.active::after { margin-left: 4px; }
+
+        /* fight button */
+        .lobby .fightbtn { position: relative; overflow: hidden; transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .3s ease, color .3s ease; }
+        .fightbtn::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .28) 50%, transparent 62%); transform: translateX(-130%); transition: transform .7s var(--ease); pointer-events: none; }
+        .fightbtn:hover:not(:disabled)::after { transform: translateX(130%); }
+
+        /* popups */
+        #settings-popup:not(.hidden), #controls-popup:not(.hidden) { animation: lb-popup .24s cubic-bezier(.22, 1, .36, 1); }
+
+        /* ===== MAIN MENU ONLY: settings / ctrl buttons + popups match the lobby palette,
+           and the popups open below the logo instead of covering it ===== */
+        body:has(#lobby-screen:not(.hidden)) #btn-settings, body:has(#lobby-screen:not(.hidden)) #btn-controls {
+            font-family: 'Silkscreen', 'Press Start 2P', monospace; letter-spacing: .04em; text-transform: lowercase;
+            font-size: 12px; padding: 7px 12px; background: #ecdfc2; color: #15100b; backdrop-filter: none;
+            border: 3px solid #15100b; box-shadow: 4px 4px 0 #000; transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, color .15s ease;
+        }
+        body:has(#lobby-screen:not(.hidden)) #btn-settings:hover, body:has(#lobby-screen:not(.hidden)) #btn-controls:hover { background: #d5442f; color: #ecdfc2; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
+        body:has(#lobby-screen:not(.hidden)) #btn-settings:active, body:has(#lobby-screen:not(.hidden)) #btn-controls:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+
+        body:has(#lobby-screen:not(.hidden)) #settings-popup, body:has(#lobby-screen:not(.hidden)) #controls-popup {
+            top: clamp(130px, 18vw, 170px); left: 20px; right: calc(clamp(340px, 33vw, 460px) + 20px); margin-inline: auto;
+            max-width: min(36rem, calc(100vw - clamp(340px, 33vw, 460px) - 40px)); max-height: calc(100vh - clamp(130px, 18vw, 170px) - 20px); overflow-y: auto;
+            font-size: 12px; line-height: 1.7;
+            background: #ecdfc2; color: #15100b; border: 4px solid #15100b; box-shadow: 7px 7px 0 #000;
+            font-family: 'Silkscreen', 'Press Start 2P', monospace;
+        }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup *, body:has(#lobby-screen:not(.hidden)) #controls-popup * { font-family: 'Silkscreen', 'Press Start 2P', monospace; }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup > div:first-child, body:has(#lobby-screen:not(.hidden)) #controls-popup > div:first-child { border-bottom: 4px solid #15100b; }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup .font-arcade, body:has(#lobby-screen:not(.hidden)) #controls-popup .font-arcade { color: #d5442f; text-transform: lowercase; font-size: 16px; }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup #btn-close-settings, body:has(#lobby-screen:not(.hidden)) #controls-popup #btn-close-controls {
+            background: #d5442f; color: #ecdfc2; border: 3px solid #15100b; box-shadow: 3px 3px 0 #000;
+        }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup #btn-close-settings:hover, body:has(#lobby-screen:not(.hidden)) #controls-popup #btn-close-controls:hover { background: #15100b; color: #ecdfc2; }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup .glass {
+            background: #241a12; backdrop-filter: none; border: 3px solid #15100b; box-shadow: 3px 3px 0 #000;
+        }
+        body:has(#lobby-screen:not(.hidden)) #settings-popup .glass:hover { background: #33261b; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup kbd { background: #15100b; color: #ecdfc2; border: 0; padding: 2px 6px; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-sky-400 { color: #1d5f8f; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-rose-400 { color: #d5442f; }
+
+        body:has(#lobby-screen:not(.hidden)) #controls-popup { width: fit-content; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-slate-300 { color: #15100b; border-color: #15100b; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup div.text-amber-300 { color: #8a5a00; }
+        body:has(#lobby-screen:not(.hidden)) #controls-popup .border-slate-800 { border-color: #15100b; border-top-width: 4px; }
+
+        body:has(#lobby-screen:not(.hidden)) #mute-icon, body:has(#lobby-screen:not(.hidden)) #music-icon { display: none; }
+        body:has(#lobby-screen:not(.hidden)) #btn-mute, body:has(#lobby-screen:not(.hidden)) #btn-music { color: #fff4d6; font-size: 14px; text-shadow: 1px 1px 0 #000; }
+
+        body:not(:has(#lobby-screen:not(.hidden))) #settings-popup, body:not(:has(#lobby-screen:not(.hidden))) #controls-popup { z-index: 16; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .lobby *, .lobby *::after { animation: none !important; transition-duration: .01ms !important; }
+        }
     </style>
 </head>
 <body>
@@ -380,117 +620,108 @@
         </div>
 
         <!-- ==================== LOBBY SCREEN (#lobby-screen) ==================== -->
-        <div id="lobby-screen" class="pointer-auto my-auto mx-auto w-full max-w-5xl max-h-[88vh] overflow-y-auto pixel-panel p-3.5 sm:p-5 flex flex-col gap-3 relative">
+        <div id="lobby-screen" class="pointer-auto lobby">
 
-            <!-- Top Lobby Navigation Bar: SINGLEPLAYER / online MULTIPLAYER -->
-            <nav aria-label="Lobby mode navigation" class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-800 pb-2.5">
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="nav-singleplayer" aria-pressed="true" class="pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-amber-400 text-slate-950">
-                        ▶ SINGLEPLAYER
-                    </button>
-                    <button type="button" id="nav-multiplayer" aria-pressed="false" class="pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-slate-800 text-slate-200 hover:bg-slate-700">
-                        🌐 MULTIPLAYER
-                    </button>
-                </div>
-                <span class="text-[8px] sm:text-[9px] text-amber-300/80"><span id="pad-status" class="text-emerald-300"></span> ARCADE LOBBY</span>
-            </nav>
+            <!-- big stage: title + selected piece -->
+            <section class="stage">
+                <h1 class="lb-title">chesspvp<em>online</em></h1>
+                <div class="floor"></div>
+                <div id="fighter-info" class="finfo"></div>
+            </section>
 
-            <!-- Clean Lobby Header (No INSERT COIN header badge/subtitle) -->
-            <div class="text-center py-0.5">
-                <div class="inline-flex items-center gap-2 sm:gap-3">
-                    <svg class="w-7 h-7 sm:w-9 sm:h-9 drop-shadow-[3px_3px_0_#000]" viewBox="0 0 16 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect x="1" y="9" width="14" height="3" fill="#facc15"/>
-                        <rect x="1" y="3" width="2" height="6" fill="#fde047"/>
-                        <rect x="7" y="1" width="2" height="8" fill="#fde047"/>
-                        <rect x="13" y="3" width="2" height="6" fill="#fde047"/>
-                        <rect x="3" y="6" width="4" height="3" fill="#f59e0b"/>
-                        <rect x="9" y="6" width="4" height="3" fill="#f59e0b"/>
-                        <rect x="7" y="9" width="2" height="2" fill="#ef4444"/>
-                    </svg>
-                    <h1 class="arcade-title text-lg sm:text-2xl lg:text-3xl tracking-wider text-yellow-300">
-                        chesspvp online
-                    </h1>
-                </div>
-            </div>
+            <!-- bottom: piece strip -->
+            <section class="dock">
+                <div class="sec-title">Choose your piece</div>
+                <div id="fighter-grid" class="board"></div>
+            </section>
 
-            <!-- Mode, AI Difficulty & Slot Selector Row -->
-            <div id="singleplayer-controls" class="flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
-                <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                    <button type="button" id="mode-bot" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-sky-400 text-slate-950">🤖 1P VS AI</button>
-                    <button type="button" id="mode-pvp" class="pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-slate-800 text-slate-200 hover:bg-slate-700">⚔️ 2P PVP</button>
-                </div>
-                <div id="diff-wrap" class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                    <button type="button" id="diff-easy" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">CHILL</button>
-                    <button type="button" id="diff-medium" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950">ARCADE</button>
-                    <button type="button" id="diff-hard" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">GRANDMASTER</button>
-                </div>
-                <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                    <button type="button" id="slot-p1" class="pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-sky-500/30 text-sky-300 border-sky-400">PICK P1</button>
-                    <button type="button" id="slot-p2" class="pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">PICK P2/AI</button>
-                </div>
-                <div id="bo-wrap" class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                    <button type="button" id="bo-1" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950">BO1</button>
-                    <button type="button" id="bo-3" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO3</button>
-                    <button type="button" id="bo-5" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO5</button>
-                </div>
-                <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                    <button type="button" id="rand-p2" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🎲 RANDOM P2/AI: OFF</button>
-                    <button type="button" id="rand-map" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🗺 RANDOM MAP: OFF</button>
-                </div>
-            </div>
-
-            <!-- Online multiplayer panel (#multiplayer-controls) -->
-            <div id="multiplayer-controls" class="hidden flex flex-col items-center gap-2">
-                <div id="mp-menu" class="flex flex-wrap items-center justify-center gap-2">
-                    <button type="button" id="mp-quick" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-emerald-400 text-slate-950">⚡ QUICK MATCH</button>
-                    <button type="button" id="mp-create" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-sky-400 text-slate-950">➕ CREATE ROOM</button>
-                    <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1 items-center">
-                        <input id="mp-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" class="w-20 bg-slate-900 text-amber-300 text-center font-arcade text-[9px] py-1.5 outline-none border-2 border-slate-700 focus:border-amber-400 uppercase">
-                        <button type="button" id="mp-join" class="pixel-btn px-3 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-rose-500 text-white">JOIN</button>
-                    </div>
-                </div>
-                <div id="mp-room" class="hidden pixel-box w-full p-2.5 flex flex-col gap-2 text-[8px] sm:text-[9px] leading-relaxed">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-400">ROOM</span>
-                            <span id="mp-room-code" class="font-arcade text-sm sm:text-base text-amber-300 tracking-widest"></span>
-                            <button type="button" id="mp-copy" class="pixel-btn px-2 py-1 bg-slate-800 text-slate-200 hover:bg-slate-700">COPY LINK</button>
+            <!-- right: paper sheet -->
+            <aside class="sheet">
+                <nav class="lb-tabs" aria-label="Lobby mode">
+                    <span id="pad-status" class="lb-pad"></span>
+                    <button type="button" id="nav-singleplayer" aria-pressed="true" class="tab on">Offline</button>
+                    <button type="button" id="nav-multiplayer" aria-pressed="false" class="tab">Online</button>
+                </nav>
+                <div class="sheet-scroll">
+                    <div class="sec-title">Rules</div>
+                    <div id="singleplayer-controls" class="stack">
+                        <div class="row"><span class="lab">Opponent</span>
+                            <div class="seg">
+                                <button type="button" id="mode-bot" class="chip on">Vs CPU</button>
+                                <button type="button" id="mode-pvp" class="chip">2 players</button>
+                            </div>
                         </div>
-                        <div id="mp-opp" class="text-slate-300"></div>
-                        <div class="flex items-center gap-2">
-                            <span id="mp-ping" class="text-emerald-300"></span>
-                            <button type="button" id="mp-leave" class="pixel-btn px-2 py-1 bg-rose-600/80 text-white hover:bg-rose-500">LEAVE</button>
+                        <div class="row" id="diff-wrap"><span class="lab">CPU level</span>
+                            <div class="seg">
+                                <button type="button" id="diff-easy" class="chip">Chill</button>
+                                <button type="button" id="diff-medium" class="chip on">Arcade</button>
+                                <button type="button" id="diff-hard" class="chip">Grandmaster</button>
+                            </div>
+                        </div>
+                        <div class="row"><span class="lab">Picking for</span>
+                            <div class="seg">
+                                <button type="button" id="slot-p1" class="chip on p1">Player 1</button>
+                                <button type="button" id="slot-p2" class="chip">Player 2 / CPU</button>
+                            </div>
+                        </div>
+                        <div class="row" id="bo-wrap"><span class="lab">Series</span>
+                            <div class="seg">
+                                <button type="button" id="bo-1" class="chip on">Best of 1</button>
+                                <button type="button" id="bo-3" class="chip">3</button>
+                                <button type="button" id="bo-5" class="chip">5</button>
+                            </div>
+                        </div>
+                        <div class="row"><span class="lab">Shuffle</span>
+                            <div class="seg">
+                                <button type="button" id="rand-p2" class="chip">Random P2: OFF</button>
+                                <button type="button" id="rand-map" class="chip">Random map: OFF</button>
+                            </div>
                         </div>
                     </div>
-                    <div class="flex flex-wrap items-center justify-center gap-2">
-                        <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                            <button type="button" id="mp-bo-1" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950">BO1</button>
-                            <button type="button" id="mp-bo-3" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO3</button>
-                            <button type="button" id="mp-bo-5" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">BO5</button>
+
+                    <div id="multiplayer-controls" class="hidden stack">
+                        <div id="mp-menu" class="stack">
+                            <div class="joinrow">
+                                <button type="button" id="mp-quick" class="act grow">Quick match</button>
+                                <button type="button" id="mp-create" class="act grow">Create room</button>
+                            </div>
+                            <div class="joinrow">
+                                <input id="mp-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="room code" class="codein">
+                                <button type="button" id="mp-join" class="act">Join</button>
+                            </div>
                         </div>
-                        <div class="flex bg-slate-950 p-1 border-2 border-slate-700 gap-1">
-                            <button type="button" id="mp-rand-map" class="pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300">🗺 RANDOM MAP: OFF</button>
+                        <div id="mp-room" class="hidden box stack">
+                            <div class="roomtop">
+                                <span class="lab">Room</span>
+                                <span id="mp-room-code" class="roomcode"></span>
+                                <button type="button" id="mp-copy" class="act sm">Copy link</button>
+                            </div>
+                            <div id="mp-opp" class="note"></div>
+                            <div class="roomtop">
+                                <span id="mp-ping" class="note"></span>
+                                <button type="button" id="mp-leave" class="act sm">Leave</button>
+                            </div>
+                            <div class="row"><span class="lab">Series</span>
+                                <div class="seg">
+                                    <button type="button" id="mp-bo-1" class="chip on">Best of 1</button>
+                                    <button type="button" id="mp-bo-3" class="chip">3</button>
+                                    <button type="button" id="mp-bo-5" class="chip">5</button>
+                                </div>
+                            </div>
+                            <div class="row"><span class="lab">Map</span>
+                                <div class="seg"><button type="button" id="mp-rand-map" class="chip">Random map: OFF</button></div>
+                            </div>
+                            <div id="mp-host-note" class="note dim"></div>
                         </div>
+                        <div id="mp-status" class="note warn"></div>
+                        <div class="note dim">WASD move, space jump, F attack, G special, H block. Arrows + K / L / ; work too.</div>
                     </div>
-                    <div id="mp-host-note" class="text-center text-slate-400 text-[7px] sm:text-[8px]"></div>
+
+                    <div class="sec-title arena-t">Arena</div>
+                    <div id="stage-grid" class="slist"></div>
                 </div>
-                <div id="mp-status" class="text-[8px] sm:text-[9px] text-amber-300 min-h-[12px] text-center"></div>
-                <div class="text-[7px] sm:text-[8px] text-slate-400 text-center leading-relaxed">ONLINE CONTROLS: WASD MOVE • SPACE JUMP • F ATTACK • G SPECIAL • H BLOCK (ARROWS / K / L / ; ALSO WORK)</div>
-            </div>
-
-            <!-- Fighters Grid (No stat bars; larger glyphs with minimal top gap) -->
-            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="fighter-grid"></div>
-
-            <!-- Selected Fighter Info Strip -->
-            <div id="fighter-info" class="pixel-box p-2.5 sm:p-3 flex flex-wrap items-center justify-between gap-2 text-[8px] sm:text-[9px] leading-relaxed"></div>
-
-            <!-- Stage Grid -->
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="stage-grid"></div>
-
-            <!-- Start Button (#fight-btn) -->
-            <button type="button" id="fight-btn" class="pixel-btn w-full py-3 font-arcade text-sm sm:text-lg tracking-widest text-slate-950 bg-gradient-to-b from-yellow-300 to-amber-500 hover:brightness-110">
-                ▶ FIGHT
-            </button>
+                <button type="button" id="fight-btn" class="fightbtn">Fight</button>
+            </aside>
         </div>
 
         <!-- ==================== ACTIVE MATCH SCREEN (#match-screen) ==================== -->
@@ -549,6 +780,11 @@
         <div id="pause-overlay" class="hidden pointer-auto fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4" aria-hidden="true">
             <div class="pixel-panel p-4 sm:p-5 max-w-xl w-full max-h-[92vh] overflow-y-auto text-[9px] sm:text-[10px] leading-relaxed space-y-4">
                 <div class="text-center font-arcade text-xl sm:text-2xl text-amber-300 drop-shadow-[4px_4px_0_#000]">PAUSED</div>
+                <div id="pause-map" class="border-2 border-slate-700 bg-slate-900/70 p-3 space-y-2">
+                    <div class="text-slate-400">THIS ARENA</div>
+                    <div id="pause-map-name" class="text-amber-300"></div>
+                    <div id="pause-map-tip" class="text-slate-300 leading-relaxed"></div>
+                </div>
                 <div id="pause-controls" class="space-y-3"></div>
                 <div class="flex flex-col sm:flex-row gap-3">
                     <button type="button" id="btn-resume" class="pixel-btn flex-1 py-3 font-arcade text-xs bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 hover:brightness-110">RESUME (P)</button>
@@ -602,12 +838,82 @@
             document.getElementById('mute-state').textContent = isMuted ? 'OFF' : 'ON';
         }
 
+        /* ---- Zugzwang Ruins sounds (noise + layered oscillators, still no audio files) ---- */
+        let _noiseBuf = null;
+        function noiseBuffer(ac) {
+            if (!_noiseBuf || _noiseBuf.sampleRate !== ac.sampleRate) {
+                _noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+                const d = _noiseBuf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+            }
+            return _noiseBuf;
+        }
+        // one filtered noise burst: freq sweeps f0 -> f1 while the volume decays
+        function noiseHit(ac, t, dur, vol, type, f0, f1, q) {
+            const src = ac.createBufferSource(); src.buffer = noiseBuffer(ac);
+            const fl = ac.createBiquadFilter(); fl.type = type; fl.Q.value = q || 1;
+            fl.frequency.setValueAtTime(f0, t);
+            fl.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.012, dur / 4));
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(fl); fl.connect(g); g.connect(ac.destination);
+            src.start(t, Math.random() * 1.5); src.stop(t + dur + 0.02);
+        }
+        function toneHit(ac, t, dur, vol, wave, f0, f1) {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = wave;
+            o.frequency.setValueAtTime(f0, t);
+            o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            o.connect(g); g.connect(ac.destination);
+            o.start(t); o.stop(t + dur + 0.02);
+        }
+        function stoneCracks(ac, t, count, gap, vol) {
+            for (let i = 0; i < count; i++) {
+                const tt = t + i * gap + Math.random() * gap * 0.4;
+                noiseHit(ac, tt, 0.07, vol, 'highpass', 2600 + Math.random() * 1800, 900, 0.7);
+                toneHit(ac, tt, 0.09, vol * 0.6, 'square', 150 + Math.random() * 70, 55);
+            }
+        }
+        const STAGE_SFX = {
+            // warning: the board starts to creak (three escalating stages)
+            crack1: (ac, t) => { stoneCracks(ac, t, 2, 0.16, 0.10); noiseHit(ac, t, 0.5, 0.05, 'lowpass', 220, 90, 1); },
+            crack2: (ac, t) => { stoneCracks(ac, t, 3, 0.1, 0.14); noiseHit(ac, t, 0.5, 0.07, 'lowpass', 260, 100, 1); },
+            crack3: (ac, t) => { stoneCracks(ac, t, 5, 0.06, 0.18); noiseHit(ac, t, 0.4, 0.09, 'lowpass', 320, 110, 1); },
+            // the floor gives way: deep boom, long rumbling rockfall, scattered rubble clacks
+            crumble: (ac, t) => {
+                toneHit(ac, t, 0.7, 0.34, 'sine', 95, 30);
+                toneHit(ac, t, 0.35, 0.16, 'sawtooth', 140, 45);
+                noiseHit(ac, t, 1.3, 0.26, 'lowpass', 1500, 110, 0.8);
+                noiseHit(ac, t, 0.25, 0.20, 'bandpass', 2200, 500, 0.9);
+                for (let i = 0; i < 9; i++) {
+                    const tt = t + 0.12 + Math.random() * 0.9;
+                    noiseHit(ac, tt, 0.06, 0.10 + Math.random() * 0.06, 'bandpass', 700 + Math.random() * 1600, 300, 2.2);
+                }
+            },
+            // the board knits itself back together: rising shimmer and stones clicking home
+            regen: (ac, t) => {
+                toneHit(ac, t, 0.95, 0.09, 'triangle', 220, 880);
+                toneHit(ac, t + 0.04, 0.95, 0.05, 'sine', 330, 1320);
+                for (let i = 0; i < 8; i++) {
+                    const tt = t + 0.1 + i * 0.1;
+                    noiseHit(ac, tt, 0.05, 0.12, 'bandpass', 1400 + i * 220, 900 + i * 120, 3);
+                    toneHit(ac, tt, 0.06, 0.06, 'square', 300 + i * 60, 240 + i * 40);
+                }
+            }
+        };
+
         function playSfx(type) {
             if (isMuted || window.__quiet) return;
             try {
                 initAudio();
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
+                if (STAGE_SFX[type]) { STAGE_SFX[type](audioCtx, now); return; }
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.connect(gain);
@@ -726,6 +1032,9 @@
             const LEVEL = 0.55;          // master music volume (SFX are untouched)
             const LOOKAHEAD = 0.18, PUMP_MS = 30;
             const TEMPO = { lobby: 78, match: 128, check: 148 };
+            // Per-arena flavour: transposition (semitones), tempo multiplier, lead voice, lead brightness, low drone
+            const NEUTRAL = { semi: 0, tempo: 1, wave: 'sawtooth', cut: 3200, drone: false };
+            let prof = NEUTRAL, profSrc = null;
 
             // Ground bass + chord tones, one chord per bar (4-bar cycle)
             const PROG = [
@@ -888,31 +1197,40 @@
 
             function scheduleStep(i, t) {
                 const bar = (i >> 4) & 7, s = i & 15;
+                const P = mode === 'lobby' ? NEUTRAL : prof;
+                const k = P.semi;
                 const chord = PROG[bar & 3];
+                const root = chord.root + k;
+                const tones = chord.tones.map(m => m + k);
                 const side = (bar % 2 === 0) ? -0.35 : 0.35;   // P1 asks (left), P2 answers (right)
-                const sd = 60 / TEMPO[mode] / 4;               // one sixteenth step
-                const note = LEAD[bar][s];
+                const sd = 60 / (TEMPO[mode] * P.tempo) / 4;   // one sixteenth step
+                const note = LEAD[bar][s] ? LEAD[bar][s] + k : 0;
 
                 if (mode === 'lobby') {
                     if (s === 0) {
-                        sustain(t, chord.root, sd * 15, 0.09, 0, 'triangle', 0.03);
-                        [1, 2, 3].forEach((k, n) => sustain(t, chord.tones[k], sd * 16, 0.02, (n - 1) * 0.3, 'sine', 0.35));
+                        sustain(t, root, sd * 15, 0.09, 0, 'triangle', 0.03);
+                        [1, 2, 3].forEach((q, n) => sustain(t, tones[q], sd * 16, 0.02, (n - 1) * 0.3, 'sine', 0.35));
                     }
-                    if (s % 4 === 0) pluck(t, chord.tones[(s >> 2) % 4] + 12, sd * 6, 0.03, -side * 0.5, 'sawtooth', 1800);
+                    if (s % 4 === 0) pluck(t, tones[(s >> 2) % 4] + 12, sd * 6, 0.03, -side * 0.5, 'sawtooth', 1800);
                     if (note) pluck(t, note, sd * 5, 0.05, side, 'triangle', 3000);
                     return;
                 }
 
                 const tense = mode === 'check';
 
+                // dark arenas: a long low drone under the two-bar phrase
+                if (P.drone && s === 0 && (bar & 1) === 0) {
+                    sustain(t, root - 12, sd * 31, 0.07, 0, 'sine', 0.6);
+                    sustain(t, root - 5, sd * 31, 0.03, 0.2, 'triangle', 0.8);
+                }
                 // bass: driving eighths, octave jump on the off-beats
-                if (s % 2 === 0) sustain(t, chord.root + ((s % 4 === 2) ? 12 : 0), sd * 1.8, 0.13, 0, 'triangle', 0.005);
+                if (s % 2 === 0) sustain(t, root + ((s % 4 === 2) ? 12 : 0), sd * 1.8, 0.13, 0, 'triangle', 0.005);
                 // arpeggio under the melody, panned opposite the lead
-                if (s % 2 === 0) pluck(t, chord.tones[ARP[(s >> 1) % 8]], sd * 3, 0.028, -side * 0.6, 'sawtooth', 2200);
+                if (s % 2 === 0) pluck(t, tones[ARP[(s >> 1) % 8]], sd * 3, 0.028, -side * 0.6, 'sawtooth', Math.min(2200, P.cut));
                 // lead (doubled an octave up when tense)
                 if (note) {
-                    pluck(t, note, sd * 3.6, tense ? 0.07 : 0.06, side, 'sawtooth', 3200);
-                    if (tense) pluck(t, note + 12, sd * 3, 0.025, side, 'square', 2600);
+                    pluck(t, note, sd * 3.6, tense ? 0.07 : 0.06, side, P.wave, P.cut);
+                    if (tense) pluck(t, note + 12, sd * 3, 0.025, side, 'square', Math.min(2600, P.cut));
                 }
                 // percussion
                 if (s === 0 || s === 8 || (tense && (s === 4 || s === 12)) || (!tense && s === 10 && bar % 2 === 1)) kick(t, 0.3);
@@ -931,7 +1249,7 @@
                 if (nextTime < now - 0.1) nextTime = now + 0.05;      // recover after a throttled tab
                 while (nextTime < now + LOOKAHEAD) {
                     scheduleStep(stepIdx, nextTime);
-                    nextTime += 60 / TEMPO[mode] / 4;
+                    nextTime += 60 / (TEMPO[mode] * (mode === 'lobby' ? 1 : prof.tempo)) / 4;
                     stepIdx = (stepIdx + 1) % 128;
                 }
             }
@@ -965,11 +1283,12 @@
             }
 
             function fanfareNotes(t) {
-                [62, 66, 69, 74, 78, 81].forEach((m, k) => pluck(t + k * 0.08, m, 0.55, 0.07, 0, 'sawtooth', 3600));
+                const kk = prof.semi;
+                [62, 66, 69, 74, 78, 81].forEach((m, k) => pluck(t + k * 0.08, m + kk, 0.55, 0.07, 0, 'sawtooth', 3600));
                 const c = t + 0.55;
                 kick(c, 0.34);
-                sustain(c, 38, 2.6, 0.14, 0, 'triangle', 0.01);
-                [50, 57, 62, 66, 69].forEach((m, k) => sustain(c, m, 2.4, 0.045, (k - 2) * 0.2, k % 2 ? 'sine' : 'triangle', 0.02));
+                sustain(c, 38 + kk, 2.6, 0.14, 0, 'triangle', 0.01);
+                [50, 57, 62, 66, 69].forEach((m, k) => sustain(c, m + kk, 2.4, 0.045, (k - 2) * 0.2, k % 2 ? 'sine' : 'triangle', 0.02));
             }
 
             function apply() {
@@ -1008,6 +1327,12 @@
                     fanfare(t + 0.05);                          // start right away (was 0.6s late)
                     bus.gain.setTargetAtTime(0, t + 5, 0.7);
                 }
+            }
+
+            function setStage(p) {
+                if (p === profSrc) return;
+                profSrc = p;
+                prof = p ? Object.assign({}, NEUTRAL, p) : NEUTRAL;
             }
 
             function setMode(m) {
@@ -1051,7 +1376,7 @@
                 duck.gain.setTargetAtTime(v ? 0.65 : 1, t, 0.06);
             }
 
-            return { setMode, toggle, isOn: () => userOn, setMuffled };
+            return { setMode, setStage, toggle, isOn: () => userOn, setMuffled };
         })();
 
         function toggleMusic() { Music.toggle(); }
@@ -1113,20 +1438,20 @@
             playSfx('click');
             randomStage = v;
             const b = document.getElementById('rand-map');
-            b.textContent = '🗺 RANDOM MAP: ' + (v ? 'ON' : 'OFF');
+            b.textContent = 'Random map: ' + (v ? 'ON' : 'OFF');
             b.className = v
-                ? 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950'
-                : 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                ? 'chip on'
+                : 'chip';
         }
 
         function setRandomP2(v) {
             playSfx('click');
             randomP2 = v;
             const b = document.getElementById('rand-p2');
-            b.textContent = '🎲 RANDOM P2/AI: ' + (v ? 'ON' : 'OFF');
+            b.textContent = 'Random P2: ' + (v ? 'ON' : 'OFF');
             b.className = v
-                ? 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950'
-                : 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                ? 'chip on'
+                : 'chip';
         }
 
         function setBestOf(n) {
@@ -1134,8 +1459,8 @@
             bestOf = n;
             [1, 3, 5].forEach(x => {
                 document.getElementById('bo-' + x).className = x === n
-                    ? 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950'
-                    : 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                    ? 'chip on'
+                    : 'chip';
             });
         }
 
@@ -1164,6 +1489,11 @@
             paused = v;
             Music.setMuffled(v);
             const el = document.getElementById('pause-overlay');
+            if (v) {
+                const ps = STAGES[stageId];
+                document.getElementById('pause-map-name').textContent = ps.name.toUpperCase();
+                document.getElementById('pause-map-tip').textContent = ps.tip || '';
+            }
             el.classList.toggle('hidden', !v);
             el.setAttribute('aria-hidden', v ? 'false' : 'true');
             if (changed) {
@@ -1352,6 +1682,7 @@
             else if (appState === 'countdown') m = 'countdown';
             else if (appState === 'victory') m = 'victory';
             else m = 'lobby';
+            Music.setStage(appState === 'lobby' ? null : STAGES[stageId].music);
             Music.setMode(m);
         }
 
@@ -1414,6 +1745,9 @@
                 ],
                 spawns: [{ x: 320, y: 235 }, { x: 640, y: 190 }, { x: 960, y: 235 }],
                 accent: '#facc15',
+                hint: 'center platform gets captured',
+                tip: 'EVERY FEW SECONDS A PIECE CAPTURES THE CENTER PLATFORM. IT FLASHES GOLD FIRST, THEN VANISHES FOR A WHILE. DO NOT BE STANDING ON IT.',
+                music: {},
                 theme: 'final'
             },
             clock: {
@@ -1428,6 +1762,9 @@
                 ],
                 spawns: [{ x: 390, y: 215 }, { x: 640, y: 110 }, { x: 890, y: 215 }],
                 accent: '#818cf8',
+                hint: 'three tiers, no tricks',
+                tip: 'NO HAZARDS HERE. HOLD THE TOP PLATFORM TO CONTROL THE MIDDLE AND DROP DOWN TO PUNISH.',
+                music: { semi: 2, tempo: 1.06, wave: 'square', cut: 2800 },
                 theme: 'clock'
             },
             volcano: {
@@ -1441,7 +1778,49 @@
                 ],
                 spawns: [{ x: 420, y: 205 }, { x: 640, y: 175 }, { x: 860, y: 205 }],
                 accent: '#ef4444',
+                hint: 'sliding platforms',
+                tip: 'THE TWO UPPER PLATFORMS SLIDE SIDE TO SIDE AND CARRY YOU WITH THEM. TIME YOUR JUMPS OR RIDE ONE TO CUT OFF YOUR FOE.',
+                music: { semi: -3, tempo: 1.04, wave: 'sawtooth', cut: 2400, drone: true },
                 theme: 'obsidian'
+            },
+            crumble: {
+                id: 'crumble', name: 'Zugzwang Ruins',
+                skyTop: '#1a1423', skyBot: '#4a2545',
+                tileA: '#e7e5e4', tileB: '#292524',
+                // Mechanic: the board is cracking. Every few seconds three files (columns) flash red,
+                // then collapse for a while, then the board knits itself back together.
+                main: { x: 200, y: 485, w: 880, h: 68 },
+                plats: [
+                    { x: 330, y: 350, w: 170, h: 22 },
+                    { x: 780, y: 350, w: 170, h: 22 },
+                    { x: 555, y: 240, w: 170, h: 22 }
+                ],
+                spawns: [{ x: 420, y: 215 }, { x: 640, y: 130 }, { x: 860, y: 215 }],
+                accent: '#fb7185',
+                hint: 'floor collapses',
+                tip: 'FILES FLASH RED, THEN COLLAPSE FOR A FEW SECONDS BEFORE THE BOARD KNITS BACK TOGETHER. EDGE FILES NEVER FALL. STEP OFF EARLY OR USE THE PLATFORMS.',
+                music: { semi: -4, tempo: 0.88, wave: 'sawtooth', cut: 1500, drone: true },
+                theme: 'crumble'
+            },
+            court: {
+                id: 'court', name: "Knight's Court",
+                skyTop: '#031a24', skyBot: '#0e4a5c',
+                tileA: '#e0f2fe', tileB: '#0c4a6e',
+                // Mechanic: two Knight's Leap pads fire fighters up to the high ground, and the two rook
+                // platforms "castle": they glide in and out toward each other in mirror image.
+                main: { x: 230, y: 490, w: 820, h: 68 },
+                plats: [
+                    { x: 400, y: 255, w: 170, h: 22, movingX: true, baseX: 400, ampX: 220, spd: 0.017 },
+                    { x: 880, y: 255, w: 170, h: 22, movingX: true, baseX: 880, ampX: -220, spd: 0.017 },
+                    { x: 545, y: 375, w: 190, h: 22 }
+                ],
+                pads: [{ x: 262, w: 84 }, { x: 934, w: 84 }],
+                spawns: [{ x: 500, y: 150 }, { x: 640, y: 100 }, { x: 780, y: 150 }],
+                accent: '#22d3ee',
+                hint: 'launch pads, castling platforms',
+                tip: "THE CYAN KNIGHT'S LEAP PADS FIRE YOU UP TO THE HIGH GROUND. THE TWO ROOK PLATFORMS CASTLE IN AND OUT, SO WATCH THE GAP.",
+                music: { semi: 5, tempo: 1.1, wave: 'square', cut: 3600 },
+                theme: 'court'
             },
             sky: {
                 id: 'sky', name: 'Royal Sanctuary',
@@ -1456,6 +1835,9 @@
                 ],
                 spawns: [{ x: 320, y: 190 }, { x: 640, y: 250 }, { x: 960, y: 190 }],
                 accent: '#fbbf24',
+                hint: 'low dais, high balconies',
+                tip: 'NO HAZARDS HERE. THE LOW CENTER DAIS AND TWO HIGH BALCONIES REWARD GOOD POSITIONING.',
+                music: { semi: 7, tempo: 0.94, wave: 'triangle', cut: 4200 },
                 theme: 'sanctuary'
             }
         };
@@ -1528,6 +1910,7 @@
         let embers = [];
         let banners = [];
         let tick = 0;
+        let stageClock = 0;   // steps since the round went live; drives stage hazards (crumbling board)
         let hitstop = 0;
         let shakeMag = 0;
         let koFlash = 0;
@@ -1609,63 +1992,111 @@
            ===================================================================== */
         function renderLobby() {
             const fg = document.getElementById('fighter-grid');
-            fg.innerHTML = Object.values(FIGHTERS).map(f => {
-                const is1 = p1Pick === f.id;
-                const is2 = p2Pick === f.id;
-                const cls = (pickSlot === 1 && is1) ? 'sel-p1' : (pickSlot === 2 && is2) ? 'sel-p2' : '';
-                return `
-                    <button type="button" data-fighter="${f.id}" class="fighter-card ${cls} px-2 pt-1 pb-2 min-h-[104px] sm:min-h-[124px] flex flex-col items-center justify-between gap-0.5 relative overflow-hidden">
-                        <div class="w-full flex justify-end gap-1 min-h-[12px] z-10">
-                            ${is1 ? '<span class="text-[7px] px-1 py-0.5 bg-sky-500 text-slate-950 leading-none">P1</span>' : ''}
-                            ${is2 ? '<span class="text-[7px] px-1 py-0.5 bg-rose-500 text-white leading-none">P2</span>' : ''}
-                        </div>
-                        <div class="text-[48px] sm:text-[58px] lg:text-[66px] leading-[0.85] flex-1 flex items-start justify-center pt-0.5 select-none" style="filter: drop-shadow(0 0 12px ${f.color})">${f.icon}</div>
-                        <div class="font-arcade text-[8px] sm:text-[9px] tracking-wider leading-tight text-center shrink-0" style="color:${f.color}">${f.name}</div>
-                    </button>
-                `;
-            }).join('');
-
-            fg.querySelectorAll('[data-fighter]').forEach(btn => {
-                btn.addEventListener('click', () => pickFighter(btn.getAttribute('data-fighter')));
+            const list = Object.values(FIGHTERS);
+            if (fg.children.length !== list.length) {
+                fg.innerHTML = list.map((f, n) => `<button type="button" data-fighter="${f.id}" class="fcard ${n % 2 ? 'dk' : 'lt'}" style="--i:${n}">
+                    <span class="tag t1">P1</span><span class="tag t2">P2</span>
+                    <span class="glyph">${f.icon}</span>
+                    <span class="nm">${f.name}</span>
+                </button>`).join('');
+                fg.querySelectorAll('[data-fighter]').forEach(btn => {
+                    btn.addEventListener('click', () => pickFighter(btn.getAttribute('data-fighter')));
+                });
+            }
+            list.forEach((f, n) => {
+                const el = fg.children[n];
+                const is1 = p1Pick === f.id, is2 = p2Pick === f.id;
+                el.classList.toggle('sel-p1', pickSlot === 1 && is1);
+                el.classList.toggle('sel-p2', pickSlot === 2 && is2);
+                el.querySelector('.t1').classList.toggle('show', is1);
+                el.querySelector('.t2').classList.toggle('show', is2);
             });
 
             const active = FIGHTERS[pickSlot === 1 ? p1Pick : p2Pick];
-            document.getElementById('fighter-info').innerHTML = `
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl sm:text-3xl">${active.icon}</span>
-                    <div>
-                        <div class="font-arcade text-[9px] sm:text-[11px] leading-relaxed" style="color:${active.color}">${active.name} — <span class="text-purple-300">${active.specName}</span></div>
-                        <div class="text-slate-300 text-[8px] leading-relaxed mt-1">${active.desc}</div>
+            const slotTxt = NET.room ? 'you: ' + (pickSlot === 1 ? 'p1' : 'p2') : 'picking for ' + (pickSlot === 1 ? 'p1' : 'p2 / cpu');
+            const info = document.getElementById('fighter-info');
+            if (info.dataset.f !== active.id) {
+                info.dataset.f = active.id;
+                info.innerHTML = `
+                    <div class="fi-text">
+                        <div class="fi-slot">${slotTxt}</div>
+                        <div class="fi-name">${active.name}</div>
+                        <div class="fi-spec">${active.specName}</div>
+                        <p class="fi-desc">${active.desc}</p>
                     </div>
-                </div>
-                <span class="text-[8px] px-2 py-1 bg-slate-800 border border-slate-600 text-slate-300 shrink-0">${NET.room ? 'YOU: ' + (pickSlot === 1 ? 'P1' : 'P2') : 'SLOT: ' + (pickSlot === 1 ? 'P1' : 'P2 / AI')}</span>
-            `;
+                    <div class="fi-piece"><span class="fi-glyph">${active.icon}</span><span class="fi-shadow"></span></div>
+                `;
+            } else {
+                info.querySelector('.fi-slot').textContent = slotTxt;
+            }
 
             const sg = document.getElementById('stage-grid');
-            sg.innerHTML = Object.values(STAGES).map(s => `
-                <button type="button" data-stage="${s.id}" class="stage-card ${stageId === s.id ? 'active' : ''} p-2 text-left">
-                    <div class="flex items-center justify-between mb-1">
-                        <span class="w-2.5 h-2.5" style="background:${s.accent}"></span>
-                        <span class="text-[7px] text-slate-400">STAGE</span>
-                    </div>
-                    <div class="text-[8px] sm:text-[9px] leading-snug text-white">${s.name}</div>
-                </button>
-            `).join('');
+            const stages = Object.values(STAGES);
+            if (sg.children.length !== stages.length) {
+                sg.innerHTML = stages.map(s => `<button type="button" data-stage="${s.id}" class="srow has-thumb"><i style="background:${s.accent}"></i><span class="sname">${s.name}<span class="shint">${s.hint || ''}</span></span><canvas class="sthumb" width="168" height="90"></canvas></button>`).join('');
+                sg.querySelectorAll('canvas.sthumb').forEach((cv, n) => drawStageThumb(cv, stages[n]));
+                sg.querySelectorAll('[data-stage]').forEach(btn => {
+                    btn.addEventListener('click', () => pickStage(btn.getAttribute('data-stage')));
+                });
+            }
+            stages.forEach((st, n) => sg.children[n].classList.toggle('active', stageId === st.id));
+        }
 
-            sg.querySelectorAll('[data-stage]').forEach(btn => {
-                btn.addEventListener('click', () => pickStage(btn.getAttribute('data-stage')));
+        // Tiny map preview for the arena list (drawn once from the stage data)
+        function drawStageThumb(cv, st) {
+            const c = cv.getContext('2d');
+            const s = cv.width / 1000;                       // world window: x 140..1140, y 90..625
+            c.setTransform(s, 0, 0, s, -140 * s, -90 * s);
+            const g = c.createLinearGradient(0, 90, 0, 625);
+            g.addColorStop(0, st.skyTop); g.addColorStop(1, st.skyBot);
+            c.fillStyle = g; c.fillRect(140, 90, 1000, 535);
+            const strip = (x, y, w, h, n) => {
+                const tw = w / n;
+                for (let i = 0; i < n; i++) { c.fillStyle = i % 2 ? st.tileB : st.tileA; c.fillRect(x + i * tw, y, tw + 0.5, h); }
+            };
+            const m = st.main;
+            strip(m.x, m.y, m.w, m.h, 8);
+            st.plats.forEach(p => {
+                const bx = p.movingX ? p.baseX : p.x;
+                strip(bx, p.y, p.w, p.h, 4);
+                if (p.movingX) {                              // little arrows: this platform slides
+                    c.fillStyle = st.accent;
+                    [[bx - 14, -1], [bx + p.w + 14, 1]].forEach(([ax, d]) => {
+                        c.beginPath(); c.moveTo(ax, p.y + p.h / 2); c.lineTo(ax - d * 22, p.y + p.h / 2 - 18); c.lineTo(ax - d * 22, p.y + p.h / 2 + 18); c.fill();
+                    });
+                }
             });
+            if (st.theme === 'crumble') {
+                const cw = m.w / 8;
+                [1, 3, 5].forEach(k => {
+                    c.fillStyle = 'rgba(251, 113, 133, 0.85)'; c.fillRect(m.x + k * cw, m.y, cw, m.h);
+                    c.fillStyle = '#1a1423';
+                    c.fillRect(m.x + k * cw + cw * 0.3, m.y, 8, m.h * 0.6);
+                });
+            } else if (st.theme === 'court') {
+                (st.pads || []).forEach(pd => { c.fillStyle = '#22d3ee'; c.fillRect(pd.x, m.y - 12, pd.w, 14); c.fillRect(pd.x + pd.w / 2 - 6, m.y - 120, 12, 108); });
+            } else if (st.theme === 'final') {
+                const p = st.plats[0];
+                c.setLineDash([22, 16]); c.strokeStyle = '#facc15'; c.lineWidth = 9;
+                c.strokeRect(p.x - 8, p.y - 8, p.w + 16, p.h + 16); c.setLineDash([]);
+            } else if (st.theme === 'clock') {
+                c.strokeStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
+                c.beginPath(); c.arc(640, 330, 70, 0, Math.PI * 2); c.stroke();
+                c.beginPath(); c.moveTo(640, 330); c.lineTo(640, 280); c.moveTo(640, 330); c.lineTo(675, 345); c.stroke();
+                c.globalAlpha = 1;
+            }
+            c.setTransform(1, 0, 0, 1, 0, 0);
         }
 
         function setMode(m) {
             playSfx('click');
             mode = m;
             document.getElementById('mode-bot').className = m === 'bot'
-                ? 'pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-sky-400 text-slate-950'
-                : 'pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-slate-800 text-slate-200 hover:bg-slate-700';
+                ? 'chip on'
+                : 'chip';
             document.getElementById('mode-pvp').className = m === 'pvp'
-                ? 'pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-rose-500 text-white'
-                : 'pixel-btn px-2.5 sm:px-3.5 py-1.5 font-arcade text-[8px] sm:text-[9px] bg-slate-800 text-slate-200 hover:bg-slate-700';
+                ? 'chip on'
+                : 'chip';
             document.getElementById('diff-wrap').classList.toggle('hidden', m !== 'bot');
         }
 
@@ -1674,8 +2105,8 @@
             difficulty = d;
             ['easy', 'medium', 'hard'].forEach(x => {
                 document.getElementById('diff-' + x).className = x === d
-                    ? 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950'
-                    : 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                    ? 'chip on'
+                    : 'chip';
             });
         }
 
@@ -1683,11 +2114,11 @@
             playSfx('click');
             pickSlot = s;
             document.getElementById('slot-p1').className = s === 1
-                ? 'pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-sky-500/30 text-sky-300 border-sky-400'
-                : 'pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                ? 'chip on p1'
+                : 'chip';
             document.getElementById('slot-p2').className = s === 2
-                ? 'pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-rose-500/30 text-rose-300 border-rose-400'
-                : 'pixel-btn px-2.5 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+                ? 'chip on p2'
+                : 'chip';
             renderLobby();
         }
 
@@ -1715,6 +2146,9 @@
             if (NET.room) netSendLobby();
             renderLobby();
         }
+
+        // Popups live directly on <body> so the menu's pixel grid / scanline overlays don't draw over them
+        ['settings-popup', 'controls-popup'].forEach(id => document.body.appendChild(document.getElementById(id)));
 
         function toggleControls() {
             playSfx('click');
@@ -1868,6 +2302,8 @@
             series.round++;
             series.over = false;
             if (NET.room) tick = 0;          // online: every round starts from an identical clock
+            stageClock = 0;
+            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.plats.forEach(p => { p.off = false; }); }
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -2231,6 +2667,9 @@
         /* =====================================================================
            COMBAT, PAWN PROMOTION, MOVE RATINGS & CHECK / CHECKMATE
            ===================================================================== */
+        // Global damage tuning: 1.0 = original values. Lower = percent climbs slower for every attack.
+        const DAMAGE_SCALE = 0.6;
+
         function applyHit(attacker, target, baseDmg, baseKb, dirX, dirY, isHeavy) {
             if (target.invuln > 0 || target.respawnTimer > 0) return;
 
@@ -2264,7 +2703,7 @@
             const dmgMult = attacker && attacker.promoted ? 1.32 : 1.0;
             const kbBonusMult = attacker && attacker.promoted ? 1.18 : 1.0;
             const pwr = attacker ? attacker.def.power : 1.0;
-            const totalDmg = Math.round(baseDmg * pwr * dmgMult);
+            const totalDmg = Math.max(1, Math.round(baseDmg * pwr * dmgMult * DAMAGE_SCALE));
             target.damage += totalDmg;
             if (attacker && attacker.stats) { attacker.stats.dmg += totalDmg; attacker.stats.hits++; }
 
@@ -2291,7 +2730,7 @@
             if (attacker) {
                 const st = STAGES[stageId];
                 const isEdgeGuard = !target.grounded && (target.x < st.main.x + 20 || target.x + target.w > st.main.x + st.main.w - 20);
-                if (attacker.damage >= 90 && (isHeavy || totalDmg >= 14)) {
+                if (attacker.damage >= 90 && (isHeavy || totalDmg >= 14 * DAMAGE_SCALE)) {
                     spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'BRILLIANT', '#38bdf8');
                 } else if (isHeavy || isEdgeGuard || target.damage >= 95) {
                     spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'GREAT', '#22c55e');
@@ -2324,10 +2763,51 @@
             if (!bot.grounded) return false;
             const botBottom = bot.y + bot.h;
             return st.plats.some(p =>
+                !p.off &&
                 bot.x + bot.w > p.x + 6 &&
                 bot.x < p.x + p.w - 6 &&
                 Math.abs(botBottom - p.y) <= 8
             );
+        }
+
+        // ---- Map awareness helpers ----
+        // Unsafe stretches of the board on Zugzwang Ruins: collapsed files plus warned ones (merged).
+        // Easy bots notice a warning late, hard bots at once.
+        function botDangerSpans(st) {
+            const raw = [];
+            (st.holes || []).forEach(h => raw.push({ a: h.x1, b: h.x2, hard: true }));
+            const react = difficulty === 'easy' ? 0.5 : (difficulty === 'medium' ? 0.2 : 0);
+            if ((st.warnCols || []).length && st.warnPhase >= react) st.warnCols.forEach(h => raw.push({ a: h.x1, b: h.x2, hard: false }));
+            raw.sort((p, q) => p.a - q.a);
+            const out = [];
+            raw.forEach(r => {
+                const last = out[out.length - 1];
+                if (last && r.a <= last.b + 1) { last.b = Math.max(last.b, r.b); last.hard = last.hard && r.hard; }
+                else out.push({ a: r.a, b: r.b, hard: r.hard });
+            });
+            return out;
+        }
+        // Nearest x (fighter centre) that stands on solid board, optionally preferring the way we are moving
+        function botSafeX(st, spans, fromX, halfW, bias) {
+            const m = st.main;
+            let segs = [[m.x, m.x + m.w]];
+            spans.forEach(sp => {
+                const next = [];
+                segs.forEach(([a, b]) => {
+                    if (sp.b <= a || sp.a >= b) { next.push([a, b]); return; }
+                    if (sp.a > a) next.push([a, sp.a]);
+                    if (sp.b < b) next.push([sp.b, b]);
+                });
+                segs = next;
+            });
+            let best = null, bestScore = Infinity;
+            segs.forEach(([a, b]) => {
+                if (b - a < halfW * 2 + 16) return;
+                const x = Math.max(a + halfW + 8, Math.min(b - halfW - 8, fromX));
+                const score = Math.abs(x - fromX) + ((bias && Math.sign(x - fromX) === -bias) ? 40 : 0);
+                if (score < bestScore) { bestScore = score; best = x; }
+            });
+            return best === null ? m.x + m.w / 2 : best;
         }
 
         function updateBot(bot, foe) {
@@ -2345,9 +2825,44 @@
                 return;
             }
 
+            const botMainGround = bot.grounded && Math.abs(bot.y + bot.h - st.main.y) < 3;
+            const botAboveMain = bot.y + bot.h <= st.main.y + 14;
+
+            // Zugzwang Ruins: get off files that are about to fall (or have fallen) and land on solid board
+            if (st.theme === 'crumble' && botAboveMain) {
+                const spans = botDangerSpans(st);
+                if (spans.length) {
+                    const unsafe = spans.some(sp => bot.x + bot.w > sp.a && bot.x < sp.b);
+                    const landing = !bot.grounded && bot.vy > 0 && bot.y + bot.h >= st.main.y - 90;
+                    if (unsafe && (botMainGround || landing)) {
+                        const cx = bot.x + bot.w / 2;
+                        const tx = botSafeX(st, spans, cx, bot.w / 2, Math.sign(bot.vx));
+                        const d = Math.sign(tx - cx) || 1;
+                        bot.vx += d * Math.max(0.95, diffConfig.moveAccel);
+                        bot.facing = d;
+                        return;
+                    }
+                }
+            }
+
+            // Grand Chessboard: leave the center platform once it starts flashing for capture
+            if (st.theme === 'final' && st.cap && st.cap.state === 'warn') {
+                const plat = st.plats[0];
+                const react = difficulty === 'easy' ? 0.55 : (difficulty === 'medium' ? 0.25 : 0);
+                if (st.cap.p >= react && bot.grounded && bot.x + bot.w > plat.x && bot.x < plat.x + plat.w && Math.abs(bot.y + bot.h - plat.y) <= 8) {
+                    const d = (bot.x + bot.w / 2 < plat.x + plat.w / 2) ? -1 : 1;
+                    bot.vx += d * Math.max(0.95, diffConfig.moveAccel);
+                    bot.facing = d;
+                    bot.dropTimer = Math.max(bot.dropTimer, 16);
+                    bot.vy = Math.max(bot.vy, 3.2);
+                    return;
+                }
+            }
+
             // Off-stage recovery toward the grand chessboard stage
             if (bot.x + bot.w < st.main.x + 15 || bot.x > st.main.x + st.main.w - 15 || bot.y > st.main.y + 10) {
-                const targetX = st.main.x + st.main.w / 2;
+                let targetX = st.main.x + st.main.w / 2;
+                if (st.theme === 'crumble') targetX = botSafeX(st, botDangerSpans(st), bot.x + bot.w / 2, bot.w / 2, 0);
                 const dir = targetX > bot.x ? 1 : -1;
                 bot.vx += dir * Math.max(0.85, diffConfig.moveAccel);
                 bot.facing = dir;
@@ -2387,6 +2902,22 @@
                 }
             }
 
+            // Knight's Court: when the foe is up on the high ground, walk onto the Knight's Leap pad nearest them
+            if (st.pads && botMainGround && dy < -110 && foe.y + foe.h < st.main.y - 40) {
+                if ((bot.padPlan | 0) > 0) bot.padPlan--;
+                else if (Math.random() < (difficulty === 'easy' ? 0.012 : difficulty === 'medium' ? 0.035 : 1)) bot.padPlan = 100;
+                if (bot.padPlan > 0) {
+                    const pad = st.pads.reduce((p, q) => Math.abs(p.x + p.w / 2 - foeCenterX) <= Math.abs(q.x + q.w / 2 - foeCenterX) ? p : q);
+                    const pdx = pad.x + pad.w / 2 - botCenterX;
+                    if (Math.abs(pdx) > 6) {
+                        const d = Math.sign(pdx);
+                        bot.vx += d * Math.max(0.9, diffConfig.moveAccel);
+                        bot.facing = d;
+                    }
+                    return;
+                }
+            }
+
             // Drop down through pass-through platforms when the opponent is below
             if (onPlat && foeIsBelow) {
                 bot.dropTimer = Math.max(bot.dropTimer, 16);
@@ -2402,8 +2933,24 @@
                 return;
             }
 
+            // Zugzwang Ruins: do not chase into a collapsing file; leap real holes, wait out warnings
+            let holdBack = false;
+            if (st.theme === 'crumble' && botMainGround && Math.abs(dx) > diffConfig.alignDeadzone) {
+                const d = Math.sign(dx);
+                const edge = d > 0 ? bot.x + bot.w : bot.x;
+                const ahead = botDangerSpans(st).find(sp => d > 0 ? (sp.a >= edge - 2 && sp.a - edge < 80) : (sp.b <= edge + 2 && edge - sp.b < 80));
+                if (ahead) {
+                    const foeBeyond = d > 0 ? foeCenterX > ahead.b : foeCenterX < ahead.a;
+                    const nearEdge = Math.abs(edge - (d > 0 ? ahead.a : ahead.b)) < 40;
+                    if (ahead.hard && foeBeyond && ahead.b - ahead.a <= 240 && bot.jumpsLeft > 0 && nearEdge) tryJump(bot);
+                    else holdBack = true;
+                }
+            }
+
             // Actively move toward and align with opponent even if opponent stays still
-            if (Math.abs(dx) > diffConfig.alignDeadzone) {
+            if (holdBack) {
+                bot.facing = Math.sign(dx) || bot.facing;
+            } else if (Math.abs(dx) > diffConfig.alignDeadzone) {
                 const dir = Math.sign(dx);
                 bot.vx += dir * diffConfig.moveAccel;
                 bot.facing = dir;
@@ -2435,6 +2982,93 @@
             simStep();
         }
 
+        // Zugzwang Ruins: which files (columns 0-7) collapse in each cycle. Edge files never fall,
+        // so the ledges stay honest. Everything here is a pure function of stageClock (online-safe).
+        const CRUMBLE_PATTERNS = [[1, 3, 5], [2, 4, 6], [1, 4, 6], [2, 3, 5], [3, 5, 6], [1, 2, 4]];
+        const CRUMBLE_START = 150, CRUMBLE_CYCLE = 420, CRUMBLE_WARN = 90, CRUMBLE_DROP = 150, CRUMBLE_REGEN = 60;
+        // Grand Chessboard: every so often a piece "captures" the center platform. It flashes gold,
+        // vanishes for a few seconds, then is put back. Pure function of stageClock (online-safe).
+        const CAP_START = 420, CAP_CYCLE = 840, CAP_WARN = 80, CAP_OFF = 260;
+        const CAP_PIECES = ['♜', '♝', '♞', '♛'];
+        function updateCaptureHazard(st) {
+            const p = st.plats[0];
+            p.off = false; st.cap = null;
+            if (appState === 'lobby') return;
+            const t = stageClock - CAP_START;
+            if (t < 0) return;
+            const n = Math.floor(t / CAP_CYCLE), ph = t % CAP_CYCLE;
+            const piece = CAP_PIECES[n % CAP_PIECES.length];
+            const live = appState === 'playing';
+            const cx = p.x + p.w / 2;
+            if (ph < CAP_WARN) {
+                st.cap = { state: 'warn', p: ph / CAP_WARN, piece };
+                if (live && ph === 0) playSfx('check');
+            } else if (ph < CAP_WARN + CAP_OFF) {
+                p.off = true;
+                st.cap = { state: 'off', p: (ph - CAP_WARN) / CAP_OFF, piece };
+                if (live && ph === CAP_WARN) {
+                    playSfx('crack3'); shakeMag = Math.max(shakeMag, 9);
+                    spawnBurst(cx, p.y + 10, st.accent, 22); spawnDust(cx, p.y, 0, 10);
+                }
+            } else if (live && ph === CAP_WARN + CAP_OFF) {
+                playSfx('regen'); spawnBurst(cx, p.y + 10, '#ffffff', 14);
+            }
+        }
+
+        function updateStageHazards(st) {
+            if (st.theme === 'final') { updateCaptureHazard(st); return; }
+            if (st.theme !== 'crumble') return;
+            const m = st.main, cw = m.w / 8;
+            st.holes = []; st.warnCols = []; st.fx = []; st.warnPhase = 0;
+            const t = stageClock - CRUMBLE_START;
+            if (t < 0) return;
+            const ph = t % CRUMBLE_CYCLE;
+            const cols = CRUMBLE_PATTERNS[Math.floor(t / CRUMBLE_CYCLE) % CRUMBLE_PATTERNS.length];
+            const mk = c => ({ x1: m.x + c * cw, x2: m.x + (c + 1) * cw, c });
+            const live = appState === 'playing';
+            if (ph < CRUMBLE_WARN) {
+                st.warnCols = cols.map(mk);
+                st.warnPhase = ph / CRUMBLE_WARN;
+                st.fx = cols.map(c => Object.assign(mk(c), { state: 'warn', t: ph, p: ph / CRUMBLE_WARN }));
+                if (live) {
+                    if (ph === 0) { playSfx('crack1'); shakeMag = Math.max(shakeMag, 3); }
+                    else if (ph === 40) { playSfx('crack2'); shakeMag = Math.max(shakeMag, 4); }
+                    else if (ph === 68) { playSfx('crack3'); shakeMag = Math.max(shakeMag, 6); }
+                }
+            } else if (ph < CRUMBLE_WARN + CRUMBLE_DROP + CRUMBLE_REGEN) {
+                const dt = ph - CRUMBLE_WARN;
+                st.holes = cols.map(c => Object.assign(mk(c), { age: dt }));
+                if (dt < CRUMBLE_DROP) {
+                    st.fx = cols.map(c => Object.assign(mk(c), { state: 'drop', t: dt, p: dt / CRUMBLE_DROP }));
+                    if (live && dt === 0) {
+                        playSfx('crumble');
+                        shakeMag = Math.max(shakeMag, 12);
+                        cols.forEach(c => { const h = mk(c); spawnBurst((h.x1 + h.x2) / 2, m.y + 10, '#fb7185', 14); spawnDust((h.x1 + h.x2) / 2, m.y, 0, 8); });
+                    }
+                } else {
+                    const rt = dt - CRUMBLE_DROP;
+                    st.fx = cols.map(c => Object.assign(mk(c), { state: 'regen', t: rt, p: rt / CRUMBLE_REGEN }));
+                    if (live && rt === 0) playSfx('regen');
+                }
+            }
+        }
+        // Does a fighter spanning [fx, fx+fw] overlap solid (non-collapsed) board?
+        function mainSupports(st, fx, fw) {
+            const m = st.main;
+            if (!st.holes || !st.holes.length) return fx + fw > m.x && fx < m.x + m.w;
+            let segs = [[m.x, m.x + m.w]];
+            st.holes.forEach(h => {
+                const next = [];
+                segs.forEach(([a, b]) => {
+                    if (h.x2 <= a || h.x1 >= b) { next.push([a, b]); return; }
+                    if (h.x1 > a) next.push([a, h.x1]);
+                    if (h.x2 < b) next.push([h.x2, b]);
+                });
+                segs = next;
+            });
+            return segs.some(([a, b]) => fx + fw > a + 4 && fx < b - 4);
+        }
+
         // One deterministic 1/60s simulation step (identical on both machines when online)
         function simStep() {
             if (paused) return;
@@ -2450,11 +3084,27 @@
 
             const st = STAGES[stageId];
             st.plats.forEach(p => {
+                const oldX = p.x, oldY = p.y;
                 if (p.moving) p.y = p.baseY + Math.sin(tick * p.spd) * p.amp;
                 if (p.movingX) p.x = p.baseX + Math.sin(tick * p.spd) * p.ampX;
+                const dx = p.x - oldX, dy = p.y - oldY;
+                if ((dx || dy) && appState === 'playing') {
+                    // Carry fighters standing on this platform along with it
+                    fighters.forEach(f => {
+                        if (!f || !f.grounded || f.ledgeGrabbed || f.dropTimer > 0) return;
+                        const feet = f.y + f.h;
+                        if (Math.abs(feet - oldY) <= 3 && f.x + f.w > oldX && f.x < oldX + p.w) {
+                            f.x += dx;
+                            f.y += dy;
+                        }
+                    });
+                }
             });
 
+            updateStageHazards(st);
+
             if (appState !== 'playing' || fighters.length < 2) return;
+            stageClock++;
 
             const p1 = fighters[0], p2 = fighters[1];
 
@@ -2645,7 +3295,7 @@
 
                     // Main stage collision
                     const m = st.main;
-                    if (f.x + f.w > m.x && f.x < m.x + m.w && prevBottom <= m.y + 12 && f.y + f.h >= m.y && f.vy >= 0) {
+                    if (mainSupports(st, f.x, f.w) && prevBottom <= m.y + 12 && f.y + f.h >= m.y && f.vy >= 0) {
                         if (f.knightSlamPhase === 2) {
                             shakeMag = Math.max(shakeMag, 12);
                             spawnBurst(f.x + f.w / 2, m.y, '#a78bfa', 18);
@@ -2681,11 +3331,31 @@
                     // Pass-through platforms
                     if (f.dropTimer <= 0 && f.vy >= 0) {
                         st.plats.forEach(p => {
+                            if (p.off) return;
                             if (f.x + f.w > p.x && f.x < p.x + p.w && prevBottom <= p.y + 10 && f.y + f.h >= p.y) {
                                 if (f.knightSlamPhase === 2) f.knightSlamPhase = 0;
                                 f.y = p.y - f.h; f.vy = 0; f.grounded = true; f.jumpsLeft = 2;
                             }
                         });
+                    }
+
+                    // Knight's Leap pads (Knight's Court): launch grounded fighters up toward the high ground
+                    if (f.padCd > 0) f.padCd--;
+                    if (st.pads && f.grounded && !(f.padCd > 0) && f.hitstun <= 0 && Math.abs(f.y + f.h - m.y) < 1.5) {
+                        const cx = f.x + f.w / 2;
+                        const pad = st.pads.find(pd => cx >= pd.x && cx <= pd.x + pd.w);
+                        if (pad) {
+                            pad.hit = tick;
+                            f.padCd = 30;
+                            f.vy = -17.5;
+                            f.vx = (pad.x + pad.w / 2 < m.x + m.w / 2) ? 6 : -6;   // always inward
+                            f.grounded = false;
+                            f.jumpsLeft = 1;
+                            f.scaleX = 0.7; f.scaleY = 1.35;
+                            playSfx('jump');
+                            spawnBurst(cx, m.y, '#22d3ee', 16);
+                            spawnDust(cx, m.y, 0, 6);
+                        }
                     }
                 }
 
@@ -3474,6 +4144,72 @@
                 drawGear(340, 240, 120, 0.008, 10);
                 drawGear(940, 260, 145, -0.006, 12);
                 drawGear(640, 180, 75, 0.015, 8);
+            } else if (st.theme === 'crumble') {
+                // pale moon with a halo
+                const moon = c.createRadialGradient(1000, 160, 6, 1000, 160, 150);
+                moon.addColorStop(0, 'rgba(254, 226, 226, 0.55)');
+                moon.addColorStop(0.35, 'rgba(251, 113, 133, 0.16)');
+                moon.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                c.fillStyle = moon;
+                c.fillRect(800, 0, 400, 360);
+                c.fillStyle = 'rgba(254, 226, 226, 0.5)';
+                c.beginPath(); c.arc(1000, 160, 38, 0, Math.PI * 2); c.fill();
+                // snapped columns
+                [[110, 300], [270, 210], [1010, 250], [1160, 330]].forEach(([px, ph]) => {
+                    c.fillStyle = 'rgba(231, 229, 228, 0.09)';
+                    c.fillRect(px - 22, 500 - ph, 44, ph);
+                    c.fillStyle = 'rgba(231, 229, 228, 0.16)';
+                    c.fillRect(px - 22, 500 - ph, 14, 12);
+                    c.fillRect(px + 2, 500 - ph + 8, 20, 10);
+                });
+                // drifting captured pieces
+                ['♟', '♝', '♞', '♜', '♟'].forEach((g, i) => {
+                    c.save();
+                    c.translate(160 + i * 240, 210 + Math.sin(tick * 0.012 + i * 1.7) * 34);
+                    c.rotate(Math.sin(tick * 0.006 + i) * 0.5);
+                    c.font = '44px "Press Start 2P", serif';
+                    c.textAlign = 'center';
+                    c.fillStyle = 'rgba(231, 229, 228, 0.11)';
+                    c.fillText(g, 0, 0);
+                    c.restore();
+                });
+                c.fillStyle = 'rgba(251, 207, 232, 0.3)';
+                for (let i = 0; i < 16; i++) {
+                    const dx = (i * 83 + 30) % WORLD_W + Math.sin(tick * 0.01 + i) * 10;
+                    const dy = (tick * 0.5 * (0.5 + (i % 4) * 0.25) + i * 61) % (WORLD_H + 20);
+                    c.fillRect(dx, dy, 3, 3);
+                }
+            } else if (st.theme === 'court') {
+                // cyan light shafts crossing the hall
+                for (let k = 0; k < 2; k++) {
+                    const sx = k ? 980 : 300;
+                    c.fillStyle = `rgba(34, 211, 238, ${0.045 + Math.sin(tick * 0.014 + k * 2) * 0.02})`;
+                    c.beginPath();
+                    c.moveTo(sx - 30, 0); c.lineTo(sx + 30, 0);
+                    c.lineTo(sx + (k ? -260 : 260) + 60, 520); c.lineTo(sx + (k ? -260 : 260) - 60, 520);
+                    c.closePath(); c.fill();
+                }
+                // giant knight watching over the court
+                c.font = '420px "Press Start 2P", serif';
+                c.textAlign = 'center';
+                c.fillStyle = `rgba(34, 211, 238, ${0.05 + Math.sin(tick * 0.02) * 0.012})`;
+                c.fillText('♞', 640, 430);
+                // hanging banners
+                [110, 1170].forEach(bx => {
+                    c.fillStyle = 'rgba(14, 116, 144, 0.35)';
+                    c.fillRect(bx - 28, 0, 56, 230);
+                    c.beginPath(); c.moveTo(bx - 28, 230); c.lineTo(bx, 262); c.lineTo(bx + 28, 230); c.fill();
+                    c.font = '28px "Press Start 2P", serif';
+                    c.fillStyle = 'rgba(165, 243, 252, 0.4)';
+                    c.fillText('♞', bx, 140 + Math.sin(tick * 0.03 + bx) * 3);
+                });
+                // rising sparkles
+                c.fillStyle = 'rgba(165, 243, 252, 0.4)';
+                for (let i = 0; i < 18; i++) {
+                    const mx = (i * 71 + 20) % WORLD_W + Math.sin(tick * 0.012 + i) * 8;
+                    const my = WORLD_H - ((tick * 0.45 * (0.5 + (i % 3) * 0.3) + i * 79) % (WORLD_H + 30));
+                    c.fillRect(mx, my, 3, 3);
+                }
             } else if (st.theme === 'sanctuary') {
                 // soft golden glow behind the central arch
                 const glow = c.createRadialGradient(640, 300, 10, 640, 300, 420);
@@ -3530,6 +4266,195 @@
                     const my = WORLD_H - ((tick * 0.35 * (0.6 + (i % 3) * 0.3) + i * 83) % (WORLD_H + 40));
                     c.fillRect(mx, my, 3, 3);
                 }
+            }
+        }
+
+        // Zugzwang Ruins: one file of the board as 12 loose stone chunks. The same chunks shake and
+        // redden (warn), tumble away (drop) and fly back together (regen), so every phase is seamless.
+        const crumbleClamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        function drawCrumbleColumn(c, st, col) {
+            const m = st.main, NC = 4, NR = 3;
+            const cwid = (col.x2 - col.x1) / NC, chgt = m.h / NR;
+            const colMid = (col.x1 + col.x2) / 2;
+
+            // glow: red heat while it cracks, a dark void while it is gone, cyan light while it rebuilds
+            if (col.state === 'drop' || col.state === 'regen') {
+                const fade = col.state === 'drop' ? 1 : 1 - col.p;
+                const g = c.createLinearGradient(0, m.y, 0, m.y + 280);
+                g.addColorStop(0, `rgba(251, 113, 133, ${0.3 * fade})`);
+                g.addColorStop(1, 'rgba(251, 113, 133, 0)');
+                c.fillStyle = g;
+                c.fillRect(col.x1, m.y, col.x2 - col.x1, 280);
+            }
+            if (col.state === 'regen') {
+                const beam = Math.sin(Math.PI * col.p) * 0.35;
+                const g = c.createLinearGradient(0, m.y - 120, 0, m.y + m.h);
+                g.addColorStop(0, 'rgba(165, 243, 252, 0)');
+                g.addColorStop(1, `rgba(165, 243, 252, ${beam})`);
+                c.fillStyle = g;
+                c.fillRect(col.x1, m.y - 120, col.x2 - col.x1, 120 + m.h);
+            }
+
+            for (let j = 0; j < NR; j++) {
+                for (let i = 0; i < NC; i++) {
+                    const hsh = (Math.imul(col.c + 1, 73856093) ^ Math.imul(i + 11, 19349663) ^ Math.imul(j + 5, 83492791)) >>> 0;
+                    const r1 = (hsh & 1023) / 1023, r2 = ((hsh >> 10) & 1023) / 1023, r3 = ((hsh >> 20) & 1023) / 1023;
+                    const hx = col.x1 + i * cwid, hy = m.y + j * chgt;       // chunk home rect
+                    const cx = hx + cwid / 2, cy = hy + chgt / 2;
+                    let ox = 0, oy = 0, rot = 0, alpha = 1, sc = 1, tint = 0, rim = 0;
+
+                    if (col.state === 'warn') {
+                        const amp = 0.3 + 3.4 * col.p * col.p;
+                        ox = Math.sin(tick * 0.9 + r1 * 6.28) * amp;
+                        oy = Math.cos(tick * 1.1 + r2 * 6.28) * amp * 0.6 - col.p * col.p * 2;
+                        rot = Math.sin(tick * 0.7 + r3 * 6.28) * 0.025 * col.p;
+                        tint = col.p * (0.35 + 0.35 * Math.sin(tick * (0.3 + col.p * 0.7)));
+                    } else if (col.state === 'drop') {
+                        const delay = r1 * 16 + j * 3;
+                        const tt = Math.max(0, col.t - delay);
+                        if (tt === 0) {                                   // not released yet: still trembling
+                            ox = Math.sin(tick * 1.3 + r1 * 6.28) * 2.6;
+                            oy = Math.cos(tick * 1.4 + r2 * 6.28) * 1.6 - 2;
+                            tint = 0.5;
+                        } else {
+                            oy = 0.5 * 0.34 * tt * tt;
+                            ox = (r2 - 0.5) * 0.12 * tt * 1.6 + (cx - colMid) * 0.01 * tt;
+                            rot = (r3 - 0.5) * 0.17 * tt;
+                            alpha = 1 - crumbleClamp((tt - 42) / 40, 0, 1);
+                            tint = 0.35 * (1 - crumbleClamp(tt / 40, 0, 1));
+                        }
+                    } else {                                              // regen
+                        const stagger = (i + (NR - 1 - j)) * 0.07 + r1 * 0.08;
+                        const q = crumbleClamp((col.p - stagger) / 0.5, 0, 1);
+                        const e = 1 - Math.pow(1 - q, 3);
+                        oy = (1 - e) * 80;
+                        ox = (1 - e) * (r2 - 0.5) * 60;
+                        rot = (1 - e) * (r3 - 0.5) * 1.8;
+                        alpha = e;
+                        sc = 0.55 + 0.45 * e;
+                        rim = q > 0 && q < 1 ? Math.sin(Math.PI * q) : 0;
+                    }
+                    if (alpha <= 0.01) continue;
+
+                    c.save();
+                    c.globalAlpha = alpha;
+                    c.translate(cx + ox, cy + oy);
+                    c.rotate(rot);
+                    c.scale(sc, sc);
+                    c.translate(-cx, -cy);
+                    c.beginPath();
+                    c.rect(hx, hy, cwid, chgt);
+                    c.clip();
+                    // the chunk shows its own slice of the real checkerboard, so nothing pops when it detaches
+                    drawCheckeredRect(c, m.x, m.y, m.w, m.h, 34, st.tileA, st.tileB, st.accent);
+                    if (tint > 0.01) {
+                        c.fillStyle = `rgba(239, 68, 68, ${tint})`;
+                        c.fillRect(hx, hy, cwid, chgt);
+                    }
+                    if (col.state === 'warn' && col.p > 0.3) {            // hairline cracks spread across the chunk
+                        c.strokeStyle = `rgba(20, 8, 14, ${Math.min(0.9, (col.p - 0.3) * 1.4)})`;
+                        c.lineWidth = 1.6;
+                        c.beginPath();
+                        c.moveTo(hx + cwid * r1, hy);
+                        c.lineTo(hx + cwid * (0.3 + r2 * 0.4), hy + chgt * 0.5);
+                        c.lineTo(hx + cwid * r3, hy + chgt);
+                        c.stroke();
+                    }
+                    c.restore();
+
+                    c.save();                                              // chunk outline (follows the same motion)
+                    c.globalAlpha = alpha;
+                    c.translate(cx + ox, cy + oy);
+                    c.rotate(rot);
+                    c.scale(sc, sc);
+                    c.strokeStyle = rim > 0 ? `rgba(165, 243, 252, ${0.35 + rim * 0.65})` : 'rgba(10, 5, 12, 0.55)';
+                    c.lineWidth = rim > 0 ? 2.5 : 1.5;
+                    c.strokeRect(-cwid / 2, -chgt / 2, cwid, chgt);
+                    c.restore();
+                }
+            }
+
+            if (col.state === 'regen' && col.p > 0.8) {                    // final seal flash
+                c.fillStyle = `rgba(236, 254, 255, ${(1 - (col.p - 0.8) / 0.2) * 0.45})`;
+                c.fillRect(col.x1, m.y, col.x2 - col.x1, m.h);
+            }
+        }
+
+        // Stage-specific things drawn in front of the board (hazard telegraphs, pads, rook marks)
+        function drawStageFront(c, st) {
+            const m = st.main;
+            if (st.theme === 'crumble') {
+                (st.fx || []).forEach(col => drawCrumbleColumn(c, st, col));
+                (st.warnCols || []).forEach(h => {
+                    c.fillStyle = '#fecaca';
+                    c.font = '16px "Press Start 2P", monospace';
+                    c.textAlign = 'center';
+                    c.fillText('!', (h.x1 + h.x2) / 2, m.y - 12 - Math.abs(Math.sin(tick * 0.2)) * 6);
+                });
+            } else if (st.theme === 'final' && st.cap) {
+                const p = st.plats[0], cap = st.cap, cx = p.x + p.w / 2;
+                c.save();
+                c.textAlign = 'center';
+                c.textBaseline = 'alphabetic';
+                if (cap.state === 'warn') {
+                    const on = Math.sin(tick * 0.5) > 0;
+                    c.strokeStyle = on ? '#facc15' : '#fef9c3';
+                    c.lineWidth = 4;
+                    c.strokeRect(p.x - 4, p.y - 4, p.w + 8, p.h + 8);
+                    const gy = p.y - 4 - (1 - cap.p * cap.p) * 130;   // baseline lands on the platform top
+                    c.font = '46px "Press Start 2P", serif';
+                    c.fillStyle = `rgba(250, 204, 21, ${0.35 + cap.p * 0.6})`;
+                    c.shadowColor = '#facc15'; c.shadowBlur = 18;
+                    c.fillText(cap.piece, cx, gy);
+                    c.shadowBlur = 0;
+                    c.fillStyle = 'rgba(250, 204, 21, 0.18)';
+                    c.fillRect(cx - 3, gy + 6, 6, p.y - gy - 6);
+                } else {
+                    c.setLineDash([10, 8]);
+                    c.strokeStyle = 'rgba(250, 204, 21, 0.45)';
+                    c.lineWidth = 3;
+                    c.strokeRect(p.x, p.y, p.w, p.h);
+                    c.setLineDash([]);
+                    const remain = (1 - cap.p) * CAP_OFF;
+                    if (remain < 55) {
+                        c.globalAlpha = 0.2 + 0.25 * (Math.sin(tick * 0.55) * 0.5 + 0.5);
+                        drawCheckeredRect(c, p.x, p.y, p.w, p.h, 22, st.tileA, st.tileB, st.accent);
+                        c.globalAlpha = 1;
+                    }
+                    c.font = '34px "Press Start 2P", serif';
+                    c.fillStyle = 'rgba(250, 204, 21, 0.4)';
+                    c.fillText(cap.piece, cx, p.y - 4);   // stands on the empty square
+                }
+                c.restore();
+            } else if (st.theme === 'court') {
+                (st.pads || []).forEach(pd => {
+                    const hit = tick - (pd.hit === undefined ? -999 : pd.hit);
+                    const flash = hit >= 0 && hit < 16 ? 1 - hit / 16 : 0;
+                    const pulse = 0.55 + Math.sin(tick * 0.12) * 0.2;
+                    c.fillStyle = `rgba(34, 211, 238, ${0.18 + flash * 0.4})`;
+                    c.fillRect(pd.x - 4, m.y - 90 - flash * 60, pd.w + 8, 90 + flash * 60);
+                    c.fillStyle = flash > 0 ? '#ecfeff' : '#22d3ee';
+                    c.fillRect(pd.x, m.y - 6, pd.w, 8);
+                    c.fillStyle = '#0c4a6e';
+                    for (let k = 0; k < 3; k++) {
+                        const cx = pd.x + 14 + k * ((pd.w - 28) / 2);
+                        c.beginPath();
+                        c.moveTo(cx - 7, m.y - 1); c.lineTo(cx, m.y - 5); c.lineTo(cx + 7, m.y - 1);
+                        c.lineTo(cx + 7, m.y + 1); c.lineTo(cx, m.y - 3); c.lineTo(cx - 7, m.y + 1);
+                        c.fill();
+                    }
+                    c.font = '30px "Press Start 2P", serif';
+                    c.textAlign = 'center';
+                    c.fillStyle = `rgba(165, 243, 252, ${pulse})`;
+                    c.fillText('♞', pd.x + pd.w / 2, m.y - 22 - Math.sin(tick * 0.08) * 6);
+                });
+                st.plats.forEach(p => {
+                    if (!p.movingX) return;
+                    c.font = '24px "Press Start 2P", serif';
+                    c.textAlign = 'center';
+                    c.fillStyle = 'rgba(165, 243, 252, 0.85)';
+                    c.fillText('♜', p.x + p.w / 2, p.y - 12);
+                });
             }
         }
 
@@ -3592,7 +4517,15 @@
             });
 
             const m = st.main;
+            c.save();
+            if (st.fx && st.fx.length) {
+                c.beginPath();
+                c.rect(m.x - 12, m.y - 12, m.w + 24, m.h + 24);
+                st.fx.forEach(h => c.rect(h.x1, m.y - 12, h.x2 - h.x1, m.h + 24));
+                c.clip('evenodd');
+            }
             drawCheckeredRect(c, m.x, m.y, m.w, m.h, 34, st.tileA, st.tileB, st.accent);
+            c.restore();
             c.fillStyle = '#38bdf8';
             c.fillRect(m.x - 4, m.y - 2, 8, 14);
             c.fillRect(m.x + m.w - 4, m.y - 2, 8, 14);
@@ -3606,6 +4539,7 @@
             }
 
             st.plats.forEach(p => {
+                if (p.off) return;
                 drawCheckeredRect(c, p.x, p.y, p.w, p.h, 22, st.tileA, st.tileB, st.accent);
                 if (p.movingX) {
                     c.fillStyle = st.accent;
@@ -3613,6 +4547,8 @@
                     c.fillRect(p.x + p.w - 22, p.y - 6, 14, 6);
                 }
             });
+
+            drawStageFront(c, st);
 
             afterimages.forEach(img => {
                 const alpha = (img.life / img.maxLife) * 0.55;
@@ -4019,14 +4955,14 @@
         }
 
         /* ---------- lobby UI ---------- */
-        const MP_BTN_ON = 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-amber-400 text-slate-950';
-        const MP_BTN_OFF = 'pixel-btn px-2 py-1.5 font-arcade text-[8px] bg-slate-800 text-slate-300';
+        const MP_BTN_ON = 'chip on';
+        const MP_BTN_OFF = 'chip';
 
         function mpRefresh() {
             const inRoom = NET.room, host = NET.role === 'host';
             nEl('mp-menu').classList.toggle('hidden', inRoom);
             nEl('mp-room').classList.toggle('hidden', !inRoom);
-            nEl('mp-quick').textContent = NET.searching ? '✖ CANCEL SEARCH' : '⚡ QUICK MATCH';
+            nEl('mp-quick').textContent = NET.searching ? 'Cancel search' : 'Quick match';
             nEl('mp-create').disabled = NET.searching;
             nEl('mp-join').disabled = NET.searching;
 
@@ -4045,7 +4981,7 @@
                     b.disabled = !host || NET.inMatch;
                 });
                 const rm = nEl('mp-rand-map');
-                rm.textContent = '🗺 RANDOM MAP: ' + (randomStage ? 'ON' : 'OFF');
+                rm.textContent = 'Random map: ' + (randomStage ? 'ON' : 'OFF');
                 rm.className = randomStage ? MP_BTN_ON : MP_BTN_OFF;
                 rm.disabled = !host || NET.inMatch;
                 nEl('mp-host-note').textContent = host ? 'YOU ARE THE HOST: YOU PICK THE MAP AND SERIES LENGTH' : 'THE HOST PICKS THE MAP AND SERIES LENGTH';
@@ -4054,21 +4990,21 @@
             const fb = nEl('fight-btn');
             if (NET.tabMP) {
                 let label, dis = false;
-                if (!inRoom) { label = '🌐 FIND AN OPPONENT FIRST'; dis = true; }
-                else if (NET.inMatch) { label = '⚔ MATCH IN PROGRESS'; dis = true; }
-                else if (!NET.oppPresent) { label = '⏳ WAITING FOR OPPONENT'; dis = true; }
-                else if (host) { label = NET.oppReady ? '▶ FIGHT' : '⏳ WAITING FOR OPPONENT TO READY UP'; dis = !NET.oppReady; }
-                else { label = NET.myReady ? '✖ CANCEL READY' : '✔ READY'; }
+                if (!inRoom) { label = 'Find an opponent first'; dis = true; }
+                else if (NET.inMatch) { label = 'Match in progress'; dis = true; }
+                else if (!NET.oppPresent) { label = 'Waiting for opponent'; dis = true; }
+                else if (host) { label = NET.oppReady ? 'Fight' : 'Waiting for opponent to ready up'; dis = !NET.oppReady; }
+                else { label = NET.myReady ? 'Cancel ready' : 'Ready'; }
                 fb.textContent = label;
                 fb.disabled = dis;
             } else {
-                fb.textContent = '▶ FIGHT';
+                fb.textContent = 'Fight';
                 fb.disabled = false;
             }
         }
 
-        const MP_NAV_ON = 'pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-amber-400 text-slate-950';
-        const MP_NAV_OFF = 'pixel-btn px-3 sm:px-4 py-1.5 font-arcade text-[9px] sm:text-[10px] bg-slate-800 text-slate-200 hover:bg-slate-700';
+        const MP_NAV_ON = 'tab on';
+        const MP_NAV_OFF = 'tab';
 
         function netShowTab(mp) {
             NET.tabMP = mp;
