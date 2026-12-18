@@ -3959,7 +3959,7 @@
             frame: 0, generated: 0, sent: 0, D: 6,
             localIn: {}, remoteIn: {}, remoteMax: -1, prevMask: [0, 0],
             hashes: {}, remoteHashes: {}, resyncWait: false, resyncs: 0,
-            rng: 1, rtt: 0, lastRecv: 0, stall: 0, hudTick: 0,
+            rng: 1, rtt: 0, rttPeak: 0, lastRecv: 0, stall: 0, hudTick: 0,
             rematch: { me: false, opp: false },
             baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null
         };
@@ -4195,9 +4195,9 @@
             NET.baseStage = stageId;
             NET.myReady = false; NET.oppReady = false;
             NET.rematch = { me: false, opp: false };
-            NET.rtt = 0;
+            NET.rtt = 0; NET.rttPeak = 0;
             clearInterval(NET.pingTimer);
-            NET.pingTimer = setInterval(netPing, 2000);
+            NET.pingTimer = setInterval(netPing, 400);
             mpStatus('');
             mpRefresh();
             renderLobby();
@@ -4332,6 +4332,7 @@
                 case 'pong': {
                     const s = performance.now() - p.ts;
                     NET.rtt = NET.rtt ? NET.rtt * 0.6 + s * 0.4 : s;
+                    NET.rttPeak = Math.max(s, NET.rttPeak * 0.985);   // recent worst case (jitter)
                     mpRefresh();
                     break;
                 }
@@ -4398,7 +4399,8 @@
                 const ids = Object.keys(STAGES).filter(i => i !== NET.lastStage);
                 st = ids[Math.floor(Math.random() * ids.length)];
             }
-            const D = Math.max(5, Math.min(14, Math.ceil((NET.rtt / 2 + 40) / (1000 / 60)) + 1));
+            const eff = Math.max(NET.rtt, NET.rttPeak * 0.85);   // plan for jitter, not just the average
+            const D = Math.max(8, Math.min(22, Math.ceil((eff / 2 + 60) / (1000 / 60)) + 2));
             const cfg = { kind, f0: p1Pick, f1: p2Pick, st, bo: bestOf, D, seed: (Math.random() * 4294967296) >>> 0 };
             netSend({ t: 'go', cfg });
             netApplyGo(cfg);
@@ -4488,7 +4490,7 @@
                 return;
             }
 
-            for (let n = 0; n < 2; n++) {
+            for (let n = 0; n < 4; n++) {
                 while (NET.generated < NET.frame + NET.D) {
                     NET.localIn[NET.generated] = netInputMask();
                     NET.generated++;
