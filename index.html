@@ -1000,6 +1000,20 @@
         #emote-pal-wrap { padding: 8px; }
         #emote-toggle { padding: 6px 12px; font-size: 10px; }
         #cos-toast { position: fixed; top: 7rem; left: 50%; transform: translateX(-50%); z-index: 70; max-width: 90vw; text-align: center; padding: 8px 16px; font-size: 10px; color: #6ee7b7; }
+        #cos-toast:not(.hidden) { animation: cosToastIn .5s cubic-bezier(.2, .9, .3, 1.25) both; }
+        #cos-toast.out { animation: cosToastOut .28s ease-in forwards; }
+        @keyframes cosToastIn { 0% { opacity: 0; transform: translate(-50%, -22px) scale(.85); box-shadow: 0 0 0 0 rgba(110, 231, 183, .7); } 60% { box-shadow: 0 0 0 14px rgba(110, 231, 183, 0); } 100% { opacity: 1; transform: translate(-50%, 0) scale(1); box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); } }
+        @keyframes cosToastOut { to { opacity: 0; transform: translate(-50%, -14px) scale(.94); } }
+        .lk-card.lk-new { position: relative; }
+        .lk-card.lk-new::after { content: 'NEW'; position: absolute; top: 4px; right: 4px; font-size: 7px; padding: 2px 4px; background: #34d399; color: #022c22; pointer-events: none; }
+        .lk-card.lk-new-anim { animation: lkUnlock 1.1s cubic-bezier(.2, .9, .3, 1.2) .25s backwards; }
+        .lk-card.lk-new-anim::after { animation: lkNewTag .5s ease-out .9s backwards; }
+        @keyframes lkUnlock { 0% { transform: scale(.6) rotate(-4deg); opacity: 0; filter: brightness(2.2) saturate(0); box-shadow: 0 0 0 0 rgba(110, 231, 183, .9); }
+            45% { transform: scale(1.12) rotate(1.5deg); opacity: 1; filter: brightness(1.6); box-shadow: 0 0 0 10px rgba(110, 231, 183, .35), 0 0 28px 6px rgba(110, 231, 183, .6); }
+            70% { transform: scale(.97); filter: brightness(1.15); }
+            100% { transform: none; filter: none; box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); } }
+        @keyframes lkNewTag { from { opacity: 0; transform: translateY(-6px) scale(.5); } to { opacity: 1; transform: none; } }
+        @media (prefers-reduced-motion: reduce) { #cos-toast, #cos-toast.out, .lk-card.lk-new-anim, .lk-card.lk-new-anim::after { animation: none; } }
         #locker-popup.hidden, #emote-dock.hidden, #emote-pal-wrap.hidden, #cos-toast.hidden, #otb-emo-wrap.hidden { display: none; }
     </style>
 </head>
@@ -10154,7 +10168,7 @@
             { id: 'ty',    txt: 'THANKS' }
         ];
 
-        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1 }, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null };
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1 }, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
         const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
         const EMO = { lastSent: -1e9, lastRecv: -1e9 };
         const EMOTE_MS = 2600;
@@ -10213,12 +10227,13 @@
             [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['b', BOARD_SKINS, ' board']].forEach(([pre, tbl, suf]) => {
                 for (const id in tbl) {
                     const key = pre + ':' + id;
-                    if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; fresh.push(tbl[id].name + suf); }
+                    if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; COS.newKeys[key] = 1; fresh.push(tbl[id].name + suf); }
                 }
             });
             if (!fresh.length) return;
             cosSave();
             cosLockerRender();
+            if (!nEl('locker-popup').classList.contains('hidden')) cosMarkShown();
             if (announce) cosToast('UNLOCKED: ' + fresh.join(', ').toUpperCase() + '. EQUIP IN LOCKER', 5200);
         }
 
@@ -10226,9 +10241,14 @@
             const el = nEl('cos-toast');
             if (!el) return;
             el.textContent = msg;
-            el.classList.remove('hidden');
-            clearTimeout(COS.toastTimer);
-            COS.toastTimer = setTimeout(() => el.classList.add('hidden'), ms || 3000);
+            clearTimeout(COS.toastTimer); clearTimeout(COS.toastHide);
+            el.classList.remove('out');
+            if (el.classList.contains('hidden')) el.classList.remove('hidden');
+            else { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }   // replay the pop for a new message
+            COS.toastTimer = setTimeout(() => {
+                el.classList.add('out');
+                COS.toastHide = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('out'); }, 290);
+            }, ms || 3000);
         }
 
         /* ---------- applying skins ---------- */
@@ -10387,7 +10407,7 @@
             }
             let need = cosNeedText(sk.need);
             if (!owned && sk.need) need += ' (' + Math.min(cosProg(sk.need, s), sk.need.n) + '/' + sk.need.n + ')';
-            return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
+            return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.newKeys[kind + ':' + id] ? (COS.newKeys[kind + ':' + id] === 1 ? ' lk-new lk-new-anim' : ' lk-new') : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
                 prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : need) : 'Locked: ' + need}</span></button>`;
         }
 
@@ -10412,9 +10432,13 @@
             he.textContent = 'Opponent emotes: ' + (COS.hideEmotes ? 'hidden' : 'shown');
         }
 
+        // a newly unlocked card plays its animation once; later re-renders (equipping etc.) keep just the NEW tag
+        function cosMarkShown() { for (const k in COS.newKeys) if (COS.newKeys[k] === 1) COS.newKeys[k] = 2; }
+
         function cosOpen() {
             cosCheck(false);
             cosLockerRender();
+            cosMarkShown();
             const lp = nEl('locker-popup');
             lp.classList.remove('closing');
             lp.classList.add('fresh');
@@ -10429,6 +10453,7 @@
             if (p.classList.contains('hidden') || p.classList.contains('closing')) return;
             const fin = () => { if (!p.classList.contains('closing')) return; p.classList.remove('closing'); p.classList.add('hidden'); };
             p.classList.add('closing');
+            COS.newKeys = {};
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else setTimeout(fin, 210);
             nEl('btn-locker').focus();
         }
