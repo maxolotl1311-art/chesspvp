@@ -907,6 +907,47 @@
         .lk-prev.lk-alien > i::before { left: calc(50% - .3em); top: .08em; height: .2em; transform: rotate(-30deg); }
         .lk-prev.lk-alien > i::after  { left: calc(50% - .14em); top: .08em; height: .2em; transform: rotate(-12deg); animation-delay: -.9s; }
         @keyframes alienWiggle { 50% { margin-left: -.02em; filter: brightness(1.3); } }
+
+        /* ===== SITE THEMES (Locker > Site themes). Default = no overrides. Recolours the menu + OTB screens only. ===== */
+        html[data-theme="sakura"] .lobby, html[data-theme="sakura"] .otb {
+            --ink: #3a1626; --paper: #fff0f4; --tan: #f2b8cb; --wood: #6b2f48; --wood2: #7e3b57;
+            --red: #e0587f; --gold: #ffb3c7; --mute: #a0647c; --soft: #f7d6e0;
+        }
+        html[data-theme="sakura"] .floor { background: repeating-conic-gradient(#b0617f 0% 25%, #8a4663 0% 50%) 50% 0 / 110px 110px; }
+        html[data-theme="sakura"] .fcard.dk, html[data-theme="sakura"] .otb-prbtn { background: #c4708f !important; }
+        html[data-theme="sakura"] .otb-fade { background: radial-gradient(ellipse at center, #7e3b57 0%, #3a1626 70%); }
+        html[data-theme="sakura"] .lb-title em, html[data-theme="sakura"] .fightbtn { color: #fff0f4 !important; }
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-settings,
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-controls,
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-locker { background: #fff0f4; color: #3a1626; border-color: #3a1626; }
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-settings:hover,
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-controls:hover,
+        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #e0587f; color: #fff0f4; }
+
+        html[data-theme="chesscom"] .lobby, html[data-theme="chesscom"] .otb {
+            --ink: #262421; --paper: #f3f3f0; --tan: #a7a6a2; --wood: #262421; --wood2: #2b2926;
+            --red: #81b64c; --gold: #f7c631; --mute: #7d7b77; --soft: #dcdcd6;
+        }
+        html[data-theme="chesscom"] .lobby, html[data-theme="chesscom"] .lobby *, html[data-theme="chesscom"] .otb, html[data-theme="chesscom"] .otb * { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; font-weight: 600; }
+        html[data-theme="chesscom"] .pc, html[data-theme="chesscom"] .fi-glyph, html[data-theme="chesscom"] .fcard .glyph, html[data-theme="chesscom"] .dglyph,
+        html[data-theme="chesscom"] .otb-sq, html[data-theme="chesscom"] .otb-drag, html[data-theme="chesscom"] .otb-ghost, html[data-theme="chesscom"] .otb-lostrow,
+        html[data-theme="chesscom"] .otb-prbtn, html[data-theme="chesscom"] .oe-kings, html[data-theme="chesscom"] .otb-sq * { font-family: 'Silkscreen', 'Press Start 2P', monospace !important; font-weight: 400 !important; }
+        html[data-theme="chesscom"] .lb-title, html[data-theme="chesscom"] .fi-name { text-shadow: none; }
+        html[data-theme="chesscom"] .floor { background: repeating-conic-gradient(#769656 0% 25%, #eeeed2 0% 50%) 50% 0 / 110px 110px; opacity: .55; }
+        html[data-theme="chesscom"] .fcard.lt { background: #eeeed2; color: #312e2b; }
+        html[data-theme="chesscom"] .fcard.dk, html[data-theme="chesscom"] .otb-prbtn { background: #769656 !important; color: #fff; }
+        html[data-theme="chesscom"] .board, html[data-theme="chesscom"] .fightbtn, html[data-theme="chesscom"] .otb-card, html[data-theme="chesscom"] .act, html[data-theme="chesscom"] .seg { box-shadow: none; }
+        html[data-theme="chesscom"] .fightbtn { color: #fff !important; background: #81b64c !important; border-color: #5d8f33 !important; box-shadow: 0 4px 0 #5d8f33; }
+        html[data-theme="chesscom"] .fightbtn:disabled { background: #dcdcd6 !important; color: #7d7b77 !important; box-shadow: none; }
+                html[data-theme="chesscom"] .chip.on.p2, html[data-theme="chesscom"] .lb-title em { color: #fff; }
+        html[data-theme="chesscom"] .otb-fade { background: radial-gradient(ellipse at center, #312e2b 0%, #1f1d1b 70%); }
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-settings,
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-controls,
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-locker { background: #312e2b; color: #f3f3f0; border-color: #81b64c; box-shadow: none; font-family: 'Segoe UI', Arial, sans-serif; text-transform: none; }
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-settings:hover,
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-controls:hover,
+        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #81b64c; color: #fff; box-shadow: none; }
+        .lk-prev.lk-theme { font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); background-size: 100% 100%; }
         /* locker button only exists on the main menu, never during a game */
         body:not(:has(#lobby-screen:not(.hidden))) #btn-locker { display: none; }
         /* locker open / close motion */
@@ -959,11 +1000,11 @@
         .lk-nm.lk-special { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, .55); }
         .lk-card[data-k="r"] .lk-nm.lk-special { color: #60a5fa; text-shadow: 0 0 8px rgba(96, 165, 250, .6); }
         .lk-prev.lk-gotham { position: relative; color: #3ad4cf; text-shadow: 0 0 12px #facc15; }
-        .lk-prev.lk-gotham b { position: absolute; top: 6px; left: calc(50% + 14px); font: 700 11px 'Press Start 2P', monospace; color: #ef4444; text-shadow: 2px 2px 0 #000; animation: gothamBob 1.4s ease-in-out infinite; }
+        .lk-prev.lk-gotham b { position: absolute; top: 11px; left: calc(50% + 14px); font: 700 11px 'Press Start 2P', monospace; color: #ef4444; text-shadow: 2px 2px 0 #000; animation: gothamBob 1.4s ease-in-out infinite; }
         @keyframes gothamBob { 50% { transform: translateY(-3px) rotate(6deg); } }
         .pc.gotham { color: #3ad4cf !important; position: relative; }
         .pc.gotham.w { color: #8ff0ec !important; }
-        .pc.gotham::after { content: '??'; position: absolute; top: -.12em; right: -.34em; font: 700 .3em 'Press Start 2P', monospace; color: #ef4444; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
+        .pc.gotham::after { content: '??'; position: absolute; top: -.04em; right: -.34em; font: 700 .3em 'Press Start 2P', monospace; color: #ef4444; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
         .lk-card[data-k="i"] .lk-nm.lk-special { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }
         .lk-prev.lk-fischer { position: relative; color: #fff1cf; text-shadow: 0 0 12px #f59e0b; }
         .lk-prev.lk-fischer b { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 700 8px 'Press Start 2P', monospace; letter-spacing: 1px; color: #fcd34d; text-shadow: 1px 1px 0 #4a2206, -1px -1px 0 #4a2206, 1px -1px 0 #4a2206, -1px 1px 0 #4a2206; animation: magTwinkle 2.2s ease-in-out infinite; }
@@ -1102,6 +1143,11 @@
                     <div class="text-sky-400 mb-2">BOARDS</div>
                     <div id="locker-boards" class="lk-grid"></div>
                     <div class="text-slate-500 mt-2">Applies to your OTB board. Everyone picks their own.</div>
+                </div>
+                <div>
+                    <div class="text-sky-400 mb-2">SITE THEMES</div>
+                    <div id="locker-themes" class="lk-grid"></div>
+                    <div class="text-slate-500 mt-2">Restyles the main menu and OTB screens. Only you see it.</div>
                 </div>
                 <div class="flex items-center justify-between gap-3 border-t-2 border-slate-800 pt-3">
                     <span class="text-slate-400">Emotes are preset phrases only. Hide the ones your opponent sends if you like.</span>
@@ -1651,12 +1697,26 @@
             }
         };
 
+        // Chess.com theme sounds (synthesised look-alikes: wooden thock, softer capture, chimes). Only used while that site theme is on.
+        const CC_SFX = {
+            click:      (ac, t) => { toneHit(ac, t, 0.035, 0.07, 'sine', 950, 700); },
+            otbMove:    (ac, t) => { toneHit(ac, t, 0.08, 0.32, 'sine', 230, 105); noiseHit(ac, t, 0.05, 0.22, 'lowpass', 2200, 500, 0.8); },
+            otbCapture: (ac, t) => { toneHit(ac, t, 0.1, 0.36, 'sine', 200, 85); noiseHit(ac, t, 0.09, 0.32, 'bandpass', 2600, 700, 0.9);
+                                     toneHit(ac, t + 0.075, 0.09, 0.28, 'sine', 240, 100); noiseHit(ac, t + 0.075, 0.06, 0.24, 'lowpass', 2400, 600, 0.8); },
+            promote:    (ac, t) => { toneHit(ac, t, 0.12, 0.16, 'sine', 659, 659); toneHit(ac, t + 0.09, 0.18, 0.16, 'sine', 988, 988); },
+            vsIntro:    (ac, t) => { toneHit(ac, t, 0.12, 0.16, 'sine', 523, 523); toneHit(ac, t + 0.11, 0.22, 0.16, 'sine', 784, 784); },
+            checkmate:  (ac, t) => { toneHit(ac, t, 0.16, 0.16, 'sine', 523, 523); toneHit(ac, t + 0.14, 0.16, 0.16, 'sine', 659, 659); toneHit(ac, t + 0.28, 0.4, 0.18, 'sine', 784, 784); },
+            gameEnd:    (ac, t) => { toneHit(ac, t, 0.2, 0.14, 'sine', 523, 523); toneHit(ac, t + 0.16, 0.4, 0.14, 'sine', 392, 392); }
+        };
         function playSfx(type) {
             if (isMuted || window.__quiet) return;
+            const cc = document.documentElement.getAttribute('data-theme') === 'chesscom';
+            if (!cc) { if (type === 'otbMove' || type === 'gameEnd') type = 'click'; else if (type === 'otbCapture') type = 'smash'; }
             try {
                 initAudio();
                 if (!audioCtx) return;
                 const now = audioCtx.currentTime;
+                if (cc && CC_SFX[type]) { CC_SFX[type](audioCtx, now); return; }
                 if (STAGE_SFX[type]) { STAGE_SFX[type](audioCtx, now); return; }
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
@@ -5141,8 +5201,8 @@
             c.font = '12px "Press Start 2P", monospace';
             c.textAlign = 'center'; c.textBaseline = 'middle';
             const bob = Math.sin(tick * 0.12 + f.player) * 2;
-            c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(txt, 20, -34 + bob);
-            c.fillStyle = col; c.fillText(txt, 20, -34 + bob);
+            c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(txt, 20, -29 + bob);
+            c.fillStyle = col; c.fillText(txt, 20, -29 + bob);
             c.restore();
         }
 
@@ -9357,7 +9417,7 @@
 
         // The moment of contact: hit sound, shockwave ring, board shake, defender recoil + flash
         function otbImpact(mv) {
-            playSfx('smash');
+            playSfx('otbCapture');
             if (otbReduced() || !nEl('otb-board').clientWidth) return;
             const board = nEl('otb-board');
             const f = otbCenter(mv.f), t = otbCenter(mv.t);
@@ -9734,7 +9794,7 @@
                 }
                 return;
             }
-            playSfx('click');
+            playSfx('otbMove');
             OTB.st = otbApply(st, mv, false);
             OTB.anim = { type: 'move', mv, p, skipSlide: dropped };
             otbAfterMove();
@@ -9898,7 +9958,7 @@
 
             const won = wc === fi.attColor;
             // A fight won as one of our pieces (attacking or defending) counts toward that piece's special skin
-            if (wc === OTB.myColor && (OTB.online || OTB.cpu)) {
+            if (wc === OTB.myColor && OTB.online) {
                 const pc = OTB_FIGHTER[String(won ? fi.att : fi.def).toLowerCase()];
                 if (pc) { PROFILE.pw[pc] = (PROFILE.pw[pc] || 0) + 1; profSave(); cosCheck(true); }
             }
@@ -9981,7 +10041,7 @@
             const rb = nEl('otb-rematch');
             rb.disabled = false; rb.textContent = 'Rematch';
             OTB.rem = { me: false, opp: false };
-            playSfx(end.w < 0 ? 'click' : 'checkmate');
+            playSfx(end.w < 0 ? 'gameEnd' : 'checkmate');
             clearTimeout(OTB.timer);
             OTB.timer = setTimeout(() => nEl('otb-end').classList.remove('hidden'), 900);
         }
@@ -10494,6 +10554,12 @@
             crimson:  { name: 'Crimson',     lt: '#f1dcc8', dk: '#8a2433', need: { k: 'wins',  n: 8 } },
             frost:    { name: 'Frostbite',   lt: '#eaf8ff', dk: '#4aa3c7', need: { k: 'streak', n: 7 } }
         };
+        // Site themes: purely cosmetic, applied as <html data-theme> (CSS above). c = preview swatch colours.
+        const THEME_SKINS = {
+            classic: { name: 'Default',   desc: 'The original wood look', c: ['#241a12', '#ecdfc2', '#d5442f'], need: null },
+            sakura:  { name: 'Sakura',    desc: 'Soft cherry blossom pinks', c: ['#6b2f48', '#fff0f4', '#e0587f'], need: null },
+            chesscom:{ name: 'Chess.com', desc: 'Dark UI with green board', c: ['#262421', '#769656', '#eeeed2'], need: { k: 'wins', n: 30 } }
+        };
         const EMOTES = [
             { id: 'gl',    txt: 'GOOD LUCK' },
             { id: 'gg',    txt: 'GG' },
@@ -10505,17 +10571,17 @@
             { id: 'ty',    txt: 'THANKS' }
         ];
 
-        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1 }, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 't:classic': 1, 't:sakura': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
         const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
         const EMO = { lastSent: -1e9, lastRecv: -1e9 };
         const EMOTE_MS = 2600;
 
-        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : BOARD_SKINS))));
+        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : (k === 't' ? THEME_SKINS : BOARD_SKINS)))));
         const cosHas = (tbl, id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(tbl, id);
 
         function cosSave() {
             try {
-                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, board: COS.board, hideEmotes: COS.hideEmotes }));
+                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, board: COS.board, theme: COS.theme, tc: COS.tc, hideEmotes: COS.hideEmotes }));
             } catch (err) { /* storage blocked: skins just will not persist */ }
         }
 
@@ -10525,7 +10591,7 @@
             if (!o || typeof o !== 'object') return;
             if (o.owned && typeof o.owned === 'object') {
                 for (const k in o.owned) {
-                    const m = /^([pbnrki]):(.+)$/.exec(k);
+                    const m = /^([pbnrkit]):(.+)$/.exec(k);
                     if (m && cosHas(cosTbl(m[1]), m[2])) COS.owned[k] = 1;
                 }
             }
@@ -10535,6 +10601,8 @@
             if (cosHas(KING_SKINS, o.king) && COS.owned['k:' + o.king]) COS.king = o.king;
             if (cosHas(BISHOP_SKINS, o.bishop) && COS.owned['i:' + o.bishop]) COS.bishop = o.bishop;
             if (cosHas(BOARD_SKINS, o.board) && COS.owned['b:' + o.board]) COS.board = o.board;
+            if (o.tc && typeof o.tc === 'object') for (const id in THEME_SKINS) if (o.tc[id] === 1) { COS.tc[id] = 1; COS.owned['t:' + id] = 1; }   // unlocked by code
+            if (cosHas(THEME_SKINS, o.theme) && COS.owned['t:' + o.theme]) COS.theme = o.theme;
             COS.hideEmotes = o.hideEmotes === true;
         }
 
@@ -10554,14 +10622,14 @@
             if (n.k === 'daily') return 'Clear the daily ' + n.n + (n.n > 1 ? ' times' : ' time');
             if (n.k === 'streak') return n.n + '-day daily streak';
             if (n.k === 'elo') return 'Reach rating ' + n.n;
-            if (n.k === 'pw') return 'Win ' + n.n + ' online matches or OTB fights as the ' + n.p;
+            if (n.k === 'pw') return 'Win ' + n.n + ' online matches or online OTB fights as the ' + n.p;
             return 'Win ' + n.n + ' online matches';
         }
 
         // Grants anything newly earned. Unlocks are permanent: rating dropping later does not take a skin back.
         function cosCheck(announce) {
             const s = cosStats(), fresh = [];
-            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['b', BOARD_SKINS, ' board']].forEach(([pre, tbl, suf]) => {
+            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['b', BOARD_SKINS, ' board'], ['t', THEME_SKINS, ' theme']].forEach(([pre, tbl, suf]) => {
                 for (const id in tbl) {
                     const key = pre + ':' + id;
                     if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; COS.newKeys[key] = 1; fresh.push(tbl[id].name + suf); }
@@ -10589,6 +10657,11 @@
         }
 
         /* ---------- applying skins ---------- */
+        function cosApplyTheme() {
+            const t = cosHas(THEME_SKINS, COS.theme) ? COS.theme : 'classic';
+            if (t === 'classic') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme', t);
+        }
+
         function cosApplyBoard() {
             const b = BOARD_SKINS[COS.board] || BOARD_SKINS.walnut, r = document.documentElement.style;
             r.setProperty('--sq-lt', b.lt);
@@ -10687,7 +10760,7 @@
         function cosSelect(kind, id) {
             const tbl = cosTbl(kind);
             if (!cosHas(tbl, id) || !COS.owned[kind + ':' + id]) return;
-            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else COS.board = id;
+            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else if (kind === 't') COS.theme = id; else COS.board = id;
             if (kind === 'p' && lkType === 'rook') COS.rook = 'classic';
             if (kind === 'p' && lkType === 'king') COS.king = 'classic';        // a regular skin replaces the Magnus king
             if (kind === 'p' && lkType === 'knight') COS.knight = 'classic';   // a regular skin replaces the alien knight
@@ -10695,7 +10768,8 @@
             COS.pick = kind + ':' + id;
             cosSave();
             cosApplyBoard();
-            if (kind !== 'b') cosNetSend();
+            cosApplyTheme();
+            if (kind !== 'b' && kind !== 't') cosNetSend();
             if (OTB.active) { cosApplyOtb(); otbRender(); }
             cosLockerRender();
         }
@@ -10707,7 +10781,7 @@
         function cosCardHtml(kind, id, sk, s) {
             const owned = !!COS.owned[kind + ':' + id];
             const on = kind === 'p' ? (COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer'))
-                : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : COS.board === id))));
+                : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : (kind === 't' ? COS.theme === id : COS.board === id)))));
             let prev;
             if (kind === 'p') {
                 const col = sk.fill === 'prism' ? '#ffd1f4' : (sk.fill || '#e0f2fe'), glow = sk.glow === 'prism' ? '#f0abfc' : (sk.glow || '#38bdf8');
@@ -10722,17 +10796,19 @@
                 prev = id === 'alien'
                     ? `<div class="lk-prev"><canvas class="lk-alien-cv" width="96" height="58"></canvas></div>`
                     : `<div class="lk-prev" style="color:#e0f2fe">\u265E\uFE0E</div>`;
+            } else if (kind === 't') {
+                prev = `<div class="lk-prev lk-theme" style="background-image:linear-gradient(135deg,${sk.c[0]} 0 45%,${sk.c[1]} 45% 75%,${sk.c[2]} 75%)">Aa</div>`;
             } else {
                 prev = `<div class="lk-prev lk-bd" style="--a:${sk.lt};--b:${sk.dk}"></div>`;
             }
             let need = cosNeedText(sk.need);
             if (!owned && sk.need) need += ' (' + Math.min(cosProg(sk.need, s), sk.need.n) + '/' + sk.need.n + ')';
             return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.newKeys[kind + ':' + id] ? (COS.newKeys[kind + ':' + id] === 1 ? ' lk-new lk-new-anim' : ' lk-new') : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
-                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : need) : 'Locked: ' + need}</span></button>`;
+                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : (sk.desc || need)) : 'Locked: ' + need}</span></button>`;
         }
 
         function cosLockerRender() {
-            const gp = nEl('locker-pieces'), gb = nEl('locker-boards');
+            const gp = nEl('locker-pieces'), gb = nEl('locker-boards'), gt2 = nEl('locker-themes');
             if (!gp || !gb) return;
             const s = cosStats();
             const gt = nEl('locker-types');
@@ -10744,6 +10820,7 @@
                 (lkType === 'king' ? cosCardHtml('k', 'magnus', KING_SKINS.magnus, s) : '') +
                 (lkType === 'bishop' ? cosCardHtml('i', 'fischer', BISHOP_SKINS.fischer, s) : '');
             gb.innerHTML = Object.keys(BOARD_SKINS).map(id => cosCardHtml('b', id, BOARD_SKINS[id], s)).join('');
+            if (gt2) gt2.innerHTML = Object.keys(THEME_SKINS).map(id => cosCardHtml('t', id, THEME_SKINS[id], s)).join('');
             nEl('locker-stats').textContent = 'Daily clears ' + s.daily + '  |  Streak ' + s.streak + '  |  Rating ' + s.elo + '  |  Online wins ' + s.wins;
             COS.pick = null; lkSwap = false;
             cosPaintAlien(); if (!nEl('locker-popup').classList.contains('hidden')) cosAlienLoop();
@@ -10908,8 +10985,11 @@
 
         function cosInit() {
             cosLoad();
+            { const s0 = cosStats();            // themes with a requirement are only kept while it is met
+              for (const id in THEME_SKINS) if (!COS.tc[id] && !cosMet(THEME_SKINS[id].need, s0)) { delete COS.owned['t:' + id]; if (COS.theme === id) COS.theme = 'classic'; } }
             cosCheck(false);                    // quietly grant anything earned before this update existed
             cosApplyBoard();
+            cosApplyTheme();
             ['mp-emo-pal', 'otb-emo-pal', 'emote-pal'].forEach(id => emoteBuildPal(nEl(id)));
             cosLockerRender();
             nEl('btn-locker').addEventListener('click', cosOpen);
@@ -10919,7 +10999,17 @@
                 const t = e.target, tag = t && t.tagName;
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
                 if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
-                cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-11);
+                cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-15);
+                if (cheatBuf.endsWith('chess.com theme') || cheatBuf.endsWith('chess.comtheme')) {
+                    cheatBuf = '';
+                    COS.tc.chesscom = 1;
+                    if (COS.owned['t:chesscom']) { cosToast('CHESS.COM THEME ALREADY UNLOCKED', 2600); cosSave(); return; }
+                    COS.owned['t:chesscom'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: CHESS.COM THEME. EQUIP IN LOCKER', 5200);
+                    return;
+                }
                 if (cheatBuf.endsWith('gothamchess')) {
                     cheatBuf = '';
                     if (COS.owned['r:gotham']) { cosToast('GOTHAM ROOK ALREADY UNLOCKED', 2600); return; }
