@@ -340,8 +340,10 @@
         .fcard .nm { font-size: 11px; text-transform: lowercase; }
         .fcard .tag { position: absolute; top: 4px; right: 4px; font-size: 9px; padding: 1px 4px; background: var(--ink); color: var(--paper); }
         .fcard .tag.t2 { background: var(--red); }
+        .fcard .tag.t3 { background: #0ea5e9; color: #fff; right: auto; left: 4px; }
         .fcard.sel-p1 { outline: 4px solid var(--gold); outline-offset: -4px; z-index: 1; }
         .fcard.sel-p2 { outline: 4px solid var(--red); outline-offset: -4px; z-index: 1; }
+        .fcard.sel-p3 { outline: 4px solid #0ea5e9; outline-offset: -4px; z-index: 1; }
 
         /* paper sheet */
         .sheet { grid-column: 2; grid-row: 1 / 3; min-height: 0; background: var(--paper); color: var(--ink); border-left: 4px solid var(--ink); display: flex; flex-direction: column; padding: 18px 24px 22px; z-index: 3; }
@@ -363,6 +365,7 @@
         .chip.on { background: var(--ink); color: var(--paper); }
         .chip.on.p1 { background: var(--gold); color: var(--ink); }
         .chip.on.p2 { background: var(--red); color: var(--paper); }
+        .chip.on.p3 { background: #0ea5e9; color: #fff; }
         .act { font-size: 13px; padding: 9px 12px; text-align: left; border: 2px solid var(--ink) !important; }
         .act.grow { flex: 1; }
         .act:hover:not(:disabled) { background: var(--ink); color: var(--paper); }
@@ -378,6 +381,12 @@
         .note { font-size: 11px; line-height: 1.5; text-transform: lowercase; }
         .note.dim { color: var(--mute); }
         .note.warn { color: var(--red); min-height: 14px; }
+        #mp-rating { font-weight: 400; color: var(--mute); }
+        .lab-bold { font-weight: 700; color: var(--ink); }
+        .oppname { font-size: 13px; color: var(--ink); text-transform: none; letter-spacing: .5px; word-break: break-word; }
+        .oppname:empty { display: none; }
+        .onl-dot { display: inline-block; width: 7px; height: 7px; background: #2f9e44; margin-right: 6px; vertical-align: 1px; }
+        .nameln { flex: 1; min-width: 0; }
         .note::first-letter { text-transform: uppercase; }
         .slist { display: flex; flex-direction: column; }
         .srow { display: flex !important; align-items: center; gap: 10px; text-align: left; font-size: 13px; padding: 9px 2px; border-bottom: 2px solid var(--soft) !important; color: var(--mute) !important; text-transform: lowercase; }
@@ -453,10 +462,11 @@
         .lobby .fcard:hover .glyph { transform: scale(1.14); }
         .lobby .fcard .tag { opacity: 0; transform: scale(.3); transition: opacity .15s ease, transform .3s var(--spring); }
         .lobby .fcard .tag.show { opacity: 1; transform: scale(1); }
-        .lobby .fcard.sel-p1, .lobby .fcard.sel-p2 { outline: none; transform: translateY(-9px); z-index: 2; }
+        .lobby .fcard.sel-p1, .lobby .fcard.sel-p2, .lobby .fcard.sel-p3 { outline: none; transform: translateY(-9px); z-index: 2; }
         .lobby .fcard.sel-p1 { box-shadow: inset 0 0 0 4px var(--gold), 0 12px 0 -4px rgba(0, 0, 0, .45); }
         .lobby .fcard.sel-p2 { box-shadow: inset 0 0 0 4px var(--red), 0 12px 0 -4px rgba(0, 0, 0, .45); }
-        .lobby .fcard.sel-p1 .glyph, .lobby .fcard.sel-p2 .glyph { transform: scale(1.2); animation: lb-pop .4s var(--spring); }
+        .lobby .fcard.sel-p3 { box-shadow: inset 0 0 0 4px #0ea5e9, 0 12px 0 -4px rgba(0, 0, 0, .45); }
+        .lobby .fcard.sel-p1 .glyph, .lobby .fcard.sel-p2 .glyph, .lobby .fcard.sel-p3 .glyph { transform: scale(1.2); animation: lb-pop .4s var(--spring); }
 
         /* big stage */
         .fi-slot, .fi-name, .fi-spec, .fi-desc { animation: lb-slide .55s var(--ease) backwards; }
@@ -612,6 +622,61 @@
         .otb-blurb .ob-title { font-size: clamp(30px, 4.6vw, 64px); text-transform: lowercase; text-shadow: 5px 5px 0 #000; line-height: .9; margin-bottom: 16px; color: var(--paper); }
         .otb-blurb p { font-size: 14px; line-height: 1.7; color: var(--tan); margin: 0 0 10px; }
 
+        /* ---- settings / controls popups: fade and shrink out instead of vanishing ---- */
+        #settings-popup, #controls-popup { transition: opacity .2s ease, transform .24s cubic-bezier(.22, 1, .36, 1), visibility 0s; }
+        #settings-popup.hidden, #controls-popup.hidden {
+            display: block !important; opacity: 0; visibility: hidden; pointer-events: none !important;
+            transform: translateY(-10px) scale(.97);
+            transition: opacity .18s ease, transform .2s cubic-bezier(.6, 0, .9, .4), visibility 0s linear .2s;
+        }
+        @media (prefers-reduced-motion: reduce) { #settings-popup, #controls-popup { transition-duration: .01ms !important; } }
+
+        /* ---- DAILY challenge tab ---- */
+        .lobby.dailymode .dock {
+            opacity: 0; transform: translateY(90px); visibility: hidden; pointer-events: none;
+            transition: opacity .32s ease, transform .5s cubic-bezier(.6, 0, .9, .4), visibility 0s linear .5s;
+        }
+        .lobby.dailymode #fighter-info {
+            opacity: 0; transform: translateX(-100px) scale(.96); filter: blur(10px); visibility: hidden; pointer-events: none;
+            transition: opacity .36s ease, transform .56s cubic-bezier(.6, 0, .9, .4), filter .4s ease, visibility 0s linear .56s;
+        }
+        .lobby.dailymode #stage-grid, .lobby.dailymode .arena-t { animation: otbFold .34s ease-in forwards; overflow: hidden; pointer-events: none; }
+        .daily-wrap { display: flex; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-70px) scale(.97); filter: blur(8px); transition: opacity .3s ease, transform .45s cubic-bezier(.6, 0, .9, .4), filter .35s ease, visibility 0s linear .45s; position: absolute; left: 36px; right: 36px; bottom: 7vh; z-index: 2; align-items: flex-end; justify-content: center; gap: clamp(40px, 6vw, 120px); }
+        .lobby.dailymode .daily-wrap { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .3s ease, transform .5s var(--ease), filter .3s ease, visibility 0s; }
+        @keyframes arenaUnfold { from { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; } to { max-height: 90vh; opacity: 1; } }
+        .lobby #stage-grid, .lobby .arena-t { overflow: hidden; animation: arenaUnfold .45s var(--ease) backwards; }
+        .lobby.dailymode .daily-text { animation: lb-slide .6s var(--ease) .38s backwards; }
+        .lobby.dailymode .daily-text > * { animation: lb-slide .6s var(--ease) backwards; }
+        .lobby.dailymode .daily-text > :nth-child(2) { animation-delay: .46s; }
+        .lobby.dailymode .daily-text > :nth-child(3) { animation-delay: .54s; }
+        .lobby.dailymode .daily-text > :nth-child(4) { animation-delay: .62s; }
+        .lobby.dailymode .daily-text > :nth-child(5) { animation-delay: .7s; }
+        .lobby.dailymode .daily-pieces { animation: lb-piece .8s var(--spring) .5s backwards; }
+        .daily-text { max-width: clamp(300px, 28vw, 520px); }
+        .daily-text .dw-title { font-size: clamp(30px, 4.6vw, 64px); text-transform: lowercase; text-shadow: 5px 5px 0 #000; line-height: .9; margin-bottom: 14px; color: var(--paper); }
+        .daily-text .dw-date { font-size: 12px; color: var(--tan); margin-bottom: 10px; }
+        .daily-text .dw-twist { display: inline-block; font-size: 14px; background: var(--red); color: var(--paper); padding: 4px 9px; margin-bottom: 10px; text-transform: lowercase; }
+        .daily-text p { font-size: 14px; line-height: 1.7; color: var(--tan); margin: 0 0 8px; }
+        .daily-pieces { display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 40px); }
+        .dp { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+        .dp .dglyph { font-size: clamp(90px, 24vh, 220px); line-height: .9; color: var(--paper); font-variant-emoji: text; text-shadow: 6px 6px 0 #000; }
+        .dp.foe .dglyph { color: var(--tan); }
+        .dp em { font-style: normal; font-size: 11px; color: var(--tan); text-transform: lowercase; }
+        .dp-vs { font-size: clamp(20px, 3vw, 40px); color: var(--gold); text-shadow: 3px 3px 0 #000; padding-bottom: 5vh; }
+        .dval { font-size: 16px; color: var(--ink); text-transform: lowercase; }
+        .dval.red { color: var(--red); }
+        .dp { animation: lb-bob 3.4s ease-in-out infinite; }
+        .dp.foe { animation-duration: 3.9s; animation-delay: -1.6s; }
+        .dp .dglyph { display: inline-block; animation: lb-tilt 5.2s ease-in-out infinite; }
+        .dp.foe .dglyph { animation-delay: -2.4s; animation-direction: reverse; }
+        .dp-vs { animation: lb-bob 3.4s ease-in-out -0.8s infinite; }
+        @keyframes lb-tilt { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+        @media (prefers-reduced-motion: reduce) { .dp, .dp .dglyph, .dp-vs { animation: none !important; } }
+        /* tabs shrink with the sheet instead of running off its edge */
+        .lb-tabs { gap: clamp(10px, 1.5vw, 22px); flex-wrap: wrap; row-gap: 6px; }
+        .lobby .tab { font-size: clamp(13px, 1.55vw, 20px); white-space: nowrap; }
+        .lb-pad { white-space: nowrap; }
+
         .otb {
             --ink: #15100b; --paper: #ecdfc2; --tan: #b9a782; --wood: #241a12; --red: #d5442f; --gold: #e0a526; --mute: #7a6a4c; --soft: #d8c9a6;
             --side: clamp(300px, 28vw, 400px);
@@ -669,6 +734,47 @@
         .otb-card .sec-title { color: var(--mute); }
         .otb-end-title { font-size: 28px; color: var(--red); text-transform: lowercase; }
         .otb-end-title::first-letter { text-transform: uppercase; }
+
+        /* ---- OTB game-over screen (king captured) ---- */
+        #otb-end.otb-endscr { z-index: 11; overflow: hidden; background: rgba(10, 7, 4, .88); animation: vsBg .35s ease-out both; }
+        .oe-band { position: absolute; left: -10%; right: -10%; top: 50%; height: 86vh; transform: translateY(-50%) skewY(-4deg); background: repeating-linear-gradient(90deg, #33261b 0 28px, #2a1f15 28px 56px); border-top: 6px solid var(--gold); border-bottom: 6px solid var(--gold); animation: vsBand .45s cubic-bezier(.2, .9, .3, 1) both; }
+        .oe-flash { position: absolute; inset: 0; background: #fff4d6; opacity: 0; pointer-events: none; animation: vsFlash .55s .25s ease-out both; }
+        .oe-conf { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+        .oe-conf i { position: absolute; top: -6vh; left: var(--x); width: var(--w); height: var(--w); background: var(--c); border: 2px solid #15100b; animation: oeConf var(--t) var(--d) linear infinite; }
+        .oe-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: clamp(6px, 1.4vh, 14px); width: min(860px, 92vw); text-align: center; }
+        .oe-kicker { font-size: clamp(9px, 1.3vw, 14px); text-transform: uppercase; letter-spacing: .2em; padding: 5px 12px; background: var(--ink); color: var(--tan); border: 2px solid var(--tan); animation: oeFade .4s .3s both; }
+        .oe-kings { display: flex; align-items: flex-end; justify-content: center; gap: clamp(8px, 3vw, 44px); min-height: clamp(70px, 17vh, 170px); }
+        .oe-kings .pc { font-size: clamp(64px, 16vh, 160px); line-height: 1; font-variant-emoji: text; display: block; }
+        .oe-kings .pc.w { color: #fff4d6; text-shadow: 4px 4px 0 #15100b, -3px -3px 0 #15100b, 3px -3px 0 #15100b, -3px 3px 0 #15100b, 0 10px 0 rgba(0, 0, 0, .4); }
+        .oe-kings .pc.b { color: #15100b; text-shadow: 3px 3px 0 #d8c9a6, -3px -3px 0 #d8c9a6, 3px -3px 0 #d8c9a6, -3px 3px 0 #d8c9a6, 0 10px 0 rgba(0, 0, 0, .4); }
+        .oe-king.stand { animation: oeRise .6s .3s cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 0 22px rgba(224, 165, 38, .85)); }
+        .oe-king.fall { transform-origin: 85% 95%; animation: oeTopple .9s .2s cubic-bezier(.5, 0, .75, 1) both; }
+        .oe-king.fall.done { transform: rotate(84deg) translate(8%, 6%); }
+        .oe-king.dim { animation: oeRise .6s .3s cubic-bezier(.2, 1.4, .4, 1) both; }
+        .oe-title { font-size: clamp(32px, min(8vw, 12vh), 96px); line-height: .95; text-transform: uppercase; color: var(--gold); text-shadow: 6px 6px 0 #000, 0 0 34px rgba(224, 165, 38, .5); animation: vsSlam .5s .55s cubic-bezier(.2, 1.6, .4, 1) both; }
+        .oe-lose .oe-title { color: var(--red); text-shadow: 6px 6px 0 #000, 0 0 34px rgba(213, 68, 47, .45); }
+        .oe-draw .oe-title { color: var(--paper); text-shadow: 6px 6px 0 #000; }
+        .oe-why { font-size: clamp(11px, 1.5vw, 16px); color: var(--tan); text-transform: lowercase; animation: oeFade .4s .9s both; }
+        .oe-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; width: 100%; margin-top: 4px; }
+        .oe-stat { background: rgba(21, 16, 11, .92); border: 2px solid var(--tan); padding: 8px 6px; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; min-height: 58px; animation: oeFade .4s both; }
+        .oe-stat:nth-child(1) { animation-delay: 1.0s; } .oe-stat:nth-child(2) { animation-delay: 1.1s; } .oe-stat:nth-child(3) { animation-delay: 1.2s; } .oe-stat:nth-child(4) { animation-delay: 1.3s; }
+        .oe-stat .k { font-size: 9px; text-transform: uppercase; color: var(--tan); letter-spacing: .12em; }
+        .oe-stat .v { font-size: clamp(15px, 2.2vw, 24px); color: var(--paper); display: flex; flex-wrap: wrap; gap: 1px; justify-content: center; line-height: 1.1; }
+        .oe-stat .v .pc { font-size: 20px; }
+        .oe-stat .v .pc.w { text-shadow: 1px 1px 0 #15100b, -1px -1px 0 #15100b, 1px -1px 0 #15100b, -1px 1px 0 #15100b; }
+        .oe-stat .v .pc.b { text-shadow: none; }
+        .oe-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; animation: oeFade .4s 1.45s both; }
+        .oe-btn { font-size: 14px; text-transform: lowercase; padding: 11px 20px; border: 3px solid var(--ink) !important; background: var(--paper) !important; color: var(--ink) !important; box-shadow: 4px 4px 0 #000; }
+        .oe-btn.go { background: var(--gold) !important; }
+        .oe-btn:hover:not(:disabled) { transform: translate(-1px, -1px); box-shadow: 6px 6px 0 #000; }
+        .oe-btn:active:not(:disabled) { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+        .oe-btn:disabled { opacity: .5; box-shadow: none; }
+        @keyframes oeFade { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        @keyframes oeRise { from { transform: translateY(-60px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+        @keyframes oeTopple { 0% { transform: translateY(-70px) scale(.7); opacity: 0; } 30% { transform: none; opacity: 1; } 55% { transform: rotate(-6deg); } 100% { transform: rotate(84deg) translate(8%, 6%); } }
+        @keyframes oeConf { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(112vh) rotate(var(--r)); opacity: .9; } }
+        @media (max-width: 640px) { .oe-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (prefers-reduced-motion: reduce) { #otb-end *, #otb-end.otb-endscr, .oe-band { animation-duration: .01s !important; animation-delay: 0s !important; } .oe-conf { display: none; } }
         /* ---- PIECE vs PIECE intro ---- */
         .otb-vs { position: absolute; inset: 0; z-index: 12; overflow: hidden; display: flex; align-items: center; justify-content: center; background: rgba(10, 7, 4, .86); animation: vsBg .25s ease-out both; pointer-events: auto; }
         .otb-vs.out { animation: vsOut .22s ease-in forwards; }
@@ -834,6 +940,20 @@
                     <p>Win the fight and the capture stands. Lose it and the attacker is lost instead.</p>
                     <p>Check does not force anything. The game ends when a king is captured in a fight.</p>
                 </div>
+                <div class="daily-wrap">
+                    <div class="daily-text">
+                        <div class="dw-title">daily challenge</div>
+                        <div class="dw-date" id="dw-date"></div>
+                        <div class="dw-twist" id="dw-twist"></div>
+                        <p id="dw-desc"></p>
+                        <p id="dw-map"></p>
+                    </div>
+                    <div class="daily-pieces">
+                        <div class="dp"><span class="dglyph" id="dw-you"></span><em>you</em></div>
+                        <div class="dp-vs">vs</div>
+                        <div class="dp foe"><span class="dglyph" id="dw-foe"></span><em>cpu</em></div>
+                    </div>
+                </div>
                 <div class="otb-scene" id="otb-scene" aria-hidden="true">
                     <div class="os-float"><div class="os-board" id="os-board"></div></div>
                     <div class="os-cap">
@@ -846,7 +966,7 @@
 
             <!-- bottom: piece strip -->
             <section class="dock">
-                <div class="sec-title">Choose your piece</div>
+                <div class="sec-title" id="dock-title">Choose your piece</div>
                 <div id="fighter-grid" class="board"></div>
             </section>
 
@@ -857,6 +977,7 @@
                     <button type="button" id="nav-singleplayer" aria-pressed="true" class="tab on">Offline</button>
                     <button type="button" id="nav-multiplayer" aria-pressed="false" class="tab">Online</button>
                     <button type="button" id="nav-otb" aria-pressed="false" class="tab">OTB</button>
+                    <button type="button" id="nav-daily" aria-pressed="false" class="tab">Daily</button>
                 </nav>
                 <div class="sheet-scroll">
                     <div class="sec-title">Rules</div>
@@ -865,6 +986,12 @@
                             <div class="seg">
                                 <button type="button" id="mode-bot" class="chip on">Vs CPU</button>
                                 <button type="button" id="mode-pvp" class="chip">2 players</button>
+                            </div>
+                        </div>
+                        <div class="row" id="team-wrap"><span class="lab">Teams</span>
+                            <div class="seg">
+                                <button type="button" id="team-1v1" class="chip on">1v1</button>
+                                <button type="button" id="team-2v2" class="chip">2v2</button>
                             </div>
                         </div>
                         <div class="row" id="diff-wrap"><span class="lab">CPU level</span>
@@ -877,7 +1004,8 @@
                         <div class="row"><span class="lab">Picking for</span>
                             <div class="seg">
                                 <button type="button" id="slot-p1" class="chip on p1">Player 1</button>
-                                <button type="button" id="slot-p2" class="chip">Player 2 / CPU</button>
+                                <button type="button" id="slot-p2" class="chip">CPU</button>
+                                <button type="button" id="slot-p3" class="chip hidden">Teammate</button>
                             </div>
                         </div>
                         <div class="row" id="bo-wrap"><span class="lab">Series</span>
@@ -889,14 +1017,19 @@
                         </div>
                         <div class="row"><span class="lab">Shuffle</span>
                             <div class="seg">
-                                <button type="button" id="rand-p2" class="chip">Random P2: OFF</button>
-                                <button type="button" id="rand-map" class="chip">Random map: OFF</button>
+                                <button type="button" id="rand-p2" class="chip">Random CPU</button>
+                                <button type="button" id="rand-map" class="chip">Random map</button>
                             </div>
                         </div>
                     </div>
 
                     <div id="multiplayer-controls" class="hidden stack">
+                        <div id="mp-online" class="note dim"></div>
+                        <div id="mp-rating" class="note dim"></div>
                         <div id="mp-menu" class="stack">
+                            <div class="row"><span class="lab lab-bold">Name</span>
+                                <input id="mp-name" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="your name" class="codein nameln">
+                            </div>
                             <div class="joinrow">
                                 <button type="button" id="mp-quick" class="act grow">Quick match</button>
                                 <button type="button" id="mp-create" class="act grow">Create room</button>
@@ -912,6 +1045,7 @@
                                 <span id="mp-room-code" class="roomcode"></span>
                                 <button type="button" id="mp-copy" class="act sm">Copy link</button>
                             </div>
+                            <div id="mp-oppname" class="oppname"></div>
                             <div id="mp-opp" class="note"></div>
                             <div class="roomtop">
                                 <span id="mp-ping" class="note"></span>
@@ -946,6 +1080,13 @@
                                 <button type="button" id="otb-op-2p" class="chip">2 players</button>
                             </div>
                         </div>
+                        <div class="row" id="otb-side-wrap"><span class="lab">Play as</span>
+                            <div class="seg">
+                                <button type="button" id="otb-side-w" class="chip on">White</button>
+                                <button type="button" id="otb-side-b" class="chip">Black</button>
+                                <button type="button" id="otb-side-r" class="chip">Random</button>
+                            </div>
+                        </div>
                         <div class="row" id="otb-diff-wrap"><span class="lab">CPU level</span>
                             <div class="seg">
                                 <button type="button" id="otb-diff-easy" class="chip">Chill</button>
@@ -955,6 +1096,17 @@
                         </div>
                         <div class="note dim">Real chess. Every capture starts a one stock fight between the two pieces, in a random arena. Win it and the capture stands. Lose it and the attacker is lost instead.</div>
                         <div class="note dim">Check forces nothing: the game ends when a king is captured in a fight. For online OTB, use the Online tab and set Game to OTB chess.</div>
+                    </div>
+
+                    <div id="daily-controls" class="hidden stack">
+                        <div class="row"><span class="lab">Today</span><span class="dval" id="daily-date"></span></div>
+                        <div class="row"><span class="lab">Rule twist</span><span class="dval red" id="daily-twist"></span><span class="note dim" id="daily-twist-desc"></span></div>
+                        <div class="row"><span class="lab">Arena</span><span class="dval" id="daily-map"></span><span class="note dim" id="daily-map-hint"></span></div>
+                        <div class="row"><span class="lab">Your piece</span><span class="dval" id="daily-piece"></span></div>
+                        <div class="row"><span class="lab">Opponent</span><span class="dval" id="daily-foe"></span></div>
+                        <div class="row"><span class="lab">Result</span><span class="dval" id="daily-status"></span></div>
+                        <div class="row"><span class="lab">Streak</span><span class="dval" id="daily-streak"></span></div>
+                        <div class="note dim">Same setup for everyone each day, and it resets at local midnight. Win as often as you like to beat your best time. Your piece, arena and twist are fixed, so there is nothing to pick.</div>
                     </div>
 
                     <div class="sec-title arena-t">Arena</div>
@@ -984,12 +1136,20 @@
                     <div id="otb-promo-btns" class="joinrow"></div>
                 </div>
             </div>
-            <div id="otb-end" class="otb-modal hidden">
-                <div class="otb-card">
-                    <div id="otb-end-title" class="otb-end-title"></div>
-                    <div id="otb-end-why" class="note dim"></div>
-                    <button type="button" id="otb-rematch" class="act">Rematch</button>
-                    <button type="button" id="otb-end-lobby" class="act">Back to lobby</button>
+            <div id="otb-end" class="otb-modal otb-endscr hidden">
+                <div class="oe-band"></div>
+                <div class="oe-conf" id="oe-conf"></div>
+                <div class="oe-flash"></div>
+                <div class="oe-stage" id="oe-stage">
+                    <div class="oe-kicker" id="oe-kicker">King captured</div>
+                    <div class="oe-kings" id="oe-kings"></div>
+                    <div id="otb-end-title" class="oe-title otb-end-title"></div>
+                    <div id="otb-end-why" class="oe-why"></div>
+                    <div class="oe-stats" id="oe-stats"></div>
+                    <div class="oe-btns">
+                        <button type="button" id="otb-rematch" class="oe-btn go">Rematch</button>
+                        <button type="button" id="otb-end-lobby" class="oe-btn">Back to lobby</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1041,6 +1201,28 @@
                             </div>
                         </div>
                         <div id="hud-p2-icon" class="w-10 h-10 sm:w-12 sm:h-12 bg-rose-500/20 border-2 border-rose-400/60 flex items-center justify-center text-2xl sm:text-3xl"></div>
+                    </div>
+                </div>
+
+                <!-- 2v2 partners (hidden in 1v1) -->
+                <div id="hud-a1" class="hidden pixel-box p-2 border-b-4 border-sky-400/70 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div id="hud-a1-icon" class="w-8 h-8 bg-sky-500/20 border-2 border-sky-400/50 flex items-center justify-center text-xl"></div>
+                        <div>
+                            <div class="flex items-center gap-1.5"><span class="text-[8px] px-1.5 py-0.5 bg-sky-500/70 text-slate-950">ALLY</span><span id="hud-a1-name" class="text-[9px] text-white"></span></div>
+                            <div id="hud-a1-stocks" class="mt-1 text-sky-300 text-[10px]"></div>
+                        </div>
+                    </div>
+                    <div id="hud-a1-dmg" class="hud-percent text-xl sm:text-2xl text-white">0%</div>
+                </div>
+                <div id="hud-a2" class="hidden pixel-box p-2 border-b-4 border-rose-400/70 flex items-center justify-between gap-3">
+                    <div id="hud-a2-dmg" class="hud-percent text-xl sm:text-2xl text-white">0%</div>
+                    <div class="flex items-center gap-2.5 text-right">
+                        <div>
+                            <div class="flex items-center justify-end gap-1.5"><span id="hud-a2-name" class="text-[9px] text-white"></span><span id="hud-a2-tag" class="text-[8px] px-1.5 py-0.5 bg-rose-500/80 text-white">AI</span></div>
+                            <div id="hud-a2-stocks" class="mt-1 text-rose-300 text-[10px]"></div>
+                        </div>
+                        <div id="hud-a2-icon" class="w-8 h-8 bg-rose-500/20 border-2 border-rose-400/50 flex items-center justify-center text-xl"></div>
                     </div>
                 </div>
             </div>
@@ -1181,6 +1363,44 @@
                 toneHit(ac, h + 0.03, 0.9, 0.03, 'sine', 1760, 1755);
                 noiseHit(ac, h + 0.2, 0.9, 0.05, 'lowpass', 200, 70, 1);
             },
+            // Rook's Rampage: war horn (two blasts) when the lane lights up
+            rookWarn: (ac, t) => {
+                [[0, 98, 0.42], [0.55, 110, 0.55]].forEach(([dt, f, dur]) => {
+                    const tt = t + dt, lp = ac.createBiquadFilter(), g = ac.createGain();
+                    lp.type = 'lowpass'; lp.frequency.setValueAtTime(380, tt); lp.frequency.linearRampToValueAtTime(1100, tt + dur * 0.5);
+                    g.gain.setValueAtTime(0.0001, tt); g.gain.linearRampToValueAtTime(0.2, tt + 0.06);
+                    g.gain.setValueAtTime(0.2, tt + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, tt + dur);
+                    lp.connect(g); g.connect(ac.destination);
+                    [1, 1.5, 2.005].forEach(m => {
+                        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(f * m, tt);
+                        o.frequency.linearRampToValueAtTime(f * m * 1.03, tt + dur);
+                        o.connect(lp); o.start(tt); o.stop(tt + dur + 0.05);
+                    });
+                });
+            },
+            // the rook rears up: rising rush and a growing growl
+            rookWind: (ac, t) => {
+                noiseHit(ac, t, 0.8, 0.14, 'bandpass', 250, 2000, 1.4);
+                toneHit(ac, t, 0.8, 0.08, 'sawtooth', 55, 230);
+                toneHit(ac, t + 0.1, 0.7, 0.05, 'square', 110, 460);
+            },
+            // the charge: iron slam, then a galloping thunder of hooves-on-stone
+            rookCharge: (ac, t) => {
+                toneHit(ac, t, 0.5, 0.34, 'sine', 100, 32);
+                noiseHit(ac, t, 0.18, 0.22, 'highpass', 2500, 800, 0.8);
+                noiseHit(ac, t, 1.3, 0.2, 'lowpass', 900, 110, 0.9);
+                for (let i = 0; i < 9; i++) {
+                    const tt = t + 0.12 + i * 0.13;
+                    toneHit(ac, tt, 0.1, 0.12, 'sine', 75, 40);
+                    noiseHit(ac, tt, 0.05, 0.05, 'bandpass', 900 + (i % 2) * 300, 400, 2);
+                }
+            },
+            // one heavy footfall (a metal clank and a thud)
+            rookStomp: (ac, t) => {
+                toneHit(ac, t, 0.13, 0.2, 'sine', 85, 38);
+                noiseHit(ac, t, 0.07, 0.1, 'bandpass', 1300, 500, 2.2);
+                toneHit(ac, t, 0.05, 0.03, 'square', 440, 300);
+            },
             // the board knits itself back together: rising shimmer and stones clicking home
             regen: (ac, t) => {
                 toneHit(ac, t, 0.95, 0.09, 'triangle', 220, 880);
@@ -1317,7 +1537,7 @@
         const Music = (() => {
             const LEVEL = 0.55;          // master music volume (SFX are untouched)
             const LOOKAHEAD = 0.18, PUMP_MS = 30;
-            const TEMPO = { lobby: 78, match: 128, check: 148 };
+            const TEMPO = { lobby: 78, match: 128, check: 148, otb: 74 };
             // Per-arena flavour: transposition (semitones), tempo multiplier, lead voice, lead brightness, low drone
             const NEUTRAL = { semi: 0, tempo: 1, wave: 'sawtooth', cut: 3200, drone: false };
             let prof = NEUTRAL, profSrc = null;
@@ -1482,7 +1702,51 @@
                 o.stop(t + 0.03);
             }
 
+            /* ---- OTB board theme: slow, thoughtful E-minor "thinking music" (music-box lead, soft pad, quiet clock) ---- */
+            const OTB_PROG = [
+                { root: 40, tones: [52, 55, 59, 64] },   // Em
+                { root: 36, tones: [48, 55, 60, 64] },   // C
+                { root: 33, tones: [45, 52, 57, 60] },   // Am
+                { root: 35, tones: [47, 51, 54, 59] }    // B7 (D# pulls back to Em)
+            ];
+            const OTB_LEAD = [
+                [76,0,0,0, 79,0,0,0, 83,0,0,0, 81,0,79,0],
+                [79,0,0,0, 76,0,0,0, 72,0,0,0, 76,0,79,0],
+                [81,0,0,0, 79,0,0,0, 76,0,0,0, 72,0,76,0],
+                [75,0,0,0, 78,0,0,0, 81,0,0,0, 78,0,75,0],
+                [83,0,0,81, 79,0,0,0, 76,0,79,0, 83,0,0,0],
+                [84,0,0,83, 79,0,0,0, 76,0,72,0, 79,0,0,0],
+                [81,0,0,79, 76,0,0,0, 72,0,76,0, 81,0,0,0],
+                [78,0,75,0, 71,0,75,0, 78,0,0,0, 75,0,0,0]
+            ];
+
+            function otbStep(i, t) {
+                const bar = (i >> 4) & 7, s = i & 15;
+                const chord = OTB_PROG[bar & 3];
+                const sd = 60 / TEMPO.otb / 4;
+                const side = (bar % 2 === 0) ? -0.3 : 0.3;
+                const note = OTB_LEAD[bar][s];
+                // pad: one long soft chord every two bars
+                if (s === 0 && (bar & 1) === 0) {
+                    [1, 2, 3].forEach((q, n) => sustain(t, chord.tones[q], sd * 31, 0.02, (n - 1) * 0.35, 'sine', 0.9));
+                }
+                // bass: root on 1, fifth on 3
+                if (s === 0) sustain(t, chord.root, sd * 14, 0.11, 0, 'triangle', 0.02);
+                if (s === 8) sustain(t, chord.root + 7, sd * 7, 0.055, 0, 'triangle', 0.02);
+                // gentle off-beat arpeggio
+                if (s % 4 === 2) pluck(t, chord.tones[((s >> 2) + bar) % 4] + 12, sd * 4, 0.022, -side, 'triangle', 2000);
+                // music-box lead (second half gets a faint shimmer an octave up)
+                if (note) {
+                    pluck(t, note, sd * 7, 0.06, side, 'triangle', 2800);
+                    if (bar >= 4) pluck(t, note + 12, sd * 4, 0.011, side, 'sine', 4500);
+                }
+                // soft brush + a quiet chess clock, tick then tock
+                if (s === 4 || s === 12) noiseHit(t, 6000, 0.011, 0.06, 0);
+                if (s === 0 || s === 8) clock(t, (((bar * 2) + (s >> 3)) % 2) === 0, 0.02);
+            }
+
             function scheduleStep(i, t) {
+                if (mode === 'otb') { otbStep(i, t); return; }
                 const bar = (i >> 4) & 7, s = i & 15;
                 const P = mode === 'lobby' ? NEUTRAL : prof;
                 const k = P.semi;
@@ -1536,7 +1800,7 @@
                 if (nextTime < now - 0.1) nextTime = now + 0.05;      // recover after a throttled tab
                 while (nextTime < now + LOOKAHEAD) {
                     scheduleStep(stepIdx, nextTime);
-                    nextTime += 60 / (TEMPO[mode] * (mode === 'lobby' ? 1 : prof.tempo)) / 4;
+                    nextTime += 60 / (TEMPO[mode] * ((mode === 'lobby' || mode === 'otb') ? 1 : prof.tempo)) / 4;
                     stepIdx = (stepIdx + 1) % 128;
                 }
             }
@@ -1578,8 +1842,10 @@
                 [50, 57, 62, 66, 69].forEach((m, k) => sustain(c, m + kk, 2.4, 0.045, (k - 2) * 0.2, k % 2 ? 'sine' : 'triangle', 0.02));
             }
 
+            let xfTimer = null;
             function apply() {
                 if (!started || !audioCtx) return;
+                if (xfTimer) { clearTimeout(xfTimer); xfTimer = null; }
                 ensureGraph();
                 if (!bus) return;
                 const t = audioCtx.currentTime;
@@ -1593,8 +1859,30 @@
                     stopRunning();
                     return;
                 }
-                if (mode === 'lobby' || mode === 'match' || mode === 'check') {
-                    const fam = mode === 'lobby' ? 'calm' : 'drive';
+                if (mode === 'lobby' || mode === 'match' || mode === 'check' || mode === 'otb') {
+                    const fam = mode === 'lobby' ? 'calm' : (mode === 'otb' ? 'otb' : 'drive');
+                    const slow = f => f === 'calm' || f === 'otb';
+                    if (running && fam !== family && slow(fam) && slow(family)) {
+                        // menu <-> board: fade the old track out, then fade the new one in
+                        const OUT = 0.8, IN = 1.8;
+                        stopRunning();                                   // no new notes; ones already queued fade with the bus
+                        family = fam;
+                        bus.gain.setValueAtTime(bus.gain.value, t);
+                        bus.gain.linearRampToValueAtTime(0, t + OUT);
+                        xfTimer = setTimeout(() => {
+                            xfTimer = null;
+                            if (!audioCtx || !bus || !userOn) return;
+                            const n = audioCtx.currentTime;
+                            stepIdx = 0;
+                            nextTime = n + 0.08;
+                            running = true;
+                            timer = setInterval(pump, PUMP_MS);
+                            bus.gain.cancelScheduledValues(n);
+                            bus.gain.setValueAtTime(0, n);
+                            bus.gain.linearRampToValueAtTime(held ? 0 : LEVEL, n + IN);
+                        }, OUT * 1000);
+                        return;
+                    }
                     if (!running || fam !== family) {          // restart on a bar line when the feel changes
                         stopRunning();
                         stepIdx = 0;
@@ -1690,7 +1978,7 @@
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify({
                     sfx: !isMuted, music: Music.isOn(), grid: pixelFilterOn, crt: scanlinesOn,
-                    mode, difficulty, randP2: randomP2, p1: p1Pick, p2: p2Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf
+                    mode, difficulty, teamMode, randP2: randomP2, p1: p1Pick, p2: p2Pick, p3: p3Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf
                 }));
             } catch (err) { /* storage blocked: settings just won't persist */ }
         }
@@ -1701,8 +1989,10 @@
             savedSettings = (s && typeof s === 'object') ? s : {};
             if (savedSettings.mode === 'bot' || savedSettings.mode === 'pvp') mode = savedSettings.mode;
             if (['easy', 'medium', 'hard'].includes(savedSettings.difficulty)) difficulty = savedSettings.difficulty;
+            if (savedSettings.teamMode === '1v1' || savedSettings.teamMode === '2v2') teamMode = savedSettings.teamMode;
             if (FIGHTERS[savedSettings.p1]) p1Pick = savedSettings.p1;
             if (FIGHTERS[savedSettings.p2]) p2Pick = savedSettings.p2;
+            if (FIGHTERS[savedSettings.p3]) p3Pick = savedSettings.p3;
             if (STAGES[savedSettings.stage]) stageId = savedSettings.stage;
             if ([1, 3, 5].includes(savedSettings.bestOf)) bestOf = savedSettings.bestOf;
             randomP2 = savedSettings.randP2 === true;
@@ -1715,6 +2005,7 @@
             window.__quiet = true;
             try {
                 setMode(mode);
+                setTeamMode(teamMode);
                 setDiff(difficulty);
                 setBestOf(bestOf);
                 setRandomP2(randomP2);
@@ -1735,7 +2026,6 @@
             playSfx('click');
             randomStage = v;
             const b = document.getElementById('rand-map');
-            b.textContent = 'Random map: ' + (v ? 'ON' : 'OFF');
             b.className = v
                 ? 'chip on'
                 : 'chip';
@@ -1745,8 +2035,7 @@
             playSfx('click');
             randomP2 = v;
             const b = document.getElementById('rand-p2');
-            b.textContent = 'Random P2: ' + (v ? 'ON' : 'OFF');
-            b.className = v
+                        b.className = v
                 ? 'chip on'
                 : 'chip';
         }
@@ -1923,29 +2212,51 @@
             return bestN ? `${names[best]} x${bestN}` : '-';
         }
 
-        function tagOf(f) { return f.player === 1 ? 'P1' : (mode === 'bot' ? 'AI' : 'P2'); }
+        function tagOf(f) {
+            if (f.player === 1) return 'P1';
+            if (f.player === 2) return mode === 'bot' ? 'AI' : 'P2';
+            if (f.player === 3) return 'ALLY';
+            return mode === 'bot' ? 'AI' : 'ALLY';
+        }
+        // Team helpers (2v2). In 1v1 team === player, so everything behaves as before.
+        function enemiesOf(f) { return fighters.filter(o => o.team !== f.team && !o.out); }
+        function nearestEnemy(f) {
+            let best = null, bd = Infinity;
+            enemiesOf(f).forEach(o => {
+                if (o.respawnTimer > 0) return;
+                const d = Math.abs(o.x - f.x) + Math.abs(o.y - f.y) * 0.6;
+                if (d < bd) { bd = d; best = o; }
+            });
+            return best;
+        }
+        function ownerTeam(n) { const o = fighters.find(f => f.player === n); return o ? o.team : n; }
 
         function updateSeriesBadge() {
             const el = document.getElementById('series-badge');
             if (!series || series.bestOf <= 1) { el.classList.add('hidden'); return; }
-            const t2 = mode === 'bot' ? 'AI' : 'P2';
-            el.textContent = `BEST OF ${series.bestOf}  •  ROUND ${series.round}  •  P1 ${series.wins[0]} - ${series.wins[1]} ${t2}`;
+            const two = fighters.length > 2;
+            const t1 = two ? 'TEAM 1' : 'P1', t2 = two ? 'TEAM 2' : (mode === 'bot' ? 'AI' : 'P2');
+            el.textContent = `BEST OF ${series.bestOf}  •  ROUND ${series.round}  •  ${t1} ${series.wins[0]} - ${series.wins[1]} ${t2}`;
             el.classList.remove('hidden');
         }
 
         function finishRound(winner, loser) {
             if (!series) series = newSeries();
-            fighters.forEach((f, i) => mergeStats(series.stats[i], f.stats));
-            series.wins[winner.player - 1]++;
+            fighters.forEach(f => mergeStats(series.stats[f.team - 1], f.stats));
+            series.wins[winner.team - 1]++;
             const need = Math.ceil(series.bestOf / 2);
-            const over = series.wins[winner.player - 1] >= need;
+            const over = series.wins[winner.team - 1] >= need;
+            const two = fighters.length > 2;
+            const wName = two ? `TEAM ${winner.team}` : `${tagOf(winner)} ${winner.def.name}`;
             series.over = over;
+            if (DAILY.on) dailyRecord(winner.team === 1, stageClock);
+            if (over && NET.room && NET.inMatch && !OTB.fight) eloReport(winner.team - 1 === NET.slot ? 1 : 0);
             const multi = series.bestOf > 1;
 
             document.getElementById('victory-title').textContent = over ? 'GAME!' : `ROUND ${series.round}`;
             document.getElementById('victory-text').textContent = over
-                ? `${tagOf(winner)} ${winner.def.name} WINS${multi ? ' THE SERIES' : ''}!`
-                : `${tagOf(winner)} ${winner.def.name} TAKES THE ROUND`;
+                ? `${wName} WINS${multi ? ' THE SERIES' : ''}!`
+                : `${wName} TAKES THE ROUND`;
             document.getElementById('btn-rematch').textContent = over ? 'REMATCH' : 'NEXT ROUND';
 
             const f1 = fighters[0], f2 = fighters[1];
@@ -1955,21 +2266,26 @@
                 ['HITS', s1.hits, s2.hits],
                 ['KOS', s1.kos, s2.kos],
                 ['BLOCKS', s1.blocks, s2.blocks],
-                ['FAV MOVE', favMove(s1, f1.def), favMove(s2, f2.def)]
+                ['FAV MOVE', two ? '-' : favMove(s1, f1.def), two ? '-' : favMove(s2, f2.def)]
             ];
             const score = multi
-                ? `<div class="font-arcade text-[10px] sm:text-xs text-white">${tagOf(f1)} <span class="text-sky-300">${series.wins[0]}</span> - <span class="text-rose-300">${series.wins[1]}</span> ${tagOf(f2)}${over ? '' : `<span class="text-slate-400"> (FIRST TO ${need})</span>`}</div>`
+                ? `<div class="font-arcade text-[10px] sm:text-xs text-white">${two ? 'TEAM 1' : tagOf(f1)} <span class="text-sky-300">${series.wins[0]}</span> - <span class="text-rose-300">${series.wins[1]}</span> ${two ? 'TEAM 2' : tagOf(f2)}${over ? '' : `<span class="text-slate-400"> (FIRST TO ${need})</span>`}</div>`
                 : '';
-            document.getElementById('victory-extra').innerHTML = score + `
+            document.getElementById('victory-extra').innerHTML = dailyNote() + score + `
                 <div class="pixel-box p-2 text-[8px] sm:text-[9px] grid grid-cols-3 gap-x-2 gap-y-1.5 items-center">
-                    <div class="text-left text-sky-300">${tagOf(f1)} ${f1.def.name}</div>
+                    <div class="text-left text-sky-300">${two ? 'TEAM 1' : tagOf(f1) + ' ' + f1.def.name}</div>
                     <div class="text-amber-300">${multi ? 'SERIES' : 'MATCH'} STATS</div>
-                    <div class="text-right text-rose-300">${tagOf(f2)} ${f2.def.name}</div>
+                    <div class="text-right text-rose-300">${two ? 'TEAM 2' : tagOf(f2) + ' ' + f2.def.name}</div>
                     ${rows.map(r => `
                         <div class="text-left text-white">${r[1]}</div>
                         <div class="text-slate-400">${r[0]}</div>
                         <div class="text-right text-white">${r[2]}</div>`).join('')}
                 </div>`;
+        }
+
+        // True while the player is looking at the OTB chess board (not the lobby, not mid-fight)
+        function otbOnBoard() {
+            try { return !!(OTB.active && !OTB.fight && appState === 'lobby'); } catch (e) { return false; }
         }
 
         // Called every frame: picks the music mood from the game state
@@ -1978,7 +2294,7 @@
             if (appState === 'playing') m = fighters.some(f => f.stocks === 1) ? 'check' : 'match';
             else if (appState === 'countdown') m = 'countdown';
             else if (appState === 'victory') m = 'victory';
-            else m = 'lobby';
+            else m = otbOnBoard() ? 'otb' : 'lobby';
             Music.setStage(appState === 'lobby' ? null : STAGES[stageId].music);
             Music.setMode(m);
         }
@@ -2136,6 +2452,83 @@
                 tip: 'NO HAZARDS HERE. THE LOW CENTER DAIS AND TWO HIGH BALCONIES REWARD GOOD POSITIONING.',
                 music: { semi: 7, tempo: 0.94, wave: 'triangle', cut: 4200 },
                 theme: 'sanctuary'
+            },
+            castle: {
+                id: 'castle', name: 'Castling Keep',
+                skyTop: '#1c1917', skyBot: '#78350f',
+                tileA: '#fde68a', tileB: '#44403c',
+                // Mechanic: the two rook towers CASTLE. They flash, vanish, and swap places, so the
+                // wide low tower and the narrow high tower trade sides.
+                main: { x: 200, y: 490, w: 880, h: 66 },
+                plats: [
+                    { x: 250, y: 340, w: 250, h: 22 },
+                    { x: 900, y: 235, w: 130, h: 22 },
+                    { x: 555, y: 395, w: 170, h: 20 }
+                ],
+                spawns: [{ x: 400, y: 215 }, { x: 640, y: 150 }, { x: 880, y: 215 }],
+                accent: '#f59e0b',
+                hint: 'rook towers castle',
+                tip: 'THE TWO ROOK TOWERS FLASH, VANISH, THEN SWAP SIDES. THE WIDE LOW TOWER AND THE SMALL HIGH TOWER TRADE PLACES, SO DO NOT BE STANDING ON ONE WHEN IT CASTLES.',
+                music: { semi: -2, tempo: 1.0, wave: 'square', cut: 3000 },
+                theme: 'castle'
+            },
+            bishop: {
+                id: 'bishop', name: "Bishop's Crossfire",
+                skyTop: '#1e1b4b', skyBot: '#6b21a8',
+                tileA: '#f3e8ff', tileB: '#3b0764',
+                // Mechanic: three diagonal launch pads. Every few seconds they all reverse direction,
+                // like a bishop switching diagonals.
+                main: { x: 210, y: 490, w: 860, h: 66 },
+                plats: [
+                    { x: 245, y: 305, w: 190, h: 22 },
+                    { x: 845, y: 305, w: 190, h: 22 },
+                    { x: 540, y: 385, w: 200, h: 22 }
+                ],
+                pads: [{ x: 250, w: 80 }, { x: 600, w: 80 }, { x: 950, w: 80 }],
+                spawns: [{ x: 340, y: 200 }, { x: 640, y: 150 }, { x: 940, y: 200 }],
+                accent: '#c084fc',
+                hint: 'diagonal pads that flip',
+                tip: 'THE PURPLE BISHOP PADS FIRE YOU ALONG A DIAGONAL. THE ARROWS FLASH, THEN EVERY PAD REVERSES, SO CHECK WHICH WAY THEY POINT BEFORE YOU STEP ON.',
+                music: { semi: 3, tempo: 1.08, wave: 'sawtooth', cut: 3400 },
+                theme: 'bishop'
+            },
+            rook: {
+                id: 'rook', name: "Rook's Rampage",
+                skyTop: '#0f172a', skyBot: '#334155',
+                tileA: '#e2e8f0', tileB: '#1e293b',
+                // Mechanic: a giant rook charges along the whole back rank, alternating directions,
+                // and carries anyone on the floor off the edge. Platforms are safe.
+                main: { x: 200, y: 490, w: 880, h: 66 },
+                plats: [
+                    { x: 290, y: 345, w: 190, h: 22 },
+                    { x: 800, y: 345, w: 190, h: 22 },
+                    { x: 545, y: 235, w: 190, h: 22 }
+                ],
+                spawns: [{ x: 400, y: 215 }, { x: 640, y: 130 }, { x: 880, y: 215 }],
+                accent: '#f97316',
+                hint: 'giant rook charges the floor',
+                tip: 'A GIANT ROOK CHARGES ALONG THE FLOOR AND SWEEPS ANYONE IT TOUCHES OFF THE EDGE. THE LANE FLASHES ORANGE FIRST. JUMP OVER IT OR STAND ON A PLATFORM.',
+                music: { semi: -5, tempo: 1.12, wave: 'sawtooth', cut: 2000, drone: true },
+                theme: 'rook'
+            },
+            blunder: {
+                id: 'blunder', name: 'Blunder Alley',
+                skyTop: '#1c0a0a', skyBot: '#5b1a1a',
+                tileA: '#fde68a', tileB: '#3b0d0d',
+                // Mechanic: somebody just hung their queen. Every few seconds a lane of the floor flashes
+                // "??", then a dropped queen crashes down on it and launches anything underneath.
+                main: { x: 210, y: 485, w: 860, h: 68 },
+                plats: [
+                    { x: 320, y: 345, w: 180, h: 22 },
+                    { x: 780, y: 345, w: 180, h: 22 },
+                    { x: 550, y: 235, w: 180, h: 22 }
+                ],
+                spawns: [{ x: 400, y: 215 }, { x: 640, y: 130 }, { x: 880, y: 215 }],
+                accent: '#ef4444',
+                hint: 'a dropped queen crashes down',
+                tip: 'A LANE FLASHES RED WITH ?? AND THEN A DROPPED QUEEN FALLS ON IT FROM THE SKY. GET OUT OF THE LANE OR YOU GET LAUNCHED. IT HITS PLATFORMS TOO.',
+                music: { semi: -1, tempo: 1.02, wave: 'square', cut: 2600, drone: true },
+                theme: 'blunder'
             }
         };
 
@@ -2190,6 +2583,7 @@
         let pickSlot = 1;
         let p1Pick = 'knight';
         let p2Pick = 'queen';
+        let p3Pick = 'bishop';   // your teammate in 2v2
         let stageId = 'checker';
         let bestOf = 1;
         let series = null;
@@ -2198,6 +2592,8 @@
         let randomStage = false;
         let lobbyStage = null;   // the stage picked in the lobby while a random map is in play
         let activeP2 = null;
+        let teamMode = '1v1';        // '1v1' or '2v2' (local play only)
+        let activeAllies = [null, null];
 
         let fighters = [];
         let projectiles = [];
@@ -2292,7 +2688,7 @@
             const list = Object.values(FIGHTERS);
             if (fg.children.length !== list.length) {
                 fg.innerHTML = list.map((f, n) => `<button type="button" data-fighter="${f.id}" class="fcard ${n % 2 ? 'dk' : 'lt'}" style="--i:${n}">
-                    <span class="tag t1">P1</span><span class="tag t2">P2</span>
+                    <span class="tag t1">P1</span><span class="tag t2">P2</span><span class="tag t3">ALLY</span>
                     <span class="glyph">${f.icon}</span>
                     <span class="nm">${f.name}</span>
                 </button>`).join('');
@@ -2302,15 +2698,24 @@
             }
             list.forEach((f, n) => {
                 const el = fg.children[n];
-                const is1 = p1Pick === f.id, is2 = p2Pick === f.id;
+                const is1 = p1Pick === f.id, is2 = p2Pick === f.id, is3 = teamMode === '2v2' && p3Pick === f.id;
                 el.classList.toggle('sel-p1', pickSlot === 1 && is1);
                 el.classList.toggle('sel-p2', pickSlot === 2 && is2);
+                el.classList.toggle('sel-p3', pickSlot === 3 && is3);
                 el.querySelector('.t1').classList.toggle('show', is1);
                 el.querySelector('.t2').classList.toggle('show', is2);
+                el.querySelector('.t3').classList.toggle('show', is3);
             });
 
-            const active = FIGHTERS[pickSlot === 1 ? p1Pick : p2Pick];
-            const slotTxt = NET.room ? 'you: ' + (pickSlot === 1 ? 'p1' : 'p2') : 'picking for ' + (pickSlot === 1 ? 'p1' : 'p2 / cpu');
+            const p2Name = (mode === 'bot') ? 'CPU' : 'Player 2';
+            const p2Btn = document.getElementById('slot-p2');
+            if (p2Btn && p2Btn.textContent !== p2Name) p2Btn.textContent = p2Name;
+            const rp2Btn = document.getElementById('rand-p2');
+            if (rp2Btn && rp2Btn.textContent !== 'Random ' + p2Name) rp2Btn.textContent = 'Random ' + p2Name;
+            const active = FIGHTERS[pickSlot === 1 ? p1Pick : (pickSlot === 3 ? p3Pick : p2Pick)];
+            const slotTxt = NET.room ? 'you: ' + (pickSlot === 1 ? 'p1' : 'p2') : 'picking for ' + (pickSlot === 1 ? 'p1' : (pickSlot === 3 ? 'your teammate' : (mode === 'bot' ? 'cpu' : 'p2')));
+            const dockTitle = document.getElementById('dock-title');
+            if (dockTitle) dockTitle.textContent = (!NET.room && pickSlot === 2) ? (mode === 'bot' ? 'Choose CPU' : 'Choose P2') : 'Choose your piece';
             const info = document.getElementById('fighter-info');
             if (info.dataset.f !== active.id) {
                 info.dataset.f = active.id;
@@ -2371,12 +2776,18 @@
                     c.fillStyle = '#1a1423';
                     c.fillRect(m.x + k * cw + cw * 0.3, m.y, 8, m.h * 0.6);
                 });
-            } else if (st.theme === 'court') {
-                (st.pads || []).forEach(pd => { c.fillStyle = '#22d3ee'; c.fillRect(pd.x, m.y - 12, pd.w, 14); c.fillRect(pd.x + pd.w / 2 - 6, m.y - 120, 12, 108); });
+            } else if (st.theme === 'court' || st.theme === 'bishop') {
+                (st.pads || []).forEach(pd => { c.fillStyle = st.accent; c.fillRect(pd.x, m.y - 12, pd.w, 14); c.fillRect(pd.x + pd.w / 2 - 6, m.y - 120, 12, 108); });
             } else if (st.theme === 'final') {
                 const p = st.plats[0];
                 c.setLineDash([22, 16]); c.strokeStyle = '#facc15'; c.lineWidth = 9;
                 c.strokeRect(p.x - 8, p.y - 8, p.w + 16, p.h + 16); c.setLineDash([]);
+            } else if (st.theme === 'blunder') {
+                const lx = m.x + m.w * 0.5 - 75;
+                c.fillStyle = 'rgba(239, 68, 68, 0.28)'; c.fillRect(lx, 150, 150, m.y - 150);
+                c.fillStyle = '#ef4444'; c.font = '64px "Press Start 2P", monospace'; c.textAlign = 'center';
+                c.fillText('??', lx + 75, m.y - 20);
+                c.fillStyle = '#fff'; c.font = '120px serif'; c.fillText('\u265B', lx + 75, 330);
             } else if (st.theme === 'clock') {
                 c.strokeStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
                 c.beginPath(); c.arc(640, 330, 70, 0, Math.PI * 2); c.stroke();
@@ -2396,6 +2807,18 @@
                 ? 'chip on'
                 : 'chip';
             document.getElementById('diff-wrap').classList.toggle('hidden', m !== 'bot');
+            if (typeof renderLobby === 'function') renderLobby();
+        }
+
+        function setTeamMode(t) {
+            playSfx('click');
+            teamMode = t;
+            document.getElementById('team-1v1').className = t === '1v1' ? 'chip on' : 'chip';
+            document.getElementById('team-2v2').className = t === '2v2' ? 'chip on' : 'chip';
+            if (t !== '2v2' && pickSlot === 3) pickSlot = 1;
+            if (t === '2v2' && pickSlot === 2) pickSlot = 1;
+            setPickSlotUi();
+            saveSettings();
         }
 
         function setDiff(d) {
@@ -2408,15 +2831,21 @@
             });
         }
 
+        function setPickSlotUi() {
+            document.getElementById('slot-p1').className = pickSlot === 1 ? 'chip on p1' : 'chip';
+            document.getElementById('slot-p2').className = (teamMode === '2v2' ? 'hidden ' : '') + (pickSlot === 2 ? 'chip on p2' : 'chip');
+            document.getElementById('slot-p3').className = (teamMode === '2v2' ? '' : 'hidden ') + (pickSlot === 3 ? 'chip on p3' : 'chip');
+            if (typeof renderLobby === 'function') renderLobby();
+        }
+
         function setPickSlot(s) {
             playSfx('click');
             pickSlot = s;
             document.getElementById('slot-p1').className = s === 1
                 ? 'chip on p1'
                 : 'chip';
-            document.getElementById('slot-p2').className = s === 2
-                ? 'chip on p2'
-                : 'chip';
+            document.getElementById('slot-p2').className = (teamMode === '2v2' ? 'hidden ' : '') + (s === 2 ? 'chip on p2' : 'chip');
+            document.getElementById('slot-p3').className = (teamMode === '2v2' ? '' : 'hidden ') + (s === 3 ? 'chip on p3' : 'chip');
             renderLobby();
         }
 
@@ -2424,6 +2853,7 @@
             playSfx('click');
             if (NET.room && NET.inMatch) return;
             if (pickSlot === 1) p1Pick = id;
+            else if (pickSlot === 3) p3Pick = id;
             else p2Pick = id;
             if (NET.room) {
                 if (NET.role === 'guest') NET.myReady = false;   // changing fighter cancels READY
@@ -2480,11 +2910,14 @@
 
             document.getElementById('mode-bot').addEventListener('click', () => setMode('bot'));
             document.getElementById('mode-pvp').addEventListener('click', () => setMode('pvp'));
+            document.getElementById('team-1v1').addEventListener('click', () => setTeamMode('1v1'));
+            document.getElementById('team-2v2').addEventListener('click', () => setTeamMode('2v2'));
             document.getElementById('diff-easy').addEventListener('click', () => setDiff('easy'));
             document.getElementById('diff-medium').addEventListener('click', () => setDiff('medium'));
             document.getElementById('diff-hard').addEventListener('click', () => setDiff('hard'));
             document.getElementById('slot-p1').addEventListener('click', () => setPickSlot(1));
             document.getElementById('slot-p2').addEventListener('click', () => setPickSlot(2));
+            document.getElementById('slot-p3').addEventListener('click', () => setPickSlot(3));
             document.getElementById('rand-p2').addEventListener('click', () => { setRandomP2(!randomP2); saveSettings(); });
             document.getElementById('rand-map').addEventListener('click', () => { setRandomStage(!randomStage); saveSettings(); });
             [1, 3, 5].forEach(n => document.getElementById('bo-' + n).addEventListener('click', () => { setBestOf(n); saveSettings(); }));
@@ -2527,6 +2960,9 @@
             const def = FIGHTERS[fId];
             return {
                 player: playerNum,
+                team: (playerNum === 1 || playerNum === 3) ? 1 : 2,
+                out: false,
+                lastHitBy: null,
                 id: fId,
                 def,
                 x, y,
@@ -2573,8 +3009,9 @@
         }
 
         function startMatch() {
-            if (OTB.tab) { lobbyWipe(() => otbEnter({ cpu: OTB.cpuOpt, myColor: 0 }), { emblem: '\u265E', onReveal: otbIntro }); return; }
+            if (OTB.tab) { lobbyWipe(() => otbEnter({ cpu: OTB.cpuOpt, myColor: OTB.cpuOpt ? otbPickColor() : 0 }), { emblem: '\u265E', onReveal: otbIntro }); return; }
             if (NET.tabMP) { netFightPressed(); return; }
+            if (DAILY.tab) { lobbyWipe(() => { dailyApply(); }, { emblem: '\u265B' }); return; }
             lobbyWipe(() => {
                 if (randomStage) {
                     const sids = Object.keys(STAGES);
@@ -2587,6 +3024,7 @@
                 }
                 const ids = Object.keys(FIGHTERS);
                 activeP2 = randomP2 ? ids[Math.floor(Math.random() * ids.length)] : p2Pick;
+                activeAllies = [p3Pick, ids[Math.floor(Math.random() * ids.length)]];   // your teammate is your pick; the other team's partner is random
                 series = newSeries();
                 saveSettings();
                 startRound();
@@ -2607,7 +3045,7 @@
             series.over = false;
             if (NET.room) tick = 0;          // online: every round starts from an identical clock
             stageClock = 0;
-            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.plats.forEach(p => { p.off = false; }); }
+            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.plats.forEach(p => { p.off = false; }); }
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -2619,6 +3057,15 @@
                 createFighter(1, p1Pick, st.main.x + 180, st.main.y - 80, 1),
                 createFighter(2, activeP2 || p2Pick, st.main.x + st.main.w - 220, st.main.y - 80, -1)
             ];
+            if (teamMode === '2v2' && !NET.room && !OTB.active && !OTB.fight) {
+                const ids = Object.keys(FIGHTERS);
+                const a1 = activeAllies[0] || ids[Math.floor(Math.random() * ids.length)];
+                const a2 = activeAllies[1] || ids[Math.floor(Math.random() * ids.length)];
+                fighters[0].x = st.main.x + 130;
+                fighters[1].x = st.main.x + st.main.w - 174;
+                fighters.push(createFighter(3, a1, st.main.x + 290, st.main.y - 80, 1));
+                fighters.push(createFighter(4, a2, st.main.x + st.main.w - 334, st.main.y - 80, -1));
+            }
             projectiles = [];
             particles = [];
             afterimages = [];
@@ -2666,6 +3113,7 @@
             }
             const swap = () => {
                 if (online) netBackToRoomLobby();
+                dailyRestore();
                 if (lobbyStage) { stageId = lobbyStage; lobbyStage = null; renderLobby(); }
                 setPaused(false, true);
                 if (countdownInterval) {
@@ -2694,9 +3142,20 @@
                 ? (difficulty === 'easy' ? 'CHILL' : difficulty === 'medium' ? 'ARCADE' : 'GM')
                 : 'P2';
             if (NET.room) {
+                const t2 = document.getElementById('hud-p2-tag');
+                t2.textContent = (NET.slot === 1 ? PROFILE.name : NET.opp.name).toUpperCase();
                 const me = document.getElementById('hud-p' + (NET.slot + 1) + '-name');
                 me.textContent += ' (YOU)';
             }
+            const two = fighters.length > 2;
+            ['a1', 'a2'].forEach((k, n) => {
+                document.getElementById('hud-' + k).classList.toggle('hidden', !two);
+                if (!two) return;
+                const f = fighters[2 + n];
+                document.getElementById('hud-' + k + '-icon').textContent = f.def.icon;
+                document.getElementById('hud-' + k + '-name').textContent = f.def.name;
+            });
+            if (two) document.getElementById('hud-a2-tag').textContent = mode === 'bot' ? 'AI' : 'ALLY';
         }
 
         /* =====================================================================
@@ -2981,7 +3440,7 @@
            COMBAT, PAWN PROMOTION, MOVE RATINGS & CHECK / CHECKMATE
            ===================================================================== */
         // Global damage tuning: 1.0 = original values. Lower = percent climbs slower for every attack.
-        const DAMAGE_SCALE = 0.6;
+        const DAMAGE_SCALE = 0.4;
 
         function applyHit(attacker, target, baseDmg, baseKb, dirX, dirY, isHeavy) {
             if (target.invuln > 0 || target.respawnTimer > 0) return;
@@ -3008,6 +3467,7 @@
             }
 
             target.ledgeGrabbed = false;
+            if (attacker) target.lastHitBy = attacker;
             if (attacker) {
                 attacker.hitsLanded = (attacker.hitsLanded || 0) + 1;
                 if (attacker.id === 'pawn' && !attacker.promoted && attacker.hitsLanded >= 6) {
@@ -3018,11 +3478,11 @@
             const dmgMult = attacker && attacker.promoted ? 1.32 : 1.0;
             const kbBonusMult = attacker && attacker.promoted ? 1.18 : 1.0;
             const pwr = attacker ? attacker.def.power : 1.0;
-            const totalDmg = Math.max(1, Math.round(baseDmg * pwr * dmgMult * DAMAGE_SCALE));
+            const totalDmg = Math.max(1, Math.round(baseDmg * pwr * dmgMult * DAMAGE_SCALE * dailyMul('dmg')));
             target.damage += totalDmg;
             if (attacker && attacker.stats) { attacker.stats.dmg += totalDmg; attacker.stats.hits++; }
 
-            const kbScale = ((baseKb + (target.damage * 0.24)) * kbBonusMult) / target.def.weight;
+            const kbScale = ((baseKb + (target.damage * 0.24)) * kbBonusMult * dailyMul('kb')) / target.def.weight;
             target.vx = dirX * kbScale;
             target.vy = dirY * kbScale;
             target.hitstun = Math.min(48, Math.round(10 + target.damage * 0.22));
@@ -3057,7 +3517,7 @@
             // CHECK! banner when opponent reaches high knockback threat (100%+)
             if (target.damage >= 100 && !target.checkAnnounced) {
                 target.checkAnnounced = true;
-                const tag = target.player === 1 ? 'P1' : (mode === 'bot' ? 'AI' : 'P2');
+                const tag = tagOf(target);
                 spawnBanner('CHECK!', `${tag} ${target.def.name} AT ${target.damage}%`, '#facc15');
                 playSfx('check');
             }
@@ -3125,6 +3585,103 @@
             return best === null ? m.x + m.w / 2 : best;
         }
 
+
+        // ---- Hazard awareness for the newer maps (Castling Keep, Bishop's Crossfire, Rook's Rampage, Blunder Alley) ----
+        const BOT_PAD_REACH = 380;   // rough horizontal distance a Bishop's Crossfire pad throws you
+        function botReact() { return difficulty === 'easy' ? 0.5 : (difficulty === 'medium' ? 0.2 : 0); }
+        // Effective launch direction of a bishop pad (the pads are about to flip while st.bishop.warn is on)
+        function botPadDir(st, pd) { return ((st.bishop && st.bishop.warn) ? -1 : 1) * (pd.dir || 1); }
+        // Where a pad would drop us. Pads that throw us off the board are bad; the rest are fine.
+        function botPadLanding(st, pd) { return pd.x + pd.w / 2 + botPadDir(st, pd) * BOT_PAD_REACH; }
+        function botPadIsBad(st, pd) {
+            const m = st.main, lc = botPadLanding(st, pd);
+            return lc < m.x + 30 || lc > m.x + m.w - 30;
+        }
+        // Stretches of floor the bot should not walk onto
+        function botGroundSpans(st) {
+            if (st.theme === 'crumble') return botDangerSpans(st);
+            if (st.theme === 'bishop' && st.pads) return st.pads.filter(pd => botPadIsBad(st, pd)).map(pd => ({ a: pd.x, b: pd.x + pd.w, hard: true }));
+            return [];
+        }
+        // Columns the bot should not step into right now (dropped queen)
+        function botAvoidZones(st) {
+            const b = st.blun;
+            if (st.theme !== 'blunder' || !b || (b.state !== 'warn' && b.state !== 'fall')) return [];
+            if (b.state === 'warn' && b.p < botReact()) return [];
+            return [{ a: b.cx - BLUN_W / 2 - 8, b: b.cx + BLUN_W / 2 + 8 }];
+        }
+
+        // Returns true when the bot spent this step dodging or taking cover
+        function botHazardAware(bot, foe, st, cfg) {
+            const m = st.main, cx = bot.x + bot.w / 2;
+            const feet = bot.y + bot.h;
+            const accel = Math.max(1.0, cfg.moveAccel);
+
+            // Blunder Alley: get out from under the dropped queen
+            const zone = botAvoidZones(st)[0];
+            if (zone && bot.x + bot.w > zone.a && bot.x < zone.b) {
+                const leftX = zone.a - bot.w / 2 - 14, rightX = zone.b + bot.w / 2 + 14;
+                const okL = leftX >= m.x + bot.w / 2 + 6, okR = rightX <= m.x + m.w - bot.w / 2 - 6;
+                let tx;
+                if (okL && okR) tx = Math.abs(cx - leftX) <= Math.abs(cx - rightX) ? leftX : rightX;
+                else tx = okL ? leftX : rightX;
+                const d = Math.sign(tx - cx) || 1;
+                bot.vx += d * accel * 1.3;
+                bot.facing = d;
+                return true;
+            }
+
+            // Rook's Rampage: the charging rook sweeps the floor. Take cover on a low platform, or jump over it.
+            if (st.theme === 'rook' && st.rook && (st.rook.state === 'run' || st.rook.p >= botReact())) {
+                const r = st.rook, lowY = m.y - ROOK_H;
+                if (feet > lowY - 4) {
+                    if (r.state === 'run') {
+                        const ahead = (cx - r.x) * r.dir;           // > 0: the rook is coming at us
+                        if (ahead > -ROOK_W && ahead < 300) {
+                            if (bot.grounded) { tryJump(bot); }
+                            else if (bot.vy > 0 && bot.jumpsLeft > 0 && feet > lowY - 20) tryJump(bot);
+                            return true;
+                        }
+                        if (ahead <= -ROOK_W) return false;          // already swept past: carry on
+                    }
+                    const cands = st.plats.filter(q => !q.off && m.y - q.y <= 200);
+                    if (cands.length) {
+                        const pl = cands.reduce((a, q) => Math.abs(cx - (a.x + a.w / 2)) <= Math.abs(cx - (q.x + q.w / 2)) ? a : q);
+                        const pcx = pl.x + pl.w / 2, dxp = pcx - cx;
+                        if (Math.abs(dxp) > pl.w / 2 - 34) {
+                            const d = Math.sign(dxp);
+                            bot.vx += d * accel;
+                            bot.facing = d;
+                        } else if (bot.grounded || (bot.vy > 0 && bot.jumpsLeft > 0 && feet > pl.y + 4)) {
+                            tryJump(bot);
+                        }
+                        return true;
+                    }
+                    return false;
+                }
+                // up on a platform (or in the air above the rook): stay put and fight from there
+                const fdx = foe.x + foe.w / 2 - cx;
+                bot.facing = Math.sign(fdx) || bot.facing;
+                if (Math.hypot(fdx, foe.y - bot.y) < 112 && Math.random() < cfg.rate * 1.45) tryAttack(bot, 'normal', Math.abs(fdx) > 36 ? 'forward' : 'neutral');
+                return true;
+            }
+
+            // Castling Keep: the two towers flash, vanish and swap. Do not be standing on one when it goes.
+            if (st.theme === 'castle' && st.castle && (st.castle.state === 'off' || st.castle.p >= botReact())) {
+                const onTower = bot.grounded && [st.plats[0], st.plats[1]].some(q =>
+                    !q.off && bot.x + bot.w > q.x && bot.x < q.x + q.w && Math.abs(feet - q.y) <= 8);
+                if (onTower) {
+                    const d = cx < m.x + m.w / 2 ? 1 : -1;     // toward the middle of the board
+                    bot.vx += d * accel;
+                    bot.facing = d;
+                    bot.dropTimer = Math.max(bot.dropTimer, 16);
+                    bot.vy = Math.max(bot.vy, 3.2);
+                    return true;
+                }
+            }
+            return false;
+        }
+
         function updateBot(bot, foe) {
             const st = STAGES[stageId];
             const diffConfig = difficulty === 'easy'
@@ -3142,6 +3699,8 @@
 
             const botMainGround = bot.grounded && Math.abs(bot.y + bot.h - st.main.y) < 3;
             const botAboveMain = bot.y + bot.h <= st.main.y + 14;
+
+            if (botHazardAware(bot, foe, st, diffConfig)) return;
 
             // Zugzwang Ruins: get off files that are about to fall (or have fallen) and land on solid board
             if (st.theme === 'crumble' && botAboveMain) {
@@ -3205,7 +3764,7 @@
                     const foeFacesBot = (foe.facing === 1 && dx < 0) || (foe.facing === -1 && dx > 0);
                     const meleeThreat = foe.attackTimer > 0 && !foe.attackHit && dist < 125 && foeFacesBot;
                     const botCy = bot.y + bot.h / 2;
-                    const shotThreat = projectiles.some(p => p.owner !== bot.player && Math.hypot(p.x - botCenterX, p.y - botCy) < 170);
+                    const shotThreat = projectiles.some(p => ownerTeam(p.owner) !== bot.team && Math.hypot(p.x - botCenterX, p.y - botCy) < 170);
                     const react = difficulty === 'hard' ? 0.25 : 0.08;
                     if ((meleeThreat || shotThreat) && Math.random() < react) {
                         bot.blockTimer = 8 + Math.floor(Math.random() * 6);
@@ -3221,8 +3780,15 @@
             if (st.pads && botMainGround && dy < -110 && foe.y + foe.h < st.main.y - 40) {
                 if ((bot.padPlan | 0) > 0) bot.padPlan--;
                 else if (Math.random() < (difficulty === 'easy' ? 0.012 : difficulty === 'medium' ? 0.035 : 1)) bot.padPlan = 100;
+                // Bishop's Crossfire pads throw along a diagonal: only use ones that land us on the board near the foe
+                const usable = st.theme === 'bishop' ? st.pads.filter(pd => !botPadIsBad(st, pd)) : st.pads;
+                if (!usable.length) bot.padPlan = 0;
                 if (bot.padPlan > 0) {
-                    const pad = st.pads.reduce((p, q) => Math.abs(p.x + p.w / 2 - foeCenterX) <= Math.abs(q.x + q.w / 2 - foeCenterX) ? p : q);
+                    const pad = usable.reduce((p, q) => {
+                        const sp = st.theme === 'bishop' ? Math.abs(botPadLanding(st, p) - foeCenterX) : Math.abs(p.x + p.w / 2 - foeCenterX);
+                        const sq = st.theme === 'bishop' ? Math.abs(botPadLanding(st, q) - foeCenterX) : Math.abs(q.x + q.w / 2 - foeCenterX);
+                        return sp <= sq ? p : q;
+                    });
                     const pdx = pad.x + pad.w / 2 - botCenterX;
                     if (Math.abs(pdx) > 6) {
                         const d = Math.sign(pdx);
@@ -3250,16 +3816,22 @@
 
             // Zugzwang Ruins: do not chase into a collapsing file; leap real holes, wait out warnings
             let holdBack = false;
-            if (st.theme === 'crumble' && botMainGround && Math.abs(dx) > diffConfig.alignDeadzone) {
+            if ((st.theme === 'crumble' || st.theme === 'bishop') && botMainGround && Math.abs(dx) > diffConfig.alignDeadzone) {
                 const d = Math.sign(dx);
                 const edge = d > 0 ? bot.x + bot.w : bot.x;
-                const ahead = botDangerSpans(st).find(sp => d > 0 ? (sp.a >= edge - 2 && sp.a - edge < 80) : (sp.b <= edge + 2 && edge - sp.b < 80));
+                const ahead = botGroundSpans(st).find(sp => d > 0 ? (sp.a >= edge - 2 && sp.a - edge < 80) : (sp.b <= edge + 2 && edge - sp.b < 80));
                 if (ahead) {
                     const foeBeyond = d > 0 ? foeCenterX > ahead.b : foeCenterX < ahead.a;
                     const nearEdge = Math.abs(edge - (d > 0 ? ahead.a : ahead.b)) < 40;
                     if (ahead.hard && foeBeyond && ahead.b - ahead.a <= 240 && bot.jumpsLeft > 0 && nearEdge) tryJump(bot);
                     else holdBack = true;
                 }
+            }
+
+            // Blunder Alley: do not walk into the lane the queen is about to hit
+            if (!holdBack && Math.abs(dx) > diffConfig.alignDeadzone) {
+                const d = Math.sign(dx), edge = d > 0 ? bot.x + bot.w : bot.x;
+                if (botAvoidZones(st).some(z => d > 0 ? (z.a >= edge - 2 && z.a - edge < 60) : (z.b <= edge + 2 && edge - z.b < 60))) holdBack = true;
             }
 
             // Actively move toward and align with opponent even if opponent stays still
@@ -3330,7 +3902,126 @@
             }
         }
 
+        // ---- Castling Keep / Bishop's Crossfire / Rook's Rampage (all pure functions of stageClock) ----
+        const CASTLE_START = 300, CASTLE_CYCLE = 660, CASTLE_WARN = 80, CASTLE_OFF = 45;
+        function updateCastleHazard(st) {
+            const a = st.plats[0], b = st.plats[1];
+            if (!st.homeG) st.homeG = [{ x: a.x, y: a.y, w: a.w, h: a.h }, { x: b.x, y: b.y, w: b.w, h: b.h }];
+            a.off = b.off = false; st.castle = null;
+            let swapped = false;
+            const t = stageClock - CASTLE_START;
+            if (t >= 0 && appState !== 'lobby') {
+                const k = Math.floor(t / CASTLE_CYCLE), ph = t % CASTLE_CYCLE, live = appState === 'playing';
+                swapped = (k + (ph >= CASTLE_WARN + CASTLE_OFF ? 1 : 0)) % 2 === 1;
+                if (ph < CASTLE_WARN) {
+                    st.castle = { state: 'warn', p: ph / CASTLE_WARN };
+                    if (live && ph === 0) playSfx('check');
+                } else if (ph < CASTLE_WARN + CASTLE_OFF) {
+                    a.off = b.off = true;
+                    st.castle = { state: 'off', p: (ph - CASTLE_WARN) / CASTLE_OFF };
+                    if (live && ph === CASTLE_WARN) {
+                        playSfx('crack3'); shakeMag = Math.max(shakeMag, 7);
+                        [a, b].forEach(q => spawnBurst(q.x + q.w / 2, q.y + 10, st.accent, 16));
+                    }
+                } else if (live && ph === CASTLE_WARN + CASTLE_OFF) {
+                    playSfx('regen');
+                    [a, b].forEach(q => spawnBurst(q.x + q.w / 2, q.y + 10, '#ffffff', 10));
+                }
+            }
+            Object.assign(a, swapped ? st.homeG[1] : st.homeG[0]);
+            Object.assign(b, swapped ? st.homeG[0] : st.homeG[1]);
+        }
+
+        const BISHOP_FLIP = 330, BISHOP_WARN = 70;
+        function updateBishopHazard(st) {
+            const base = Math.floor(stageClock / BISHOP_FLIP) % 2 === 0 ? 1 : -1;
+            const rem = BISHOP_FLIP - (stageClock % BISHOP_FLIP);
+            st.pads.forEach((pd, i) => { pd.dir = (i % 2 ? -1 : 1) * base; });
+            st.bishop = { warn: appState !== 'lobby' && stageClock > 0 && rem <= BISHOP_WARN };
+            if (appState === 'playing' && stageClock > 0 && rem === BISHOP_WARN) playSfx('check');
+        }
+
+        const ROOK_START = 360, ROOK_CYCLE = 600, ROOK_WARN = 90, ROOK_RUN = 101, ROOK_W = 90, ROOK_H = 100;
+        function updateRookHazard(st) {
+            st.rook = null;
+            if (appState === 'lobby') return;
+            const t = stageClock - ROOK_START;
+            if (t < 0) return;
+            const m = st.main, k = Math.floor(t / ROOK_CYCLE), ph = t % ROOK_CYCLE, live = appState === 'playing';
+            const dir = k % 2 === 0 ? 1 : -1;
+            const x0 = dir > 0 ? m.x - 170 : m.x + m.w + 170, x1 = dir > 0 ? WORLD_W + 400 : -400;   // runs fully off screen before it ends
+            if (ph < ROOK_WARN) {
+                st.rook = { state: 'warn', p: ph / ROOK_WARN, dir, x: x0 };
+                if (live && ph === 0) playSfx('rookWarn');
+                if (live && ph === 55) playSfx('rookWind');
+            } else if (ph < ROOK_WARN + ROOK_RUN) {
+                const p = (ph - ROOK_WARN) / ROOK_RUN, x = x0 + (x1 - x0) * p;
+                st.rook = { state: 'run', p, dir, x };
+                if (!live) return;
+                if (ph === ROOK_WARN) { playSfx('rookCharge'); shakeMag = Math.max(shakeMag, 8); }
+                else if ((ph - ROOK_WARN) % 14 === 0) { playSfx('rookStomp'); shakeMag = Math.max(shakeMag, 3); }
+                if (ph % 3 === 0) spawnDust(x - dir * 30, m.y, 0, 3);
+                fighters.forEach(f => {
+                    if (!f || f.respawnTimer > 0) return;
+                    if (f.x + f.w > x - ROOK_W / 2 && f.x < x + ROOK_W / 2 && f.y + f.h > m.y - ROOK_H) {
+                        f.vx = dir * 17;
+                        f.hitstun = Math.max(f.hitstun, 5);
+                        f.shielding = false;
+                    }
+                });
+            }
+        }
+
+        // Blunder Alley: a dropped queen. A lane flashes "??", the queen falls, and anyone under it
+        // is launched. Lane choice is a hash of the cycle number, so it is online-safe.
+        const BLUN_START = 300, BLUN_CYCLE = 540, BLUN_WARN = 100, BLUN_FALL = 16, BLUN_REST = 70;
+        const BLUN_W = 150, BLUN_H = 150, BLUN_SKY = 520;
+        function updateBlunderHazard(st) {
+            st.blun = null;
+            if (appState === 'lobby') return;
+            const t = stageClock - BLUN_START;
+            if (t < 0) return;
+            const m = st.main, n = Math.floor(t / BLUN_CYCLE), ph = t % BLUN_CYCLE, live = appState === 'playing';
+            const lane = (Math.imul(n + 7, 0x9E3779B1) >>> 0) % 6;
+            const cx = m.x + m.w * (0.14 + lane * 0.144);
+            if (ph === 0) st.blunHit = {};
+            if (ph < BLUN_WARN) {
+                st.blun = { state: 'warn', p: ph / BLUN_WARN, cx, y: m.y - BLUN_SKY + 100 };
+                if (live && ph === 0) playSfx('check');
+            } else if (ph < BLUN_WARN + BLUN_FALL) {
+                const p = (ph - BLUN_WARN + 1) / BLUN_FALL;
+                const y0 = m.y - BLUN_SKY + 100, y = y0 + (m.y - y0) * p * p;     // accelerates; y is the queen's feet
+                st.blun = { state: 'fall', p, cx, y };
+                if (!live) return;
+                blunderCrush(st, cx, y);
+            } else if (ph < BLUN_WARN + BLUN_FALL + BLUN_REST) {
+                const p = (ph - BLUN_WARN - BLUN_FALL) / BLUN_REST;
+                st.blun = { state: 'rest', p, cx, y: m.y };
+                if (live && ph === BLUN_WARN + BLUN_FALL) {
+                    playSfx('smash'); shakeMag = Math.max(shakeMag, 14);
+                    spawnBurst(cx, m.y - 20, st.accent, 26); spawnBurst(cx, m.y - 20, '#ffffff', 12); spawnDust(cx, m.y, 0, 12);
+                    blunderCrush(st, cx, m.y);
+                }
+            }
+        }
+        function blunderCrush(st, cx, y) {
+            const top = y - BLUN_H, l = cx - BLUN_W / 2, r = cx + BLUN_W / 2;
+            if (!st.blunHit) st.blunHit = {};
+            fighters.forEach((f, i) => {
+                if (!f || f.respawnTimer > 0 || f.out || st.blunHit[i]) return;
+                if (f.x + f.w > l && f.x < r && f.y + f.h > top && f.y < y) {
+                    st.blunHit[i] = true;
+                    const fx = f.x + f.w / 2, side = fx === cx ? (i % 2 ? 1 : -1) : (fx > cx ? 1 : -1);
+                    applyHit(null, f, 20, 10.5, side * 0.7, -0.9, true);
+                }
+            });
+        }
+
         function updateStageHazards(st) {
+            if (st.theme === 'blunder') { updateBlunderHazard(st); return; }
+            if (st.theme === 'castle') { updateCastleHazard(st); return; }
+            if (st.theme === 'bishop') { updateBishopHazard(st); return; }
+            if (st.theme === 'rook') { updateRookHazard(st); return; }
             if (st.theme === 'final') { updateCaptureHazard(st); return; }
             if (st.theme !== 'crumble') return;
             const m = st.main, cw = m.w / 8;
@@ -3427,7 +4118,7 @@
             if (p1.hitstun <= 0) {
                 p1.shielding = !!keys['KeyH'] && p1.shieldEnergy > 5 && !p1.ledgeGrabbed;
                 if (!p1.shielding && p1.dashTimer <= 0 && !p1.ledgeGrabbed) {
-                    const promoMult = p1.promoted ? 1.2 : 1.0;
+                    const promoMult = (p1.promoted ? 1.2 : 1.0) * dailyMul('spd');
                     const accel = (p1.grounded ? 1.35 : 0.92) * promoMult;
                     if (keys['KeyA']) {
                         if (p1.grounded && p1.vx > 3.5 && p1.turnaroundCooldown <= 0) {
@@ -3476,12 +4167,22 @@
                     }
                 }
             } else if (p2.hitstun <= 0 && p2.dashTimer <= 0 && !(p2.respawnTimer > 0)) {
-                if (p1.respawnTimer > 0) p2.shielding = false;   // nothing to fight: stand by
-                else updateBot(p2, p1);
+                const tgt = nearestEnemy(p2);
+                if (!tgt) p2.shielding = false;   // nothing to fight: stand by
+                else updateBot(p2, tgt);
+            }
+            // 2v2: the two extra fighters are always CPU controlled
+            for (let bi = 2; bi < fighters.length; bi++) {
+                const b = fighters[bi];
+                if (b.hitstun > 0 || b.dashTimer > 0 || b.respawnTimer > 0) continue;
+                const tgt = nearestEnemy(b);
+                if (!tgt) b.shielding = false;
+                else updateBot(b, tgt);
             }
 
             fighters.forEach((f, idx) => {
-                const foe = fighters[idx === 0 ? 1 : 0];
+                const foes = enemiesOf(f);
+                const foe = nearestEnemy(f) || foes[0] || fighters[idx === 0 ? 1 : 0];
 
                 // Waiting to respawn: frozen at the spawn point, untouchable, ignoring input
                 if (f.respawnTimer > 0) {
@@ -3490,11 +4191,11 @@
                     f.shielding = false; f.parryWindow = 0; f.jumpBuffer = 0;
                     if (f.respawnTimer === 0) {
                         const rx = f.x + f.w / 2, ry = f.y + f.h / 2;
-                        spawnBurst(rx, ry, f.player === 1 ? '#38bdf8' : '#fb7185', 26);
+                        spawnBurst(rx, ry, f.team === 1 ? '#38bdf8' : '#fb7185', 26);
                         spawnBurst(rx, ry, '#ffffff', 10);
                         spawnDust(rx, ry, 0, 8);
                         playSfx('jump');
-                        spawnFloatingText(rx, f.y - 20, 'BACK IN!', f.player === 1 ? '#38bdf8' : '#fb7185');
+                        spawnFloatingText(rx, f.y - 20, 'BACK IN!', f.team === 1 ? '#38bdf8' : '#fb7185');
                     }
                     return;
                 }
@@ -3577,15 +4278,17 @@
                             : (isRookDashActive ? 98 : (isKnightSlamImpact ? 105 : (isRadialSpecial ? 132 : 88)));
                         const cx = f.x + f.w / 2 + (isUp || isRadialSpecial ? 0 : f.facing * (range * 0.45));
                         const cy = f.y + f.h / 2 + (isUp ? -range * 0.42 : (isKnightSlamImpact ? range * 0.35 : 0));
-                        const fx = foe.x + foe.w / 2, fy = foe.y + foe.h / 2;
-                        if (!(foe.respawnTimer > 0) && Math.hypot(cx - fx, cy - fy) < range * 0.76) {
+                        for (const tgt of foes) {
+                        const fx = tgt.x + tgt.w / 2, fy = tgt.y + tgt.h / 2;
+                        if (!(tgt.respawnTimer > 0) && Math.hypot(cx - fx, cy - fy) < range * 0.76) {
                             f.attackHit = true;
                             const isHeavy = f.attackType === 'special' || isKnightSlamImpact;
                             const baseDmg = isRookDashActive ? 18 : (isKnightSlamImpact ? 17 : (isHeavy ? 15 : (f.attackDir === 'forward' ? 12 : 10)));
                             const baseKb = isRookDashActive ? 12.6 : (isKnightSlamImpact ? 11.6 : (isHeavy ? 11.2 : (isUp ? 9.4 : 7.6)));
                             const kbX = isUp ? ((fx - cx) * 0.025) : (Math.sign(fx - cx) || f.facing);
                             const kbY = isUp ? -1.05 : (isHeavy ? -0.78 : -0.45);
-                            applyHit(f, foe, baseDmg, baseKb, kbX, kbY, isHeavy);
+                            applyHit(f, tgt, baseDmg, baseKb, kbX, kbY, isHeavy);
+                        }
                         }
                     }
                 }
@@ -3596,7 +4299,7 @@
                     f.grounded = false;
                 } else {
                     if (f.hitstun <= 0) {
-                        const maxSpd = f.dashTimer > 0 ? 26 : f.def.speed * (f.promoted ? 1.22 : 1);
+                        const maxSpd = f.dashTimer > 0 ? 26 : f.def.speed * (f.promoted ? 1.22 : 1) * dailyMul('spd');
                         if (f.dashTimer <= 0 && (f.attackType !== 'special' || f.attackTimer < 10)) {
                             f.vx = Math.max(-maxSpd, Math.min(maxSpd, f.vx));
                         }
@@ -3609,7 +4312,7 @@
 
                     f.prevVy = f.vy;
                     f.wasGrounded = f.grounded;
-                    if (f.dashTimer <= 0) f.vy += GRAVITY;
+                    if (f.dashTimer <= 0) f.vy += GRAVITY * dailyMul('grav');
                     const prevBottom = f.y + f.h;
                     f.x += f.vx;
                     f.y += f.vy;
@@ -3669,8 +4372,8 @@
                         if (pad) {
                             pad.hit = tick;
                             f.padCd = 30;
-                            f.vy = -17.5;
-                            f.vx = (pad.x + pad.w / 2 < m.x + m.w / 2) ? 6 : -6;   // always inward
+                            f.vy = pad.dir !== undefined ? -16 : -17.5;
+                            f.vx = pad.dir !== undefined ? pad.dir * 7.5 : ((pad.x + pad.w / 2 < m.x + m.w / 2) ? 6 : -6);   // court: always inward; bishop: along the current diagonal
                             f.grounded = false;
                             f.jumpsLeft = 1;
                             f.scaleX = 0.7; f.scaleY = 1.35;
@@ -3712,17 +4415,29 @@
                     spawnBurst(Math.max(VIEW.l + 6, Math.min(VIEW.r - 6, f.x)), Math.max(VIEW.t + 6, Math.min(VIEW.b - 6, f.y)), '#facc15', 38);
                     spawnFloatingText(Math.max(VIEW.l + 34, Math.min(VIEW.r - 34, f.x)), Math.max(VIEW.t + 34, Math.min(VIEW.b - 34, f.y)), 'KO!', '#facc15');
 
-                    if (foe) {
-                        foe.kosScored = (foe.kosScored || 0) + 1;
-                        if (foe.stats) foe.stats.kos++;
-                        if (foe.id === 'pawn' && !foe.promoted) {
-                            triggerPawnPromotion(foe, 'STOCK CAPTURED');
+                    const killer = (f.lastHitBy && f.lastHitBy.team !== f.team) ? f.lastHitBy : foe;
+                    f.lastHitBy = null;
+                    if (killer) {
+                        killer.kosScored = (killer.kosScored || 0) + 1;
+                        if (killer.stats) killer.stats.kos++;
+                        if (killer.id === 'pawn' && !killer.promoted) {
+                            triggerPawnPromotion(killer, 'STOCK CAPTURED');
                         }
                     }
 
-                    if (f.stocks <= 0) {
+                    const teamDown = f.stocks <= 0 && fighters.every(o => o.team !== f.team || o.stocks <= 0);
+                    if (f.stocks <= 0 && !teamDown) {
+                        // 2v2: this fighter is eliminated but their partner is still fighting
+                        f.out = true;
+                        f.respawnTimer = 1e9;
+                        f.vx = 0; f.vy = 0; f.damage = 0; f.shielding = false;
+                        f.attackTimer = 0; f.attackType = ''; f.dashTimer = 0; f.ledgeGrabbed = false;
+                        const fxo = getAtkFx(f);
+                        fxo.fx.length = 0; fxo.trail.length = 0; fxo.trailKind = ''; fxo.lastTimer = 0;
+                        spawnBanner('OUT!', `${tagOf(f)} ${f.def.name} IS ELIMINATED`, '#fb7185');
+                    } else if (f.stocks <= 0) {
                         appState = 'victory';
-                        const winner = fighters[idx === 0 ? 1 : 0];
+                        const winner = foes.find(o => !o.out) || killer || fighters[idx === 0 ? 1 : 0];
                         if (OTB.fight) {
                             // Over-the-board capture fight: no victory screen, the result goes back to the board
                             const wcol = winner.player === 1 ? OTB.p1c : 1 - OTB.p1c;
@@ -3732,7 +4447,7 @@
                             OTB.sndEnd = performance.now() + OTB_RESULT_MS;   // win sound must be fully done before we leave
                             otbFightOver(winner.player);
                         } else {
-                            spawnBanner('CHECKMATE!', `${winner.def.name} WINS THE ${(series && series.bestOf > 1) ? 'ROUND' : 'MATCH'}`, '#ef4444');
+                            spawnBanner('CHECKMATE!', `${fighters.length > 2 ? 'TEAM ' + winner.team : winner.def.name} WINS THE ${(series && series.bestOf > 1) ? 'ROUND' : 'MATCH'}`, '#ef4444');
                             playSfx('checkmate');
                             window.__winSndEnd = performance.now() + 3400;   // checkmate stab + fanfare (~3.25 s)
                             document.getElementById('victory-icon').textContent = winner.def.icon;
@@ -3742,7 +4457,7 @@
                     } else {
                         if (f.stocks === 1 && !f.checkmateAnnounced) {
                             f.checkmateAnnounced = true;
-                            const tag = f.player === 1 ? 'P1' : (mode === 'bot' ? 'AI' : 'P2');
+                            const tag = tagOf(f);
                             spawnBanner('CHECK!', `${tag} ${f.def.name} ON FINAL STOCK`, '#fb7185');
                             playSfx('check');
                         }
@@ -3778,8 +4493,9 @@
                         size: 4
                     });
                 }
-                const target = fighters.find(f => f.player !== p.owner);
-                if (target && !(target.respawnTimer > 0) && p.x + p.r > target.x && p.x - p.r < target.x + target.w && p.y + p.r > target.y && p.y - p.r < target.y + target.h) {
+                const pTeam = ownerTeam(p.owner);
+                const target = fighters.find(f => f.team !== pTeam && !(f.respawnTimer > 0) && p.x + p.r > f.x && p.x - p.r < f.x + f.w && p.y + p.r > f.y && p.y - p.r < f.y + f.h);
+                if (target) {
                     const attacker = fighters.find(f => f.player === p.owner);
                     const mag = Math.hypot(p.vx, p.vy) || 1;
                     applyHit(attacker, target, p.dmg, 8.8, p.vx / mag, (p.vy / mag) * 0.65 - 0.35, true);
@@ -3823,7 +4539,16 @@
                 document.getElementById(`hud-p${n}-shd`).textContent = `SHD ${Math.round(f.shieldEnergy)}%`;
                 const promoEl = document.getElementById(`hud-p${n}-promo`);
                 if (promoEl) promoEl.classList.toggle('hidden', !f.promoted);
+                if (f.out) dmgEl.textContent = 'OUT';
             });
+            if (fighters.length > 2) {
+                [['a1', 2], ['a2', 3]].forEach(([k, i]) => {
+                    const f = fighters[i];
+                    document.getElementById('hud-' + k + '-dmg').textContent = f.out ? 'OUT' : `${f.damage}%`;
+                    document.getElementById('hud-' + k + '-stocks').textContent = '★'.repeat(Math.max(0, f.stocks));
+                    document.getElementById('hud-' + k).style.opacity = f.out ? '0.45' : '1';
+                });
+            }
         }
 
         /* =====================================================================
@@ -4363,7 +5088,7 @@
             const parry = f.parryWindow > 0;
             const energy = f.shieldEnergy / 100;
             const low = f.shielding && energy < 0.28;
-            let rgb = parry ? [250, 204, 21] : (f.player === 1 ? [56, 189, 248] : [251, 113, 133]);
+            let rgb = parry ? [250, 204, 21] : (f.team === 1 ? [56, 189, 248] : [251, 113, 133]);
             if (low && !parry) {                                   // running out: drift toward orange and flicker
                 const k = 1 - energy / 0.28;
                 rgb = rgb.map((v, i) => Math.round(v + ([251, 146, 60][i] - v) * k));
@@ -4552,6 +5277,97 @@
             c.strokeRect(x, y, w, h);
         }
 
+        /* ---- light backgrounds for Castling Keep, Bishop's Crossfire, Rook's Rampage (same style as the other maps) ---- */
+        function bgGlow(c, x, y, r, rgb, a) {
+            const g = c.createRadialGradient(x, y, 10, x, y, r);
+            g.addColorStop(0, `rgba(${rgb}, ${a})`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+            c.fillStyle = g; c.fillRect(0, 0, WORLD_W, WORLD_H);
+        }
+        function bgMotes(c, rgb) {
+            c.fillStyle = `rgba(${rgb}, 0.35)`;
+            for (let i = 0; i < 16; i++) {
+                const mx = (i * 83 + 30) % WORLD_W + Math.sin(tick * 0.012 + i) * 10;
+                const my = WORLD_H - ((tick * 0.4 * (0.5 + (i % 3) * 0.3) + i * 79) % (WORLD_H + 30));
+                c.fillRect(mx, my, 3, 3);
+            }
+        }
+        function bgGlyphSmall(c, g, rgba, x, y) {
+            c.font = '34px "Press Start 2P", serif'; c.textAlign = 'center'; c.fillStyle = rgba;
+            c.fillText(g, x, y + Math.sin(tick * 0.03) * 6);
+        }
+
+        // Castling Keep: warm hall with three arches, pillars and banners
+        function drawBgCastle(c, st) {
+            bgGlow(c, 640, 320, 430, '251, 191, 36', 0.2 + Math.sin(tick * 0.02) * 0.03);
+            c.strokeStyle = 'rgba(245, 158, 11, 0.22)'; c.lineWidth = 12;
+            [[400, 130], [640, 170], [880, 130]].forEach(([ax, r]) => {
+                c.beginPath(); c.arc(ax, 330, r, Math.PI, 0); c.stroke();
+                c.fillStyle = 'rgba(245, 158, 11, 0.14)';
+                c.fillRect(ax - r - 8, 330, 16, 170); c.fillRect(ax + r - 8, 330, 16, 170);
+            });
+            [150, 1130].forEach(px => {
+                c.fillStyle = 'rgba(245, 158, 11, 0.1)'; c.fillRect(px - 18, 190, 36, 310);
+                c.fillStyle = 'rgba(245, 158, 11, 0.22)'; c.fillRect(px - 28, 178, 56, 14);
+                c.fillStyle = 'rgba(180, 83, 9, 0.35)';                   // hanging banner
+                c.fillRect(px - 20, 0, 40, 150);
+                c.beginPath(); c.moveTo(px - 20, 150); c.lineTo(px, 176); c.lineTo(px + 20, 150); c.fill();
+            });
+            bgGlyphSmall(c, '♚', 'rgba(253, 230, 138, 0.45)', 640, 100);
+            bgMotes(c, '253, 230, 138');
+        }
+
+        // Bishop's Crossfire: crossing diagonal light and a faint rose window
+        function drawBgBishop(c, st) {
+            bgGlow(c, 640, 240, 420, '192, 132, 252', 0.2 + Math.sin(tick * 0.02) * 0.04);
+            [-1, 1].forEach(d => {
+                c.fillStyle = `rgba(233, 213, 255, ${0.05 + Math.sin(tick * 0.015 + d) * 0.02})`;
+                c.beginPath();
+                c.moveTo(640 - d * 420 - 45, 0); c.lineTo(640 - d * 420 + 45, 0);
+                c.lineTo(640 + d * 420 + 45, 500); c.lineTo(640 + d * 420 - 45, 500);
+                c.closePath(); c.fill();
+            });
+            c.strokeStyle = 'rgba(192, 132, 252, 0.22)'; c.lineWidth = 12;
+            c.beginPath(); c.arc(640, 240, 130, 0, Math.PI * 2); c.stroke();
+            c.strokeStyle = 'rgba(192, 132, 252, 0.12)'; c.lineWidth = 8;
+            c.beginPath(); c.arc(640, 240, 80, 0, Math.PI * 2); c.stroke();
+            c.lineWidth = 5; c.beginPath();
+            for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + tick * 0.002; c.moveTo(640 + Math.cos(a) * 80, 240 + Math.sin(a) * 80); c.lineTo(640 + Math.cos(a) * 130, 240 + Math.sin(a) * 130); }
+            c.stroke();
+            [150, 1130].forEach(px => {
+                c.fillStyle = 'rgba(192, 132, 252, 0.1)'; c.fillRect(px - 18, 190, 36, 310);
+                c.fillStyle = 'rgba(192, 132, 252, 0.22)'; c.fillRect(px - 28, 178, 56, 14);
+            });
+            bgGlyphSmall(c, '♝', 'rgba(233, 213, 255, 0.45)', 640, 245);
+            bgMotes(c, '233, 213, 255');
+        }
+
+        // Rook's Rampage: a battlement wall and two towers that glow when the charge comes
+        function drawBgRook(c, st) {
+            const r = st.rook;
+            const alert = r ? (r.state === 'run' ? 1 : (Math.sin(tick * 0.45) > 0 ? 1 : 0.4)) : 0;
+            bgGlow(c, 640, 420, 480, '249, 115, 22', 0.12 + alert * 0.14);
+            // wall only exists between the towers, so translucent shapes never overlap
+            c.fillStyle = 'rgba(148, 163, 184, 0.12)';
+            const vl = Math.min(0, VIEW.l) - 120, vr = Math.max(WORLD_W, VIEW.r) + 120;   // fill the whole screen, even fullscreen / ultrawide
+            const segs = [[vl, 95], [205, 1075], [1185, vr]];
+            segs.forEach(([a, b]) => {
+                c.fillRect(a, 330, b - a, 170);
+                for (let x = Math.floor(vl / 80) * 80; x < vr; x += 80) {
+                    const l = Math.max(x, a), r = Math.min(x + 44, b);
+                    if (r > l) c.fillRect(l, 304, r - l, 26);
+                }
+            });
+            [[150, 'a'], [1130, 'b']].forEach(([tx], i) => {
+                c.fillStyle = 'rgba(148, 163, 184, 0.16)';
+                c.fillRect(tx - 55, 190, 110, 310);
+                for (let j = 0; j < 3; j++) c.fillRect(tx - 55 + j * 40, 164, 30, 26);
+                c.fillStyle = `rgba(249, 115, 22, ${0.3 + alert * 0.5})`;     // arrow slits light up
+                c.fillRect(tx - 4, 250, 8, 34); c.fillRect(tx - 4, 340, 8, 34);
+            });
+            bgGlyphSmall(c, '♜', `rgba(251, 146, 60, ${0.35 + alert * 0.3})`, 640, 100);
+            bgMotes(c, '251, 146, 60');
+        }
+
         function drawStageBackground(c, st) {
             // Canvas text state leaks between frames (the lobby leaves 'middle' set, and only a canvas
             // resize like going fullscreen resets it), so pin it here or background glyphs sit lower
@@ -4655,6 +5471,21 @@
                     const my = WORLD_H - ((tick * 0.45 * (0.5 + (i % 3) * 0.3) + i * 79) % (WORLD_H + 30));
                     c.fillRect(mx, my, 3, 3);
                 }
+            } else if (st.theme === 'blunder') {
+                const glow = c.createRadialGradient(640, 330, 10, 640, 330, 520);
+                glow.addColorStop(0, 'rgba(239, 68, 68, 0.14)'); glow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+                c.fillStyle = glow; c.fillRect(0, 0, WORLD_W, WORLD_H);
+                c.textAlign = 'center';
+                c.font = '54px "Press Start 2P", monospace';
+                [['?', 150, 170], ['??', 330, 120], ['?!', 520, 200], ['??', 760, 110], ['?', 960, 190], ['??', 1130, 140], ['?!', 90, 330], ['?', 1190, 320]].forEach(([g, gx, gy], i) => {
+                    c.globalAlpha = 0.10 + Math.sin(tick * 0.02 + i * 1.7) * 0.04;
+                    c.fillStyle = '#fecaca';
+                    c.fillText(g, gx, gy + Math.sin(tick * 0.015 + i) * 10);
+                });
+                c.globalAlpha = 1;
+            } else if (st.theme === 'castle') { drawBgCastle(c, st);
+            } else if (st.theme === 'bishop') { drawBgBishop(c, st);
+            } else if (st.theme === 'rook') { drawBgRook(c, st);
             } else if (st.theme === 'sanctuary') {
                 // soft golden glow behind the central arch
                 const glow = c.createRadialGradient(640, 300, 10, 640, 300, 420);
@@ -4825,8 +5656,150 @@
             }
         }
 
+        // The rampaging rook: the same piece glyph the rook fighter uses, just bigger
+        function drawRookSprite(c, x, y, o) {
+            c.save();
+            c.translate(x, y - (o.hop || 0));
+            c.rotate(o.lean || 0);
+            c.scale(o.sx || 1, o.sy || 1);
+            c.shadowColor = '#fb923c'; c.shadowBlur = 12 + (o.glow || 0) * 10;
+            c.font = '120px "Press Start 2P", serif';
+            c.textAlign = 'center';
+            c.textBaseline = 'middle';
+            c.fillStyle = '#ffe4e6';
+            c.fillText('\u265C', 0, -56);
+            c.restore();
+        }
+
+        // Telegraphs and props for Castling Keep, Bishop's Crossfire and Rook's Rampage
+        function drawNewStageFront(c, st) {
+            const m = st.main;
+            c.save();
+            c.textAlign = 'center';
+            c.textBaseline = 'alphabetic';
+            if (st.theme === 'castle') {
+                const warn = st.castle && st.castle.state === 'warn', off = st.castle && st.castle.state === 'off';
+                const flash = Math.sin(tick * 0.5) > 0;
+                st.plats.slice(0, 2).forEach((p, i) => {
+                    const other = st.plats[1 - i];
+                    if (warn) {                                    // where this tower is about to go
+                        c.setLineDash([10, 8]); c.strokeStyle = 'rgba(245, 158, 11, 0.55)'; c.lineWidth = 3;
+                        c.strokeRect(other.x, other.y, other.w, other.h); c.setLineDash([]);
+                        c.strokeStyle = flash ? '#f59e0b' : '#fef3c7'; c.lineWidth = 4;
+                        c.strokeRect(p.x - 4, p.y - 4, p.w + 8, p.h + 8);
+                    } else if (off) {
+                        c.setLineDash([10, 8]); c.strokeStyle = 'rgba(245, 158, 11, 0.5)'; c.lineWidth = 3;
+                        c.strokeRect(p.x, p.y, p.w, p.h); c.setLineDash([]);
+                    }
+                    c.font = '30px "Press Start 2P", serif';
+                    c.fillStyle = off ? 'rgba(254, 243, 199, 0.35)' : (warn && flash ? '#f59e0b' : 'rgba(254, 243, 199, 0.85)');
+                    c.fillText('♜', p.x + p.w / 2, p.y - 8 - (warn ? Math.abs(Math.sin(tick * 0.3)) * 8 : 0));
+                });
+            } else if (st.theme === 'bishop') {
+                const warn = st.bishop && st.bishop.warn, flash = Math.sin(tick * 0.5) > 0;
+                (st.pads || []).forEach(pd => {
+                    const hit = tick - (pd.hit === undefined ? -999 : pd.hit);
+                    const f = hit >= 0 && hit < 16 ? 1 - hit / 16 : 0;
+                    const d = pd.dir || 1, cx = pd.x + pd.w / 2;
+                    c.fillStyle = `rgba(192, 132, 252, ${0.16 + f * 0.4})`;
+                    c.save();                                      // light beam along the launch diagonal
+                    c.translate(cx, m.y - 4); c.transform(1, 0, d * -0.75, 1, 0, 0);
+                    c.fillRect(-pd.w / 2, -110 - f * 50, pd.w, 110 + f * 50);
+                    c.restore();
+                    c.fillStyle = f > 0 ? '#faf5ff' : '#c084fc';
+                    c.fillRect(pd.x, m.y - 6, pd.w, 8);
+                    c.fillStyle = (warn && !flash) ? '#faf5ff' : '#3b0764';
+                    for (let k = 0; k < 3; k++) {                  // chevrons pointing the way it will fire
+                        const ax = pd.x + 16 + k * ((pd.w - 32) / 2);
+                        c.beginPath();
+                        c.moveTo(ax - d * 7, m.y - 1); c.lineTo(ax + d * 7, m.y - 3); c.lineTo(ax - d * 7, m.y + 1);
+                        c.fill();
+                    }
+                    c.font = '30px "Press Start 2P", serif';
+                    c.fillStyle = warn && flash ? '#faf5ff' : 'rgba(233, 213, 255, 0.85)';
+                    c.fillText('♝', cx, m.y - 22 - Math.sin(tick * 0.08) * 6);
+                    c.font = '22px "Press Start 2P", monospace';
+                    c.fillStyle = warn && flash ? '#faf5ff' : 'rgba(233, 213, 255, 0.7)';
+                    c.fillText(d > 0 ? '>' : '<', cx + d * 34, m.y - 52);
+                });
+            } else if (st.theme === 'blunder' && st.blun) {
+                const b = st.blun, l = b.cx - BLUN_W / 2;
+                if (b.state === 'warn') {
+                    const on = Math.sin(tick * 0.45) > 0;
+                    c.fillStyle = `rgba(239, 68, 68, ${(on ? 0.2 : 0.09) + b.p * 0.12})`;
+                    c.fillRect(l, m.y - BLUN_SKY, BLUN_W, BLUN_SKY);
+                    c.fillStyle = on ? '#ef4444' : '#fecaca';
+                    c.fillRect(l, m.y - 6, BLUN_W, 6);
+                    c.font = '38px "Press Start 2P", monospace';
+                    c.fillText('??', b.cx, m.y - 24 - Math.abs(Math.sin(tick * 0.2)) * 8);
+                    // the queen hangs above, shaking, just off the top of the screen
+                    c.globalAlpha = 0.35 + b.p * 0.4;
+                    c.font = '120px "Press Start 2P", monospace';
+                    c.fillStyle = '#ffffff';
+                    c.fillText('\u265B', b.cx + Math.sin(tick * 1.3) * (1 + b.p * 3), b.y);
+                    c.globalAlpha = 1;
+                } else if (b.state === 'fall') {
+                    c.fillStyle = 'rgba(239, 68, 68, 0.18)';
+                    c.fillRect(l, m.y - BLUN_SKY, BLUN_W, BLUN_SKY);
+                    c.strokeStyle = 'rgba(255, 255, 255, 0.35)'; c.lineWidth = 4;
+                    for (let k = -1; k <= 1; k++) { c.beginPath(); c.moveTo(b.cx + k * 40, b.y - BLUN_H - 160); c.lineTo(b.cx + k * 40, b.y - BLUN_H); c.stroke(); }
+                    c.font = '150px "Press Start 2P", monospace';
+                    c.lineWidth = 8; c.strokeStyle = '#7f1d1d'; c.strokeText('\u265B', b.cx, b.y);
+                    c.fillStyle = '#ffffff'; c.fillText('\u265B', b.cx, b.y);
+                } else {
+                    const fade = Math.min(1, b.p * 1.6);
+                    c.globalAlpha = 1 - fade;
+                    c.font = '150px "Press Start 2P", monospace';
+                    c.lineWidth = 8; c.strokeStyle = '#7f1d1d'; c.strokeText('\u265B', b.cx, m.y);
+                    c.fillStyle = '#ffffff'; c.fillText('\u265B', b.cx, m.y);
+                    c.globalAlpha = Math.max(0, 1 - b.p * 2);
+                    c.fillStyle = '#ef4444';
+                    c.font = '34px "Press Start 2P", monospace';
+                    c.fillText('BLUNDER', b.cx, m.y - BLUN_H - 18 - b.p * 24);
+                    c.globalAlpha = 1;
+                }
+            } else if (st.theme === 'rook' && st.rook) {
+                const r = st.rook, d = r.dir;
+                if (r.state === 'warn') {
+                    const on = Math.sin(tick * 0.45) > 0;
+                    c.fillStyle = `rgba(249, 115, 22, ${on ? 0.2 : 0.08})`;
+                    c.fillRect(m.x, m.y - ROOK_H, m.w, ROOK_H);
+                    c.fillStyle = on ? '#f97316' : '#fed7aa';
+                    c.font = '34px "Press Start 2P", monospace';
+                    c.fillText('!', d > 0 ? m.x + 40 : m.x + m.w - 40, m.y - ROOK_H + 34);
+                    for (let k = 0; k < 6; k++) {                  // chevrons showing the charge direction
+                        const ax = m.x + m.w * (0.15 + k * 0.14) + ((tick * 3 * d) % 40);
+                        c.fillStyle = `rgba(249, 115, 22, ${0.35 + r.p * 0.4})`;
+                        c.beginPath();
+                        c.moveTo(ax - d * 12, m.y - 40); c.lineTo(ax + d * 12, m.y - 28); c.lineTo(ax - d * 12, m.y - 16);
+                        c.fill();
+                    }
+                    // it stomps in from off screen during the first part of the warning, then winds up
+                    const wp = r.p, enter = Math.min(1, wp / 0.4), arrive = 1 - Math.pow(1 - enter, 3);
+                    const sx0 = d > 0 ? -400 : WORLD_W + 400, wob = 1 - arrive;
+                    const wind = Math.max(0, (wp - 0.4) / 0.6);
+                    drawRookSprite(c, sx0 + (r.x - sx0) * arrive + Math.sin(tick * 1.7) * wind * 1.5, m.y + 2, {
+                        d, hop: wob * Math.abs(Math.sin(tick * 0.22)) * 7, lean: d * wob * 0.05 - d * wind * 0.06,
+                        sy: 1 - wind * 0.025, sx: 1 + wind * 0.02, glow: wind
+                    });
+                } else {
+                    // one small hop per stomp (every 14 frames), with a light squash on landing
+                    const k = r.p * ROOK_RUN, sn = Math.sin(k * 0.22), bounce = Math.abs(sn);
+                    const land = Math.pow(1 - bounce, 4);
+                    const o = {
+                        d, hop: bounce * 7, lean: d * 0.05 + sn * 0.02,
+                        sy: 1 + bounce * 0.02 - land * 0.04, glow: 0.6
+                    };
+                    o.sx = 2 - o.sy;
+                    drawRookSprite(c, r.x, m.y + 2, o);
+                }
+            }
+            c.restore();
+        }
+
         // Stage-specific things drawn in front of the board (hazard telegraphs, pads, rook marks)
         function drawStageFront(c, st) {
+            drawNewStageFront(c, st);
             const m = st.main;
             if (st.theme === 'crumble') {
                 (st.fx || []).forEach(col => drawCrumbleColumn(c, st, col));
@@ -5013,13 +5986,14 @@
                 c.restore();
             });
 
-            if (fighters.length === 2) {
+            if (fighters.length >= 2) {
                 fighters.forEach(f => {
+                    if (f.out) return;
                     if (f.respawnTimer > 0) {
                         // Respawn marker: ring that closes in on the ghost piece, plus a seconds countdown
                         const rcx = f.x + f.w / 2, rcy = f.y + f.h / 2;
                         const left = f.respawnTimer / RESPAWN_FRAMES;          // 1 -> 0
-                        const col = f.player === 1 ? '#38bdf8' : '#fb7185';
+                        const col = f.team === 1 ? '#38bdf8' : '#fb7185';
                         const secs = Math.ceil(f.respawnTimer / 60);
                         c.save();
                         c.font = '56px "Press Start 2P", serif';
@@ -5100,9 +6074,9 @@
                     c.font = '11px "Press Start 2P", monospace';
                     c.textAlign = 'center';
                     c.fillStyle = '#020617';
-                    c.fillText(f.player === 1 ? 'P1' : (mode === 'bot' ? 'AI' : 'P2'), cx + 2, f.y - 14);
-                    c.fillStyle = f.player === 1 ? '#38bdf8' : '#fb7185';
-                    c.fillText(f.player === 1 ? 'P1' : (mode === 'bot' ? 'AI' : 'P2'), cx, f.y - 16);
+                    c.fillText(tagOf(f), cx + 2, f.y - 14);
+                    c.fillStyle = f.team === 1 ? '#38bdf8' : '#fb7185';
+                    c.fillText(tagOf(f), cx, f.y - 16);
 
                     if (f.promoted) {
                         const bob = Math.sin(tick * 0.14) * 3;
@@ -5141,7 +6115,7 @@
                     }
                     c.font = '56px "Press Start 2P", serif';
                     c.textBaseline = 'middle';
-                    c.fillStyle = f.promoted ? '#fef08a' : (f.player === 1 ? '#e0f2fe' : '#ffe4e6');
+                    c.fillStyle = f.promoted ? '#fef08a' : (f.team === 1 ? '#e0f2fe' : '#ffe4e6');
                     c.fillText(f.def.icon, 0, 2);
                     c.restore();
                 });
@@ -5334,8 +6308,140 @@
             hashes: {}, remoteHashes: {}, resyncWait: false, resyncs: 0,
             rng: 1, rtt: 0, rttPeak: 0, lastRecv: 0, stall: 0, hudTick: 0,
             rematch: { me: false, opp: false },
-            gm: 'fight', baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null
+            gm: 'fight', baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null,
+            oc: null, onlineN: 0, opp: { name: 'OPPONENT', elo: 1000 }, eloDone: true, presT: 0
         };
+
+        /* ---------- player profile: name + simple Elo (kept in this browser's localStorage) ---------- */
+        const PROF_KEY = 'cp-profile-v1';
+        const ELO_START = 1000, ELO_K = 32, ELO_MIN = 100;
+        const PROFILE = { name: '', elo: ELO_START, w: 0, l: 0, d: 0 };
+
+        function cleanName(v) {
+            return String(v == null ? '' : v).replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
+        }
+        function cleanElo(v) {
+            v = Math.round(Number(v));
+            return Number.isFinite(v) ? Math.max(ELO_MIN, Math.min(4000, v)) : ELO_START;
+        }
+        function profSave() {
+            try { localStorage.setItem(PROF_KEY, JSON.stringify(PROFILE)); } catch (err) {}
+        }
+        function profLoad() {
+            try {
+                const o = JSON.parse(localStorage.getItem(PROF_KEY) || '{}');
+                PROFILE.name = cleanName(o.name);
+                PROFILE.elo = cleanElo(o.elo);
+                PROFILE.w = Math.max(0, o.w | 0); PROFILE.l = Math.max(0, o.l | 0); PROFILE.d = Math.max(0, o.d | 0);
+            } catch (err) {}
+            if (!PROFILE.name) {
+                PROFILE.name = 'PLAYER' + String(100 + Math.floor(Math.random() * 900));
+                profSave();
+            }
+        }
+        profLoad();
+
+        function profRender() {
+            const ni = nEl('mp-name');
+            if (ni && document.activeElement !== ni) ni.value = PROFILE.name;
+            const r = nEl('mp-rating');
+            if (r) r.textContent = 'rating ' + PROFILE.elo + '  \u2022  ' + PROFILE.w + 'w ' + PROFILE.l + 'l ' + PROFILE.d + 'd';
+        }
+
+        // Re-announce our name / rating to the room (presence)
+        function netTrackSelf() {
+            if (!NET.ch || !NET.room) return;
+            try { NET.ch.track({ id: NET.id, role: NET.role, t: NET.presT, name: PROFILE.name, elo: PROFILE.elo }); } catch (err) {}
+        }
+
+        // score: 1 = win, 0.5 = draw, 0 = loss. Uses the opponent rating we saw before the match began.
+        function eloReport(score, oppOverride, label) {
+            if (!oppOverride && NET.eloDone) return;
+            NET.eloDone = true;
+            pendClear();
+            const opp = oppOverride || NET.opp || { name: 'OPPONENT', elo: ELO_START };
+            const exp = 1 / (1 + Math.pow(10, (opp.elo - PROFILE.elo) / 400));
+            let delta = Math.round(ELO_K * (score - exp));
+            if (score === 1 && delta < 1) delta = 1;
+            if (score === 0 && delta > -1) delta = -1;
+            const before = PROFILE.elo;
+            PROFILE.elo = Math.max(ELO_MIN, before + delta);
+            delta = PROFILE.elo - before;
+            if (score === 1) PROFILE.w++; else if (score === 0) PROFILE.l++; else PROFILE.d++;
+            profSave();
+            profRender();
+            netTrackSelf();
+            const word = label || (score === 1 ? 'YOU WIN' : (score === 0 ? 'YOU LOSE' : 'DRAW'));
+            netToast(word + '  ' + (delta >= 0 ? '+' : '') + delta + ' ELO  (' + PROFILE.elo + ')', 4500);
+        }
+
+        /* ---------- "match in progress" flag: closing the tab mid-match counts as a loss ---------- */
+        const PEND_KEY = 'cp-pending-v1';
+        const TAB_ID = (() => {
+            try {
+                let t = sessionStorage.getItem('cp-tab');
+                if (!t) { t = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('cp-tab', t); }
+                return t;
+            } catch (err) { return 'x'; }
+        })();
+        function pendSet() {
+            try { localStorage.setItem(PEND_KEY, JSON.stringify({ tab: TAB_ID, oe: NET.opp.elo, t: Date.now() })); } catch (err) {}
+        }
+        function pendClear() {
+            try { localStorage.removeItem(PEND_KEY); } catch (err) {}
+        }
+        // On page load: a leftover flag means a match was abandoned. Another tab that is still
+        // playing keeps the flag fresh, so only a reload of the same tab or a stale flag counts.
+        function pendCheck() {
+            let o = null;
+            try { o = JSON.parse(localStorage.getItem(PEND_KEY) || 'null'); } catch (err) {}
+            if (!o) return;
+            const stale = Date.now() - (o.t | 0) > 10000;
+            if (o.tab !== TAB_ID && !stale) return;
+            pendClear();
+            eloReport(0, { name: 'OPPONENT', elo: cleanElo(o.oe) }, 'YOU LEFT A MATCH');
+        }
+
+        // The other player quit or dropped mid-game: that is a win for us
+        function eloOppForfeit() {
+            const fightLive = NET.inMatch && !OTB.fight;
+            const fightMid = NET.inMatch;
+            const otbLive = OTB.active && !OTB.over;
+            if (fightMid || fightLive || otbLive) eloReport(1);
+        }
+
+        /* ---------- online player count ---------- */
+        function netOnlineRender() {
+            const el = nEl('mp-online');
+            if (!el) return;
+            if (!NET.oc) { el.textContent = ''; return; }
+            if (NET.onlineN < 0) { el.textContent = ''; return; }
+            if (NET.onlineN === 0) { el.textContent = 'connecting...'; return; }
+            el.innerHTML = '<span class="onl-dot"></span>' + NET.onlineN + (NET.onlineN === 1 ? ' player' : ' players') + ' online';
+        }
+        function netOnlineStart() {
+            if (NET.oc || !netGetClient()) return;
+            const c = NET.client.channel('cp-online-v1', { config: { presence: { key: NET.id } } });
+            NET.oc = c; NET.onlineN = 0;
+            c.on('presence', { event: 'sync' }, () => {
+                if (NET.oc !== c) return;
+                NET.onlineN = Math.max(1, Object.keys(c.presenceState()).length);
+                netOnlineRender();
+            });
+            c.subscribe(status => {
+                if (NET.oc !== c) return;
+                if (status === 'SUBSCRIBED') c.track({ id: NET.id, t: Date.now() });
+                else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') { NET.onlineN = -1; netOnlineRender(); }
+            });
+            netOnlineRender();
+        }
+        function netOnlineStop() {
+            if (!NET.oc) return;
+            const c = NET.oc;
+            NET.oc = null; NET.onlineN = 0;
+            try { c.untrack(); NET.client.removeChannel(c); } catch (err) {}
+            netOnlineRender();
+        }
 
         const nEl = id => document.getElementById(id);
 
@@ -5411,6 +6517,7 @@
                 else if (host) txt = NET.oppReady ? 'OPPONENT READY ✔' : 'OPPONENT IS PICKING...';
                 else txt = NET.myReady ? 'READY ✔ WAITING FOR HOST' : 'PICK A FIGHTER THEN PRESS READY';
                 nEl('mp-opp').textContent = txt;
+                nEl('mp-oppname').textContent = NET.oppPresent ? 'vs ' + NET.opp.name + '  \u2022  ' + NET.opp.elo : '';
                 nEl('mp-ping').textContent = NET.rtt ? `${Math.round(NET.rtt)}MS` : '';
                 [1, 3, 5].forEach(n => {
                     const b = nEl('mp-bo-' + n);
@@ -5438,7 +6545,7 @@
                 fb.textContent = label;
                 fb.disabled = dis;
             } else {
-                fb.textContent = OTB.tab ? 'Play chess' : 'Fight';
+                fb.textContent = OTB.tab ? 'Play chess' : (DAILY.tab ? 'Play daily' : 'Fight');
                 fb.disabled = false;
             }
         }
@@ -5453,13 +6560,19 @@
             nEl('nav-otb').className = 'tab';
             nEl('nav-otb').setAttribute('aria-pressed', 'false');
             nEl('lobby-screen').classList.remove('otbmode');
+            DAILY.tab = false;
+            nEl('daily-controls').classList.add('hidden');
+            nEl('nav-daily').className = 'tab';
+            nEl('nav-daily').setAttribute('aria-pressed', 'false');
+            nEl('lobby-screen').classList.remove('dailymode');
             nEl('singleplayer-controls').classList.toggle('hidden', mp);
             nEl('multiplayer-controls').classList.toggle('hidden', !mp);
             nEl('nav-singleplayer').className = mp ? MP_NAV_OFF : MP_NAV_ON;
             nEl('nav-multiplayer').className = mp ? MP_NAV_ON : MP_NAV_OFF;
             nEl('nav-singleplayer').setAttribute('aria-pressed', mp ? 'false' : 'true');
             nEl('nav-multiplayer').setAttribute('aria-pressed', mp ? 'true' : 'false');
-            if (!mp) { netCancelSearch(); netLeaveRoom(); mpStatus(''); }
+            if (!mp) { netCancelSearch(); netLeaveRoom(); mpStatus(''); netOnlineStop(); }
+            else { netOnlineStart(); profRender(); }
             mpRefresh();
         }
 
@@ -5500,7 +6613,7 @@
             ch.on('presence', { event: 'sync' }, () => { if (NET.ch === ch) netOnPresence(); });
             ch.subscribe(status => {
                 if (NET.ch !== ch) return;
-                if (status === 'SUBSCRIBED') ch.track({ id: NET.id, role, t: Date.now() });
+                if (status === 'SUBSCRIBED') { NET.presT = Date.now(); ch.track({ id: NET.id, role, t: NET.presT, name: PROFILE.name, elo: PROFILE.elo }); }
                 else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') netFail('COULD NOT CONNECT TO THE SERVER');
             });
             NET.joinTimer = setTimeout(() => {
@@ -5553,6 +6666,10 @@
             }
 
             const opp = roster.slice(0, 2).find(p => p.id !== NET.id);
+            if (opp && !NET.inMatch && !OTB.active) {
+                NET.opp = { name: cleanName(opp.name) || 'OPPONENT', elo: cleanElo(opp.elo) };
+                mpRefresh();
+            }
             if (opp && !NET.oppPresent) {
                 NET.oppPresent = true;
                 NET.lastRecv = performance.now();
@@ -5586,6 +6703,7 @@
 
         function netLeaveRoom() {
             clearInterval(NET.pingTimer);
+            if (NET.room && !NET.eloDone && (NET.inMatch || (OTB.active && !OTB.over))) eloReport(0);   // leaving mid-game is a loss
             if (OTB.active) otbCleanup();
             const wasRoom = NET.room;
             const wasInMatch = NET.inMatch;
@@ -5611,6 +6729,7 @@
 
         function netOpponentGone(msg) {
             const wasInMatch = NET.inMatch;
+            eloOppForfeit();
             if (OTB.active) otbCleanup();
             NET.oppPresent = false; NET.oppReady = false;
             NET.rematch = { me: false, opp: false };
@@ -5760,6 +6879,7 @@
                     break;
                 case 'otbquit':
                     if (OTB.active) {
+                        eloOppForfeit();
                         otbCleanup();
                         netToast('OPPONENT LEFT THE GAME');
                         netBackToRoomLobby();
@@ -5769,6 +6889,7 @@
         }
 
         function netRemoteQuit() {
+            eloOppForfeit();
             const wasActive = NET.inMatch || appState !== 'lobby';
             NET.lockstep = false; NET.inMatch = false;
             NET.oppReady = false;
@@ -5822,6 +6943,7 @@
             NET.rematch = { me: false, opp: false };
             const fromLobby = !nEl('lobby-screen').classList.contains('hidden');
             if (cfg.kind === 'match') series = newSeries();
+            if (cfg.kind === 'match' && !cfg.otb) { NET.eloDone = false; pendSet(); }
             if (cfg.otb) {
                 // an over-the-board capture fight: hide the board, one stock each
                 OTB.fight = true; OTB.busy = true; OTB.hostRes = null; OTB.localRes = null;
@@ -6043,6 +7165,17 @@
             nEl('mp-code').addEventListener('keydown', e => {
                 if (e.code === 'Enter') { e.preventDefault(); netJoinRoom(e.target.value); }
             });
+            const nameIn = nEl('mp-name');
+            nameIn.value = PROFILE.name;
+            nameIn.addEventListener('change', () => {
+                PROFILE.name = cleanName(nameIn.value) || PROFILE.name;
+                nameIn.value = PROFILE.name;
+                profSave();
+            });
+            nameIn.addEventListener('keydown', e => { if (e.code === 'Enter') { e.preventDefault(); nameIn.blur(); } });
+            profRender();
+            setInterval(() => { if (NET.room && !NET.eloDone) pendSet(); }, 2000);
+            pendCheck();
             nEl('mp-leave').addEventListener('click', () => { playSfx('click'); netLeaveRoom(); mpStatus(''); });
             nEl('mp-copy').addEventListener('click', () => {
                 const url = location.origin + location.pathname + '?room=' + NET.code;
@@ -6099,7 +7232,7 @@
         const OTB_D8 = [[-1, 0], [1, 0], [0, -1], [0, 1], [-1, -1], [-1, 1], [1, -1], [1, 1]];
 
         const OTB = {
-            tab: false, cpuOpt: true,
+            tab: false, cpuOpt: true, sideOpt: 'w',
             active: false, online: false, cpu: false, myColor: 0, p1c: 0, flip: false,
             st: null, all: [], sel: -1, last: null, over: false, fight: false, busy: false, fightInfo: null,
             hostRes: null, localRes: null, waitSince: 0, pending: null, log: [], lost: [[], []],
@@ -6287,7 +7420,7 @@
         }
 
         function otbCpuTurn() {
-            if (!OTB.active || OTB.over || OTB.fight || OTB.busy || !OTB.cpu || OTB.st.turn !== 1) return;
+            if (!OTB.active || OTB.over || OTB.fight || OTB.busy || !OTB.cpu || OTB.st.turn === OTB.myColor) return;
             const mv = otbCpuMove(OTB.st);
             if (!mv) return;
             mv.pr = 'q';
@@ -6301,6 +7434,14 @@
             ['easy', 'medium', 'hard'].forEach(d => on('otb-diff-' + d, difficulty === d));
             const w = nEl('otb-diff-wrap');
             if (w) w.classList.toggle('hidden', !OTB.cpuOpt);
+            ['w', 'b', 'r'].forEach(k => on('otb-side-' + k, OTB.sideOpt === k));
+            const sw = nEl('otb-side-wrap');
+            if (sw) sw.classList.toggle('hidden', !OTB.cpuOpt);
+        }
+
+        // Which colour the human takes against the CPU (from the "Play as" chips)
+        function otbPickColor() {
+            return OTB.sideOpt === 'b' ? 1 : (OTB.sideOpt === 'r' ? (Math.random() < 0.5 ? 0 : 1) : 0);
         }
 
         function otbShowTab() {
@@ -6331,15 +7472,16 @@
             clearTimeout(OTB.timer);
             OTB.active = true;
             OTB.online = !!o.online;
+            if (o.online) { NET.eloDone = false; pendSet(); }
             OTB.cpu = !!o.cpu && !o.online;
             OTB.myColor = o.myColor | 0;
-            OTB.p1c = o.online ? o.hostColor : 0;
+            OTB.p1c = o.online ? o.hostColor : (o.cpu ? (o.myColor | 0) : 0);
             OTB.flip = (OTB.online || OTB.cpu) && OTB.myColor === 1;
             OTB.st = otbNewState();
             OTB.all = otbGen(OTB.st, 0);
             OTB.sel = -1; OTB.last = null; OTB.over = false; OTB.fight = false; OTB.busy = false;
             OTB.fightInfo = null; OTB.hostRes = null; OTB.localRes = null; OTB.pending = null;
-            OTB.log = []; OTB.lost = [[], []];
+            OTB.log = []; OTB.lost = [[], []]; OTB.nMoves = 0;
             OTB.rem = { me: false, opp: false };
             if (OTB.online) { NET.myReady = false; NET.oppReady = false; mpRefresh(); }
             nEl('lobby-screen').classList.add('hidden');
@@ -6352,6 +7494,7 @@
             otbRender();
             if (fromLobby) wipeRevealOnly('\u265E', otbIntro);
             else softFadeReveal('\u265E', otbIntro);
+            if (OTB.cpu && OTB.myColor === 1) OTB.timer = setTimeout(otbCpuTurn, 2300);   // CPU (White) opens after the intro
         }
 
         // Tear everything down without telling anyone (safe to call twice)
@@ -6431,7 +7574,7 @@
             turnEl.classList.toggle('tb', !OTB.over && !(OTB.busy || OTB.fight) && st.turn === 1);
             let sub = '';
             if (!OTB.over && !OTB.busy && !OTB.fight) {
-                if (OTB.cpu) sub = st.turn === 0 ? 'your move' : 'cpu is thinking';
+                if (OTB.cpu) sub = st.turn === OTB.myColor ? 'your move' : 'cpu is thinking';
                 else if (OTB.online) sub = otbMyTurn() ? 'your move' : "opponent's move";
                 const kq = st.b.indexOf(st.turn === 0 ? 'K' : 'k');
                 if (kq >= 0 && chk[kq]) sub += (sub ? ' / ' : '') + 'check: your king can be captured';
@@ -6891,6 +8034,7 @@
 
         function otbAfterMove() {
             const st = OTB.st;
+            OTB.nMoves = (OTB.nMoves | 0) + 1;
             OTB.sel = -1;
             OTB.all = otbGen(st, st.turn);
             let end = null;
@@ -6901,12 +8045,59 @@
             OTB.over = !!end;
             otbRender();
             if (end) { otbShowEnd(end); return; }
-            if (OTB.cpu && st.turn === 1) OTB.timer = setTimeout(otbCpuTurn, 700);
+            if (OTB.cpu && st.turn !== OTB.myColor) OTB.timer = setTimeout(otbCpuTurn, 700);
         }
 
         function otbShowEnd(end) {
-            nEl('otb-end-title').textContent = end.w === 0 ? 'White wins' : (end.w === 1 ? 'Black wins' : 'Draw');
+            if (OTB.online && NET.room) eloReport(end.w < 0 ? 0.5 : (end.w === OTB.myColor ? 1 : 0));
+            const vsAi = OTB.online || OTB.cpu;
+            const mine = vsAi && end.w === OTB.myColor;
+            const kind = end.w < 0 ? 'draw' : (vsAi && !mine ? 'lose' : 'win');
+            const scr = nEl('otb-end');
+            scr.classList.remove('oe-win', 'oe-lose', 'oe-draw');
+            scr.classList.add('oe-' + kind);
+            let title;
+            if (end.w < 0) title = 'Draw';
+            else if (vsAi) title = mine ? 'Victory' : 'Defeat';
+            else title = (end.w === 0 ? 'White' : 'Black') + ' wins';
+            nEl('otb-end-title').textContent = title;
             nEl('otb-end-why').textContent = end.why;
+            nEl('oe-kicker').textContent = end.w < 0 ? 'Game drawn' : 'King captured';
+
+            // kings: the winner stands tall, the captured king topples over
+            const kg = OTB_GLYPH.k + '\uFE0E';
+            const king = (c, cls) => `<span class="oe-king pc ${c ? 'b' : 'w'} ${cls}">${kg}</span>`;
+            const kings = nEl('oe-kings');
+            if (end.w < 0) kings.innerHTML = king(0, 'dim') + king(1, 'dim');
+            else kings.innerHTML = king(end.w, 'stand') + king(1 - end.w, 'fall');
+            const fallen = kings.querySelector('.fall');
+            if (fallen) setTimeout(() => fallen.classList.add('done'), 1200);
+
+            // stats
+            const lostRow = c => OTB.lost[c].length
+                ? OTB.lost[c].slice().sort((a, b) => OTB_VAL[b.toLowerCase()] - OTB_VAL[a.toLowerCase()])
+                    .map(ch => `<span class="pc ${otbCol(ch) ? 'b' : 'w'}">${OTB_GLYPH[ch.toLowerCase()]}\uFE0E</span>`).join('')
+                : '-';
+            const caps = OTB.lost[0].length + OTB.lost[1].length;
+            nEl('oe-stats').innerHTML =
+                `<div class="oe-stat"><span class="k">Moves</span><span class="v">${OTB.nMoves | 0}</span></div>` +
+                `<div class="oe-stat"><span class="k">Captures</span><span class="v">${caps}</span></div>` +
+                `<div class="oe-stat"><span class="k">White lost</span><span class="v">${lostRow(0)}</span></div>` +
+                `<div class="oe-stat"><span class="k">Black lost</span><span class="v">${lostRow(1)}</span></div>`;
+
+            // confetti only when somebody on this screen actually won
+            const conf = nEl('oe-conf');
+            conf.innerHTML = '';
+            if (kind === 'win' && !otbReduced()) {
+                const cols = ['#e0a526', '#fff4d6', '#d5442f', '#e0a526', '#b9a782'];
+                for (let n = 0; n < 44; n++) {
+                    const i = document.createElement('i');
+                    i.style.cssText = `--x:${(Math.random() * 100).toFixed(1)}%;--w:${6 + (Math.random() * 8 | 0)}px;--c:${cols[n % cols.length]};` +
+                        `--t:${(2.6 + Math.random() * 2.4).toFixed(2)}s;--d:${(0.4 + Math.random() * 3).toFixed(2)}s;--r:${(Math.random() * 720 - 360) | 0}deg`;
+                    conf.appendChild(i);
+                }
+            }
+
             const rb = nEl('otb-rematch');
             rb.disabled = false; rb.textContent = 'Rematch';
             OTB.rem = { me: false, opp: false };
@@ -6918,7 +8109,7 @@
         /* ---------- rematch / online start ---------- */
         function otbRematch() {
             playSfx('click');
-            if (!OTB.online) { otbEnter({ cpu: OTB.cpu, myColor: 0 }); return; }
+            if (!OTB.online) { otbEnter({ cpu: OTB.cpu, myColor: OTB.cpu ? OTB.myColor : 0 }); return; }
             if (OTB.rem.me) return;
             OTB.rem.me = true;
             const rb = nEl('otb-rematch');
@@ -7187,6 +8378,7 @@
             nEl('nav-otb').addEventListener('click', otbShowTab);
             nEl('otb-op-cpu').addEventListener('click', () => { playSfx('click'); OTB.cpuOpt = true; otbSyncUi(); });
             nEl('otb-op-2p').addEventListener('click', () => { playSfx('click'); OTB.cpuOpt = false; otbSyncUi(); });
+            ['w', 'b', 'r'].forEach(k => nEl('otb-side-' + k).addEventListener('click', () => { playSfx('click'); OTB.sideOpt = k; otbSyncUi(); }));
             ['easy', 'medium', 'hard'].forEach(d => nEl('otb-diff-' + d).addEventListener('click', () => { setDiff(d); saveSettings(); otbSyncUi(); }));
             nEl('otb-quit').addEventListener('click', () => { playSfx('click'); otbQuit(); });
             nEl('otb-end-lobby').addEventListener('click', () => { playSfx('click'); otbQuit(); });
@@ -7208,6 +8400,146 @@
             otbSyncUi();
         }
 
+        /* =====================================================================
+           DAILY CHALLENGE
+           One fixed setup per local calendar day: arena, your piece, the CPU piece and a rule twist,
+           all derived from the date so everybody gets the same one. Results live in localStorage.
+           ===================================================================== */
+        const DAILY_KEY = 'chesspvp.daily.v1';
+        const DAILY_TWISTS = [
+            { id: 'lowgrav', name: 'Low gravity', desc: 'Everyone floats. Jumps hang in the air much longer.', grav: 0.55 },
+            { id: 'dmg2', name: 'Double damage', desc: 'Every hit deals twice the damage.', dmg: 2 },
+            { id: 'sudden', name: 'Sudden death', desc: 'One stock each. The first KO wins.', stocks: 1 },
+            { id: 'turbo', name: 'Turbo', desc: 'Everyone moves 30 percent faster.', spd: 1.3 },
+            { id: 'feather', name: 'Featherweight', desc: 'Knockback is 60 percent stronger.', kb: 1.6 },
+            { id: 'heavy', name: 'Heavy gravity', desc: 'Gravity is 50 percent stronger, so jumps stay low.', grav: 1.5 }
+        ];
+        const DAILY = { tab: false, on: false, mod: {}, saved: null, last: null };
+
+        function dailyMul(k) { return (DAILY.on && DAILY.mod && DAILY.mod[k]) || 1; }
+
+        function dailyKey(d) {
+            d = d || new Date();
+            return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+        }
+
+        function dailyConfig() {
+            const key = dailyKey();
+            const pick = (salt, n) => netStr32(salt + '-chesspvp-' + key) % n;
+            const sids = Object.keys(STAGES), fids = Object.keys(FIGHTERS);
+            const piece = fids[pick('piece', fids.length)];
+            let foe = fids[pick('foe', fids.length)];
+            if (foe === piece) foe = fids[(fids.indexOf(foe) + 1) % fids.length];
+            return { key, piece, foe, stage: sids[pick('stage', sids.length)], twist: DAILY_TWISTS[pick('twist', DAILY_TWISTS.length)], diff: 'medium' };
+        }
+
+        function dailyLoad() {
+            let d = null;
+            try { d = JSON.parse(localStorage.getItem(DAILY_KEY) || 'null'); } catch (err) { d = null; }
+            if (!d || typeof d !== 'object' || !d.days) d = { days: {} };
+            return d;
+        }
+        function dailySaveData(d) { try { localStorage.setItem(DAILY_KEY, JSON.stringify(d)); } catch (err) {} }
+
+        function dailyStreak(d) {
+            let n = 0;
+            const dt = new Date();
+            if (!(d.days[dailyKey(dt)] || {}).won) dt.setDate(dt.getDate() - 1);
+            while ((d.days[dailyKey(dt)] || {}).won) { n++; dt.setDate(dt.getDate() - 1); }
+            return n;
+        }
+
+        function dailyTime(frames) {
+            const s = Math.round(frames / 60);
+            return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+        }
+
+        function dailyRecord(win, frames) {
+            const c = dailyConfig(), d = dailyLoad();
+            const e = d.days[c.key] || { tries: 0, won: false, best: null };
+            e.tries++;
+            if (win) {
+                e.won = true;
+                if (e.best == null || frames < e.best) e.best = frames;
+            }
+            d.days[c.key] = e;
+            dailySaveData(d);
+            DAILY.last = { key: c.key, win, frames, best: e.best, streak: dailyStreak(d) };
+        }
+
+        function dailyNote() {
+            const l = DAILY.on && DAILY.last;
+            if (!l) return '';
+            return `<div class="pixel-box p-2 text-[8px] sm:text-[9px] text-amber-300">DAILY ${l.key}: ${l.win ? 'CLEARED IN ' + dailyTime(l.frames) : 'NOT CLEARED. TRY AGAIN'}${l.best != null ? ' (BEST ' + dailyTime(l.best) + ')' : ''}  STREAK ${l.streak}</div>`;
+        }
+
+        function dailyRender() {
+            const c = dailyConfig(), d = dailyLoad(), e = d.days[c.key];
+            const st = STAGES[c.stage], pf = FIGHTERS[c.piece], ff = FIGHTERS[c.foe];
+            const set = (id, v) => { const el = nEl(id); if (el) el.textContent = v; };
+            const nice = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
+            set('daily-date', nice.toLowerCase());
+            set('daily-twist', c.twist.name);
+            set('daily-twist-desc', c.twist.desc);
+            set('daily-map', st.name);
+            set('daily-map-hint', st.hint || '');
+            set('daily-piece', pf.name.toLowerCase());
+            set('daily-foe', ff.name.toLowerCase());
+            set('daily-status', e ? (e.won ? 'cleared, best ' + dailyTime(e.best) + ', ' + e.tries + (e.tries === 1 ? ' try' : ' tries') : 'not cleared yet, ' + e.tries + (e.tries === 1 ? ' try' : ' tries')) : 'not played yet');
+            const sk = dailyStreak(d);
+            set('daily-streak', sk + (sk === 1 ? ' day' : ' days'));
+            set('dw-date', nice.toLowerCase());
+            set('dw-twist', c.twist.name);
+            set('dw-desc', c.twist.desc);
+            set('dw-map', 'arena: ' + st.name.toLowerCase() + '. you play the ' + pf.name.toLowerCase() + ' against the ' + ff.name.toLowerCase() + '.');
+            set('dw-you', pf.icon);
+            set('dw-foe', ff.icon);
+        }
+
+        function dailyShowTab() {
+            playSfx('click');
+            netShowTab(false);                       // resets the other tabs and leaves any room
+            DAILY.tab = true;
+            nEl('singleplayer-controls').classList.add('hidden');
+            nEl('daily-controls').classList.remove('hidden');
+            nEl('nav-singleplayer').className = 'tab';
+            nEl('nav-singleplayer').setAttribute('aria-pressed', 'false');
+            nEl('nav-daily').className = 'tab on';
+            nEl('nav-daily').setAttribute('aria-pressed', 'true');
+            nEl('lobby-screen').classList.add('dailymode');
+            dailyRender();
+            mpRefresh();
+        }
+
+        // Runs under the lobby wipe: forces today's setup, then starts the round
+        function dailyApply() {
+            const c = dailyConfig();
+            if (!DAILY.saved) DAILY.saved = { mode, difficulty, teamMode, p1Pick, p2Pick, stageId, bestOf, randomP2, randomStage, lobbyStage };
+            mode = 'bot'; difficulty = c.diff; teamMode = '1v1';
+            p1Pick = c.piece; p2Pick = c.foe; activeP2 = c.foe;
+            stageId = c.stage; bestOf = 1; randomP2 = false; randomStage = false; lobbyStage = null;
+            series = newSeries();
+            DAILY.on = true; DAILY.mod = c.twist; DAILY.last = null;
+            startRound();
+            if (c.twist.stocks) fighters.forEach(f => { f.stocks = c.twist.stocks; });
+            spawnBanner('DAILY: ' + c.twist.name.toUpperCase(), c.twist.desc.toUpperCase(), '#facc15');
+            const b = banners[banners.length - 1];
+            if (b) { b.life = b.maxLife = 220; }
+        }
+
+        // Back in the lobby: put the player's normal settings back
+        function dailyRestore() {
+            DAILY.on = false; DAILY.mod = {};
+            if (!DAILY.saved) return;
+            const s = DAILY.saved;
+            DAILY.saved = null;
+            mode = s.mode; difficulty = s.difficulty; teamMode = s.teamMode;
+            p1Pick = s.p1Pick; p2Pick = s.p2Pick; stageId = s.stageId; bestOf = s.bestOf;
+            randomP2 = s.randomP2; randomStage = s.randomStage; lobbyStage = s.lobbyStage;
+            renderLobby();
+            if (DAILY.tab) dailyRender();
+        }
+
         window.onload = () => {
             loadSettings();
             buildControlsExtras();
@@ -7215,6 +8547,7 @@
             bindAllButtons();
             netInit();
             otbInit();
+            nEl('nav-daily').addEventListener('click', dailyShowTab);
             renderLobby();
             loop();
         };
