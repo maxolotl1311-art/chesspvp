@@ -856,6 +856,24 @@
         .lobby .fi-text { padding-bottom: 9vh; }
         .lobby .otb-blurb { bottom: 15vh; }
         .lobby .daily-wrap { bottom: 15vh; }
+    
+        /* ---- OTB player bars ---- */
+        .otb-col { --cbs: min(calc(100vh - 172px), calc(100vw - var(--side) - 56px)); width: var(--cbs); display: flex; flex-direction: column; gap: 10px; }
+        .otb-col .otb-board { --bs: var(--cbs); }
+        .otb-pl { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-left: 4px solid transparent; background: rgba(0, 0, 0, .25); color: var(--paper); text-transform: none; transition: background-color .25s ease, border-color .25s ease; }
+        .otb-pl.on { background: rgba(224, 165, 38, .18); border-left-color: var(--gold); }
+        .otb-pl .pl-ic { font-size: 26px; line-height: 1; font-variant-emoji: text; }
+        .otb-pl .pl-nm { font-size: 15px; }
+        .otb-pl .pl-el { font-size: 13px; color: var(--tan); }
+        .otb-pl .pl-sub { font-size: 12px; color: var(--tan); text-transform: lowercase; }
+        .otb-pl .pl-tk { margin-left: auto; display: flex; gap: 1px; font-size: 18px; }
+        .otb-pl .pl-tk .pc.w { text-shadow: 1px 1px 0 #15100b, -1px -1px 0 #15100b, 1px -1px 0 #15100b, -1px 1px 0 #15100b; }
+        .otb-pl .pl-tk .pc.b { text-shadow: 1px 1px 0 #d8c9a6, -1px -1px 0 #d8c9a6, 1px -1px 0 #d8c9a6, -1px 1px 0 #d8c9a6; }
+        @media (max-width: 900px) { .otb-col { --cbs: min(calc(100vw - 32px), 62vh); } }
+    
+        .room-row::after { display: none; }
+        .room-row .rr-join { margin-left: auto; color: var(--red); font-size: 12px; text-transform: lowercase; }
+        .room-row:hover .rr-join { color: var(--ink); }
     </style>
 </head>
 <body>
@@ -1053,6 +1071,15 @@
                                 <input id="mp-code" type="text" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="room code" class="codein">
                                 <button type="button" id="mp-join" class="act">Join</button>
                             </div>
+                            <div class="row"><span class="lab">New rooms</span>
+                                <div class="seg">
+                                    <button type="button" id="mp-list-on" class="chip on">Listed</button>
+                                    <button type="button" id="mp-list-off" class="chip">Private</button>
+                                </div>
+                            </div>
+                            <div class="row"><span class="lab">Open rooms</span>
+                                <div id="mp-rooms" class="slist"></div>
+                            </div>
                         </div>
                         <div id="mp-room" class="hidden box stack">
                             <div class="roomtop">
@@ -1133,7 +1160,11 @@
 
         <!-- ==================== OTB BOARD SCREEN (#otb-screen) ==================== -->
         <div id="otb-screen" class="pointer-auto otb hidden">
-            <section class="otb-main"><div id="otb-board" class="otb-board"></div></section>
+            <section class="otb-main"><div class="otb-col">
+                <div id="otb-pl-top" class="otb-pl"></div>
+                <div id="otb-board" class="otb-board"></div>
+                <div id="otb-pl-bot" class="otb-pl"></div>
+            </div></section>
             <aside class="otb-side">
                 <div class="sec-title">Over the board</div>
                 <div id="otb-turn" class="otb-turn"></div>
@@ -6517,6 +6548,7 @@
         const MP_BTN_OFF = 'chip';
 
         function mpRefresh() {
+            netDirSync();
             const inRoom = NET.room, host = NET.role === 'host';
             nEl('mp-menu').classList.toggle('hidden', inRoom);
             nEl('mp-room').classList.toggle('hidden', !inRoom);
@@ -6586,8 +6618,8 @@
             nEl('nav-multiplayer').className = mp ? MP_NAV_ON : MP_NAV_OFF;
             nEl('nav-singleplayer').setAttribute('aria-pressed', mp ? 'false' : 'true');
             nEl('nav-multiplayer').setAttribute('aria-pressed', mp ? 'true' : 'false');
-            if (!mp) { netCancelSearch(); netLeaveRoom(); mpStatus(''); netOnlineStop(); }
-            else { netOnlineStart(); profRender(); }
+            if (!mp) { netCancelSearch(); netLeaveRoom(); mpStatus(''); netOnlineStop(); netDirStop(); }
+            else { netOnlineStart(); netDirStart(); profRender(); }
             mpRefresh();
         }
 
@@ -7168,7 +7200,77 @@
         }
 
         /* ---------- wiring ---------- */
+        /* ---------- open room list: hosts of listed rooms advertise themselves on a shared presence channel ---------- */
+        NET.listPub = true; NET.rooms = []; NET.dc = null; NET.dcReady = false; NET.advSig = '';
+        const escHtml = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        function netDirRender() {
+            const el = nEl('mp-rooms');
+            if (!el) return;
+            const rows = NET.rooms || [];
+            el.innerHTML = rows.length
+                ? rows.map(r => `<button type="button" class="srow room-row" data-code="${escHtml(r.code)}"><span class="sname">${escHtml(r.name)}<span class="shint">${r.elo} elo / ${r.gm === 'otb' ? 'otb chess' : 'fight'}</span></span><span class="rr-join">join</span></button>`).join('')
+                : '<div class="note dim">no open rooms right now. create one</div>';
+        }
+
+        function netDirStart() {
+            if (NET.dc || !netGetClient()) return;
+            const c = NET.client.channel('cp-rooms-v1', { config: { presence: { key: NET.id } } });
+            NET.dc = c; NET.dcReady = false; NET.advSig = ''; NET.rooms = [];
+            c.on('presence', { event: 'sync' }, () => {
+                if (NET.dc !== c) return;
+                NET.rooms = Object.values(c.presenceState()).flat()
+                    .filter(p => p && p.room && p.id !== NET.id && /^[A-Z0-9]{4,5}$/.test(p.room))
+                    .sort((a, b) => (b.t | 0) - (a.t | 0)).slice(0, 12)
+                    .map(p => ({ code: p.room, name: cleanName(p.name) || 'PLAYER', elo: cleanElo(p.elo), gm: p.gm === 'otb' ? 'otb' : 'fight' }));
+                netDirRender();
+            });
+            c.subscribe(status => {
+                if (NET.dc !== c) return;
+                if (status === 'SUBSCRIBED') { NET.dcReady = true; netDirSync(); }
+            });
+            netDirRender();
+        }
+
+        function netDirStop() {
+            if (!NET.dc) return;
+            const c = NET.dc;
+            NET.dc = null; NET.dcReady = false; NET.advSig = ''; NET.rooms = [];
+            try { c.untrack(); NET.client.removeChannel(c); } catch (err) {}
+            netDirRender();
+        }
+
+        // Advertise our room while we host a listed room that is still waiting for an opponent
+        function netDirSync() {
+            const c = NET.dc;
+            if (!c || !NET.dcReady) return;
+            const want = NET.room && NET.role === 'host' && !NET.quick && NET.listPub && !NET.oppPresent && !NET.inMatch && !OTB.active;
+            const sig = want ? [NET.code, NET.gm, PROFILE.name, PROFILE.elo].join('|') : '';
+            if (sig === NET.advSig) return;
+            NET.advSig = sig;
+            try {
+                if (want) c.track({ id: NET.id, room: NET.code, name: PROFILE.name, elo: PROFILE.elo, gm: NET.gm, t: Date.now() });
+                else c.untrack();
+            } catch (err) {}
+        }
+
+        function netDirWire() {
+            const setPub = v => {
+                NET.listPub = v;
+                nEl('mp-list-on').className = v ? 'chip on' : 'chip';
+                nEl('mp-list-off').className = v ? 'chip' : 'chip on';
+            };
+            nEl('mp-list-on').addEventListener('click', () => { playSfx('click'); setPub(true); });
+            nEl('mp-list-off').addEventListener('click', () => { playSfx('click'); setPub(false); });
+            nEl('mp-rooms').addEventListener('click', e => {
+                const b = e.target.closest('[data-code]');
+                if (b) { playSfx('click'); netJoinRoom(b.dataset.code); }
+            });
+            netDirRender();
+        }
+
         function netInit() {
+            netDirWire();
             nEl('nav-multiplayer').addEventListener('click', () => { playSfx('click'); netShowTab(true); });
             nEl('nav-singleplayer').addEventListener('click', () => netShowTab(false));
             nEl('mp-quick').addEventListener('click', () => { playSfx('click'); netQuickMatch(); });
@@ -7557,6 +7659,30 @@
         }
 
         /* ---------- board ---------- */
+        function otbPlayerInfo(c) {
+            if (OTB.online) return c === OTB.myColor ? { name: PROFILE.name, elo: PROFILE.elo } : { name: NET.opp.name, elo: NET.opp.elo };
+            if (OTB.cpu) {
+                if (c === OTB.myColor) return { name: PROFILE.name };
+                return { name: 'CPU', sub: difficulty === 'easy' ? 'Chill' : (difficulty === 'medium' ? 'Arcade' : 'Grandmaster') };
+            }
+            return { name: c ? 'Player 2' : 'Player 1', sub: c ? 'Black' : 'White' };
+        }
+
+        // Name / rating bars above and below the board (chess.com style)
+        function otbBars() {
+            const topC = OTB.flip ? 0 : 1;
+            [[topC, 'otb-pl-top'], [1 - topC, 'otb-pl-bot']].forEach(([c, id]) => {
+                const el = nEl(id), inf = otbPlayerInfo(c);
+                const taken = OTB.lost[1 - c].map(ch => `<span class="pc ${otbCol(ch) ? 'b' : 'w'}">${OTB_GLYPH[ch.toLowerCase()]}\uFE0E</span>`).join('');
+                el.classList.toggle('on', !OTB.over && OTB.st.turn === c);
+                el.innerHTML = `<span class="pl-ic pc ${c ? 'b' : 'w'}">${OTB_GLYPH.k}\uFE0E</span>` +
+                    `<span class="pl-nm">${inf.name}</span>` +
+                    (inf.elo != null ? `<span class="pl-el">${inf.elo}</span>` : '') +
+                    (inf.sub ? `<span class="pl-sub">${inf.sub}</span>` : '') +
+                    `<span class="pl-tk">${taken}</span>`;
+            });
+        }
+
         function otbRender() {
             const st = OTB.st, board = nEl('otb-board');
             const targets = {};
@@ -7595,6 +7721,7 @@
                 if (kq >= 0 && chk[kq]) sub += (sub ? ' / ' : '') + 'check: your king can be captured';
             }
             nEl('otb-sub').textContent = sub;
+            otbBars();
             [0, 1].forEach(c => {
                 nEl('otb-lost-' + c).innerHTML = OTB.lost[c].map(ch => `<span class="pc ${c ? 'b' : 'w'}">${OTB_GLYPH[ch.toLowerCase()]}\uFE0E</span>`).join('');
             });
