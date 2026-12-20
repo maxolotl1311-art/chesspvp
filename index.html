@@ -705,8 +705,15 @@
         .otb-sq.dk { background-color: var(--sq-dk, #6b4f36); }
         .otb-sq.lm { background-image: linear-gradient(rgba(224, 165, 38, .4), rgba(224, 165, 38, .4)); }
         .otb-sq.chk { background-image: radial-gradient(circle, rgba(213, 68, 47, .95) 0%, rgba(213, 68, 47, .5) 55%, rgba(213, 68, 47, 0) 80%); }
+        .otb .pc.pre-src { opacity: .35; }
+        .otb .pc.pre-ghost { position: absolute; opacity: .85; z-index: 2; }
+        .otb-sq.pre { background-image: linear-gradient(rgba(220, 60, 50, .6), rgba(220, 60, 50, .6)); }
         .otb-sq.sel { box-shadow: inset 0 0 0 4px var(--gold); }
         .otb-sq.cp { box-shadow: inset 0 0 0 4px var(--red); }
+        /* right-click annotations (chess.com style): squares sit under the pieces, arrows over them */
+        .otb-sq.ann-r { --ac: #eb6150; } .otb-sq.ann-g { --ac: #2ea44f; } .otb-sq.ann-y { --ac: #f5c542; } .otb-sq.ann-b { --ac: #3b82f6; }
+        .otb-sq.ann-r::before, .otb-sq.ann-g::before, .otb-sq.ann-y::before, .otb-sq.ann-b::before { content: ''; position: absolute; inset: 0; background: var(--ac); opacity: .8; pointer-events: none; }
+        .otb-ann { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; overflow: visible; }
         .otb-sq.mv::after { content: ''; position: absolute; width: 26%; height: 26%; border-radius: 50%; background: rgba(21, 16, 11, .38); pointer-events: none; }
         .otb-sq:hover:not(.sel):not(.cp):not(.dh) { box-shadow: inset 0 0 0 3px rgba(224, 165, 38, .4); }
         .otb-sq.dh { box-shadow: inset 0 0 0 5px rgba(224, 165, 38, .95); }
@@ -2766,6 +2773,32 @@
                 tip: 'A LANE FLASHES RED WITH ?? AND THEN A DROPPED QUEEN FALLS ON IT FROM THE SKY. GET OUT OF THE LANE OR YOU GET LAUNCHED. IT HITS PLATFORMS TOO.',
                 music: { semi: -1, tempo: 1.02, wave: 'square', cut: 2600, drone: true },
                 theme: 'blunder'
+            },
+            premove: {
+                id: 'premove', name: 'Premove Portals',
+                skyTop: '#1c0a02', skyBot: '#9a3412',
+                tileA: '#ffedd5', tileB: '#9a3412',
+                // Mechanic: four orange portal squares. Each one has a queued destination, shown by a
+                // dashed arrow and a ghost piece on the square it lands on. Stand still on a portal to charge it
+                // and you are teleported (the portal you land on is locked for you until you use another). Every few seconds the whole queue is re-planned (warning first).
+                main: { x: 200, y: 490, w: 880, h: 66 },
+                plats: [
+                    { x: 255, y: 345, w: 190, h: 22 },
+                    { x: 835, y: 345, w: 190, h: 22 },
+                    { x: 545, y: 235, w: 190, h: 22 }
+                ],
+                portals: [
+                    { x: 240, y: 490, w: 90, g: '\u265E' },
+                    { x: 950, y: 490, w: 90, g: '\u265C' },
+                    { x: 595, y: 490, w: 90, g: '\u265D' },
+                    { x: 595, y: 235, w: 90, g: '\u265B' }
+                ],
+                spawns: [{ x: 400, y: 215 }, { x: 640, y: 120 }, { x: 880, y: 215 }],
+                accent: '#f97316',
+                hint: 'teleport portals with queued moves',
+                tip: 'FOUR ORANGE PORTAL SQUARES. A DASHED ARROW SHOWS WHERE EACH ONE SENDS YOU, WITH A GHOST PIECE ON THE LANDING SQUARE. STAND STILL ON ONE FOR A MOMENT TO TELEPORT. MOVING RESETS THE CHARGE. THE PORTAL YOU LAND ON IS LOCKED FOR YOU UNTIL YOU TELEPORT THROUGH A DIFFERENT ONE. EVERY FEW SECONDS THE QUEUE IS RE-PLANNED: THE ARROWS TURN YELLOW AND THE PORTALS SWITCH OFF FIRST.',
+                music: { semi: 4, tempo: 1.06, wave: 'triangle', cut: 3200 },
+                theme: 'premove'
             }
         };
 
@@ -3070,6 +3103,20 @@
                 c.fillStyle = '#ef4444'; c.font = '64px "Press Start 2P", monospace'; c.textAlign = 'center';
                 c.fillText('??', lx + 75, m.y - 20);
                 c.fillStyle = '#fff'; c.font = '120px serif'; c.fillText('\u265B', lx + 75, 330);
+            } else if (st.theme === 'premove') {
+                const ps = st.portals || [];
+                ps.forEach(pt => {
+                    c.fillStyle = 'rgba(249, 115, 22, 0.28)'; c.fillRect(pt.x, pt.y - 120, pt.w, 110);
+                    c.fillStyle = '#f97316'; c.fillRect(pt.x, pt.y - 8, pt.w, 12);
+                });
+                c.strokeStyle = '#fde047'; c.lineWidth = 7; c.setLineDash([16, 12]);
+                [[0, 1], [2, 3]].forEach(([i, j]) => {
+                    const a = ps[i], b = ps[j];
+                    if (!a || !b) return;
+                    const x1 = a.x + a.w / 2, y1 = a.y - 60, x2 = b.x + b.w / 2, y2 = b.y - 60;
+                    c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 90, x2, y2); c.stroke();
+                });
+                c.setLineDash([]);
             } else if (st.theme === 'clock') {
                 c.strokeStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
                 c.beginPath(); c.arc(640, 330, 70, 0, Math.PI * 2); c.stroke();
@@ -3327,7 +3374,7 @@
             series.over = false;
             if (NET.room) tick = 0;          // online: every round starts from an identical clock
             stageClock = 0;
-            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.plats.forEach(p => { p.off = false; }); }
+            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.tele = null; (hs.portals || []).forEach(pt => { pt.charge = 0; pt.arrive = undefined; pt.depart = undefined; }); hs.plats.forEach(p => { p.off = false; }); }
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -4313,7 +4360,59 @@
             });
         }
 
+        // Premove Portals: four portal squares with a queued destination each. A fighter who stands on one for
+        // PRE_CHARGE steps is teleported. The queue is re-planned every PRE_CYCLE steps; for the last PRE_WARN
+        // steps the next plan is shown in orange and the portals are off. Pure function of stageClock (online-safe).
+        const PRE_CYCLE = 480, PRE_WARN = 90, PRE_CHARGE = 26, PRE_CD = 100;
+        const PRE_MAPS = [[1, 0, 3, 2], [1, 2, 3, 0], [1, 3, 0, 2], [2, 0, 3, 1], [2, 3, 0, 1], [2, 3, 1, 0], [3, 0, 1, 2], [3, 2, 0, 1], [3, 2, 1, 0]];   // all derangements: no portal sends you to itself
+        const PRE_IDX = [0];
+        function preMapIdx(n) {
+            while (PRE_IDX.length <= n) {
+                const k = PRE_IDX.length;
+                let x = (Math.imul(k + 5, 0x9E3779B1) >>> 0) % PRE_MAPS.length;
+                if (x === PRE_IDX[k - 1]) x = (x + 1) % PRE_MAPS.length;
+                PRE_IDX.push(x);
+            }
+            return PRE_IDX[Math.max(0, n)];
+        }
+        function updatePremoveHazard(st) {
+            st.tele = null;
+            if (appState === 'lobby') return;
+            const n = Math.floor(stageClock / PRE_CYCLE), ph = stageClock % PRE_CYCLE, live = appState === 'playing';
+            const warn = ph >= PRE_CYCLE - PRE_WARN, ps = st.portals;
+            const map = PRE_MAPS[preMapIdx(n)], next = PRE_MAPS[preMapIdx(n + 1)];
+            st.tele = { map, next, warn, p: warn ? (ph - (PRE_CYCLE - PRE_WARN)) / PRE_WARN : 0 };
+            ps.forEach(pt => { pt.charge = 0; pt.blocked = false; });
+            if (!live) return;
+            if (warn && ph === PRE_CYCLE - PRE_WARN) playSfx('check');
+            if (ph === 0 && stageClock > 0) { playSfx('regen'); ps.forEach(pt => spawnBurst(pt.x + pt.w / 2, pt.y - 6, st.accent, 8)); }
+            fighters.forEach(f => {
+                if (!f) return;
+                if (f.teleCd > 0) f.teleCd--;
+                if (f.respawnTimer > 0 || f.out) { f.teleCh = 0; return; }
+                const cx = f.x + f.w / 2, feet = f.y + f.h;
+                const k = (f.grounded && f.hitstun <= 0 && !f.ledgeGrabbed)
+                    ? ps.findIndex(pt => Math.abs(feet - pt.y) < 2 && cx >= pt.x && cx <= pt.x + pt.w) : -1;
+                if (k >= 0 && f.teleLock === k) { ps[k].blocked = true; f.teleCh = 0; return; }   // the portal you arrived on is locked until you use a different one
+                if (k < 0 || warn || f.teleCd > 0 || Math.abs(f.vx) >= 0.8) { f.teleCh = 0; return; }   // you have to stand still on it: moving resets the charge
+                f.teleCh = (f.teleCh || 0) + 1;
+                ps[k].charge = Math.max(ps[k].charge, f.teleCh / PRE_CHARGE);
+                if (f.teleCh < PRE_CHARGE) return;
+                const src = ps[k], dst = ps[map[k]];
+                spawnBurst(cx, feet - 12, st.accent, 18);
+                f.x = dst.x + dst.w / 2 - f.w / 2; f.y = dst.y - f.h;
+                f.vy = 0; f.vx *= 0.35; f.grounded = true; f.jumpsLeft = 2;
+                f.teleCd = PRE_CD; f.teleCh = 0;
+                f.teleLock = map[k];                       // can't hop straight back through the portal we land on
+                f.scaleX = 0.6; f.scaleY = 1.4;
+                src.depart = tick; dst.arrive = tick;
+                spawnBurst(dst.x + dst.w / 2, dst.y - 12, '#ffffff', 14);
+                playSfx('regen');
+            });
+        }
+
         function updateStageHazards(st) {
+            if (st.theme === 'premove') { updatePremoveHazard(st); return; }
             if (st.theme === 'blunder') { updateBlunderHazard(st); return; }
             if (st.theme === 'castle') { updateCastleHazard(st); return; }
             if (st.theme === 'bishop') { updateBishopHazard(st); return; }
@@ -6907,6 +7006,23 @@
                     c.fillText(g, gx, gy + Math.sin(tick * 0.015 + i) * 10);
                 });
                 c.globalAlpha = 1;
+            } else if (st.theme === 'premove') {
+                const glow = c.createRadialGradient(640, 300, 10, 640, 300, 540);
+                glow.addColorStop(0, 'rgba(249, 115, 22, 0.16)'); glow.addColorStop(1, 'rgba(249, 115, 22, 0)');
+                c.fillStyle = glow; c.fillRect(0, 0, WORLD_W, WORLD_H);
+                for (let i = 0; i < 10; i++) {                       // faint highlighted squares, like queued premoves
+                    c.globalAlpha = 0.04 + (Math.sin(tick * 0.02 + i * 1.3) + 1) * 0.03;
+                    c.fillStyle = '#fb923c';
+                    c.fillRect((i * 131 + 60) % 1180, 90 + (i * 97) % 360, 70, 70);
+                }
+                c.textAlign = 'center';
+                c.font = '54px "Press Start 2P", serif';
+                ['\u265E', '\u265C', '\u265D', '\u265B', '\u265E', '\u265F'].forEach((g, i) => {
+                    c.globalAlpha = 0.07 + (Math.sin(tick * 0.02 + i * 1.7) + 1) * 0.025;
+                    c.fillStyle = '#fed7aa';
+                    c.fillText(g, 160 + i * 190, 200 + (i % 2) * 90 + Math.sin(tick * 0.015 + i) * 12);
+                });
+                c.globalAlpha = 1;
             } else if (st.theme === 'castle') { drawBgCastle(c, st);
             } else if (st.theme === 'bishop') { drawBgBishop(c, st);
             } else if (st.theme === 'rook') { drawBgRook(c, st);
@@ -7146,6 +7262,52 @@
                     c.fillStyle = warn && flash ? '#faf5ff' : 'rgba(233, 213, 255, 0.7)';
                     c.fillText(d > 0 ? '>' : '<', cx + d * 34, m.y - 52);
                 });
+            } else if (st.theme === 'premove' && st.tele) {
+                const T = st.tele, ps = st.portals, flash = Math.sin(tick * 0.5) > 0, pulse = 0.5 + Math.sin(tick * 0.1) * 0.2;
+                const arrow = (x1, y1, x2, y2, col, alpha) => {
+                    const mx = (x1 + x2) / 2, my = Math.min(y1, y2) - 70;
+                    c.save();
+                    c.globalAlpha = alpha; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 4;
+                    c.setLineDash([12, 9]); c.lineDashOffset = -tick * 0.6;
+                    c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo(mx, my, x2, y2); c.stroke();
+                    c.setLineDash([]);
+                    const ang = Math.atan2(y2 - my, x2 - mx);
+                    c.translate(x2, y2); c.rotate(ang);
+                    c.beginPath(); c.moveTo(0, 0); c.lineTo(-16, -9); c.lineTo(-16, 9); c.closePath(); c.fill();
+                    c.restore();
+                };
+                ps.forEach((pt, i) => {                       // the queued route of each portal
+                    const d = ps[T.map[i]], x1 = pt.x + pt.w / 2, y1 = pt.y - 56, x2 = d.x + d.w / 2, y2 = d.y - 56;
+                    arrow(x1, y1, x2, y2, '#fb923c', T.warn ? 0.18 : 0.5);
+                    if (T.warn && flash) { const q = ps[T.next[i]]; arrow(x1, y1 + 8, q.x + q.w / 2, q.y - 48, '#fde047', 0.85); }
+                });
+                ps.forEach((pt, j) => {
+                    const cx = pt.x + pt.w / 2, y = pt.y, off = T.warn;
+                    const src = T.map.indexOf(j);             // whose piece is queued to land here
+                    const arrived = tick - (pt.arrive === undefined ? -999 : pt.arrive), departed = tick - (pt.depart === undefined ? -999 : pt.depart);
+                    const fl = Math.max(arrived >= 0 && arrived < 18 ? 1 - arrived / 18 : 0, departed >= 0 && departed < 18 ? 1 - departed / 18 : 0);
+                    c.fillStyle = `rgba(249, 115, 22, ${off ? 0.06 : 0.14 + pulse * 0.08 + (pt.charge || 0) * 0.25 + fl * 0.35})`;
+                    c.fillRect(pt.x, y - 110 - fl * 40, pt.w, 110 + fl * 40);
+                    c.fillStyle = off ? 'rgba(253, 186, 116, 0.35)' : (fl > 0 ? '#fff7ed' : '#f97316');
+                    c.fillRect(pt.x - 2, y - 6, pt.w + 4, 8);
+                    c.font = '30px "Press Start 2P", serif';
+                    c.fillStyle = `rgba(255, 237, 213, ${off ? 0.3 : 0.55 + pulse * 0.3})`;   // the ghost piece sitting on its landing square
+                    if (src >= 0) c.fillText(ps[src].g, cx, y - 24 - Math.sin(tick * 0.08 + j) * 5);
+                    if (pt.blocked) {                      // someone is standing on the portal they arrived through
+                        c.font = '22px "Press Start 2P", monospace';
+                        c.fillStyle = 'rgba(255, 247, 237, 0.9)';
+                        c.fillText('X', cx, y - 62);
+                    }
+                    if ((pt.charge || 0) > 0) {
+                        c.strokeStyle = '#ffffff'; c.lineWidth = 5;
+                        c.beginPath(); c.arc(cx, y - 4, 34, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * pt.charge); c.stroke();
+                    }
+                });
+                if (T.warn) {
+                    c.font = '18px "Press Start 2P", monospace';
+                    c.fillStyle = flash ? '#fde047' : '#fef9c3';
+                    c.fillText('PREMOVES RE-QUEUED', 640, 150);
+                }
             } else if (st.theme === 'blunder' && st.blun) {
                 const b = st.blun, l = b.cx - BLUN_W / 2;
                 if (b.state === 'warn') {
@@ -9003,6 +9165,7 @@
             OTB.flip = (OTB.online || OTB.cpu) && OTB.myColor === 1;
             OTB.st = otbNewState();
             OTB.all = otbGen(OTB.st, 0);
+            OTB.ann = null; OTB.pre = null;
             OTB.sel = -1; OTB.last = null; OTB.over = false; OTB.fight = false; OTB.busy = false;
             OTB.fightInfo = null; OTB.hostRes = null; OTB.localRes = null; OTB.pending = null;
             OTB.log = []; OTB.lost = [[], []]; OTB.nMoves = 0;
@@ -9094,7 +9257,8 @@
             cosApplyOtb();
             const st = OTB.st, board = nEl('otb-board');
             const targets = {};
-            if (OTB.sel >= 0) OTB.all.forEach(m => { if (m.f === OTB.sel) targets[m.t] = m; });
+            const preOK = otbCanPremove();
+            if (OTB.sel >= 0) (preOK ? otbPreMoves(OTB.sel) : OTB.all.filter(m => m.f === OTB.sel)).forEach(m => { targets[m.t] = m; });
             const canMove = OTB.active && !OTB.over && !OTB.fight && !OTB.busy && otbMyTurn();
             const chk = {};
             ['K', 'k'].forEach((k, c) => {
@@ -9109,15 +9273,19 @@
                 if (chk[i]) cls += ' chk';
                 if (i === OTB.sel) cls += ' sel';
                 if (targets[i]) cls += targets[i].cap >= 0 ? ' cp' : ' mv';
-                if (canMove && p && otbCol(p) === st.turn) cls += ' mine';
+                if ((canMove && p && otbCol(p) === st.turn) || (preOK && p && otbCol(p) === OTB.myColor)) cls += ' mine';
+                if (OTB.pre && (OTB.pre.f === i || OTB.pre.t === i)) cls += ' pre';
                 btn.className = cls;
                 let h = '';
                 if (n % 8 === 0) h += `<span class="co co1">${8 - r}</span>`;
                 if (n >= 56) h += `<span class="co co2">${'abcdefgh'[f]}</span>`;
-                if (p) h += `<span class="pc ${otbCol(p) ? 'b' : 'w'}${cosPcAlien(p)}">${OTB_GLYPH[p.toLowerCase()]}\uFE0E</span>`;
+                const pmv = (OTB.pre && st.b[OTB.pre.f] && otbCol(st.b[OTB.pre.f]) === OTB.myColor) ? st.b[OTB.pre.f] : '';
+                if (p) h += `<span class="pc ${otbCol(p) ? 'b' : 'w'}${cosPcAlien(p)}${pmv && OTB.pre.f === i ? ' pre-src' : ''}">${OTB_GLYPH[p.toLowerCase()]}\uFE0E</span>`;
+                if (pmv && OTB.pre.t === i) h += `<span class="pc pre-ghost ${otbCol(pmv) ? 'b' : 'w'}${cosPcAlien(pmv)}">${OTB_GLYPH[pmv.toLowerCase()]}\uFE0E</span>`;
                 btn.innerHTML = h;
             }
 
+            otbAnnApply();
             const turnEl = nEl('otb-turn');
             turnEl.textContent = OTB.over ? 'Game over' : ((OTB.busy || OTB.fight) ? 'Fight!' : (st.turn === 0 ? 'White to move' : 'Black to move'));
             turnEl.classList.toggle('tb', !OTB.over && !(OTB.busy || OTB.fight) && st.turn === 1);
@@ -9287,10 +9455,11 @@
             if (e.pointerType === 'mouse' && e.button !== 0) return;
             const b = e.target.closest('.otb-sq');
             if (!b || OTB.drag) return;
-            if (!OTB.active || OTB.over || OTB.fight || OTB.busy || !otbMyTurn()) return;
+            const pre = otbCanPremove();
+            if (!OTB.active || OTB.over || OTB.fight || OTB.busy || (!pre && !otbMyTurn())) return;
             const i = +b.dataset.i, p = OTB.st.b[i];
-            if (!p || otbCol(p) !== OTB.st.turn) return;
-            OTB.drag = { i, x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, ghost: null, src: null, size: 0, hover: -1 };
+            if (!p || otbCol(p) !== (pre ? OTB.myColor : OTB.st.turn)) return;
+            OTB.drag = { i, x0: e.clientX, y0: e.clientY, id: e.pointerId, on: false, ghost: null, src: null, size: 0, hover: -1, pre };
         }
 
         function otbDragMove(e) {
@@ -9322,7 +9491,7 @@
             if (to !== d.hover) {
                 if (d.hover >= 0) board.children[otbVis(d.hover)].classList.remove('dh');
                 d.hover = -1;
-                if (to >= 0 && OTB.all.some(m => m.f === d.i && m.t === to)) {
+                if (to >= 0 && (d.pre ? otbPreMoves(d.i) : OTB.all).some(m => m.f === d.i && m.t === to)) {
                     board.children[otbVis(to)].classList.add('dh');
                     d.hover = to;
                 }
@@ -9347,6 +9516,12 @@
                 g.style.transition = `transform ${ms}ms ease-out`;
                 g.style.transform = `translate(${r.left + board.clientLeft + c.x - d.size / 2}px, ${r.top + board.clientTop + c.y - d.size / 2}px) scale(1)`;
             };
+            if (d.pre) {                              // premove: queue it instead of playing it
+                const mvp = (to >= 0 && otbCanPremove()) ? otbPreMoves(d.i).find(m => m.t === to) : null;
+                if (mvp) { g.remove(); if (d.src) d.src.style.opacity = ''; otbSetPremove(mvp); }
+                else { snapTo(d.i, 180); setTimeout(() => { g.remove(); if (d.src) d.src.style.opacity = ''; }, 190); }
+                return;
+            }
             if (!mv) {                                // not a legal drop: glide back, keep the piece selected
                 snapTo(d.i, 180);
                 setTimeout(() => { g.remove(); if (d.src) d.src.style.opacity = ''; }, 190);
@@ -9365,7 +9540,154 @@
             otbChoose(mv);
         }
 
+        /* ---------- chess.com-style annotations ----------
+           Right-click a square to mark it, right-drag to draw an arrow (knight jumps get an L-shaped arrow).
+           Repeat the same one to remove it. Shift = green, Ctrl = yellow, Alt = blue (plain = red squares, orange arrows).
+           A left-click on the board or any move clears them. */
+        const ANN_COL = { r: '#eb6150', o: '#ff9a1f', g: '#2ea44f', y: '#f5c542', b: '#3b82f6' };   // r = red squares, o = orange arrows (plain right-drag)
+        const otbAnn = () => OTB.ann || (OTB.ann = { sq: {}, ar: [], drag: null });
+        const otbAnnKey = e => (e.shiftKey ? 'g' : (e.ctrlKey ? 'y' : (e.altKey ? 'b' : 'r')));
+
+        function otbAnnShape(f, t, c, op) {
+            const a = otbVis(f), b = otbVis(t);
+            const ax = (a & 7) + .5, ay = (a >> 3) + .5, bx = (b & 7) + .5, by = (b >> 3) + .5;
+            const dx = bx - ax, dy = by - ay, adx = Math.abs(dx), ady = Math.abs(dy);
+            const W = .16, HL = .36, HW = .3;
+            let pts = [[ax, ay]], ux, uy;
+            if ((adx === 1 && ady === 2) || (adx === 2 && ady === 1)) {          // knight move: long leg first, then the short one
+                const cx = adx === 2 ? bx : ax, cy = adx === 2 ? ay : by;
+                pts.push([cx, cy]);
+                ux = Math.sign(bx - cx); uy = Math.sign(by - cy);
+            } else {
+                const len = Math.hypot(dx, dy) || 1;
+                ux = dx / len; uy = dy / len;
+            }
+            const bxl = bx - ux * HL, byl = by - uy * HL;
+            pts.push([bxl, byl]);
+            const col = ANN_COL[c === 'r' ? 'o' : c] || ANN_COL.o;
+            const head = `${bx},${by} ${bxl - uy * HW},${byl + ux * HW} ${bxl + uy * HW},${byl - ux * HW}`;
+            return `<g opacity="${op}"><polyline points="${pts.map(q => q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="${W}" stroke-linejoin="round"/><polygon points="${head}" fill="${col}"/></g>`;
+        }
+
+        function otbAnnSvg() {
+            const board = nEl('otb-board');
+            let sv = board.querySelector(':scope > svg.otb-ann');
+            if (!sv) {
+                sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                sv.setAttribute('class', 'otb-ann');
+                sv.setAttribute('viewBox', '0 0 8 8');
+                sv.setAttribute('preserveAspectRatio', 'none');
+                board.appendChild(sv);
+            }
+            return sv;
+        }
+
+        // squares are classes on the board buttons (otbRender rewrites classNames, so it calls this again); arrows live in the svg
+        function otbAnnApply() {
+            const A = otbAnn(), board = nEl('otb-board');
+            for (let n = 0; n < 64; n++) {
+                const btn = board.children[n];
+                if (!btn) break;
+                btn.classList.remove('ann-r', 'ann-g', 'ann-y', 'ann-b');
+                const c = A.sq[+btn.dataset.i];
+                if (c) btn.classList.add('ann-' + c);
+            }
+            let h = A.ar.map(x => otbAnnShape(x.f, x.t, x.c, .8)).join('');
+            if (A.drag && A.drag.f !== A.drag.t) h += otbAnnShape(A.drag.f, A.drag.t, A.drag.c, .6);
+            otbAnnSvg().innerHTML = h;
+        }
+
+        function otbAnnClear() {
+            const A = OTB.ann;
+            if (!A || (!A.drag && !A.ar.length && !Object.keys(A.sq).length)) return;
+            A.sq = {}; A.ar = []; A.drag = null;
+            otbAnnApply();
+        }
+
+        function otbAnnDown(e) {
+            if (e.pointerType !== 'mouse' || e.button !== 2 || OTB.drag || !OTB.active) return;
+            const i = otbSqAt(e.clientX, e.clientY);
+            if (i < 0) return;
+            e.preventDefault();
+            otbAnn().drag = { f: i, t: i, c: otbAnnKey(e), id: e.pointerId };
+            otbAnnApply();
+        }
+
+        function otbAnnMove(e) {
+            const d = OTB.ann && OTB.ann.drag;
+            if (!d || e.pointerId !== d.id) return;
+            const t = otbSqAt(e.clientX, e.clientY);
+            if (t >= 0 && t !== d.t) { d.t = t; otbAnnApply(); }
+        }
+
+        function otbAnnUp(e) {
+            const A = OTB.ann, d = A && A.drag;
+            if (!d || e.pointerId !== d.id) return;
+            A.drag = null;
+            if (e.type !== 'pointercancel' && e.button === 2) {
+                const t = otbSqAt(e.clientX, e.clientY), to = t >= 0 ? t : d.t;
+                if (to === d.f) {
+                    if (A.sq[d.f] === d.c) delete A.sq[d.f]; else A.sq[d.f] = d.c;
+                } else {
+                    const ac = d.c === 'r' ? 'o' : d.c;            // a plain right-drag is an orange arrow
+                    const k = A.ar.findIndex(x => x.f === d.f && x.t === to);
+                    if (k >= 0) { const same = A.ar[k].c === ac; A.ar.splice(k, 1); if (!same) A.ar.push({ f: d.f, t: to, c: ac }); }
+                    else A.ar.push({ f: d.f, t: to, c: ac });
+                }
+            }
+            otbAnnApply();
+        }
+
+        /* ---------- premoves ----------
+           While it is the opponent's turn (online or vs the CPU) you can queue one move. It plays as soon as it is
+           your turn if it is still legal (a promotion auto-queens). Your own pieces count as capturable, so you can
+           queue a recapture. Click the board elsewhere or press Esc to cancel. */
+        function otbCanPremove() {
+            return !!(OTB.active && (OTB.online || OTB.cpu) && !OTB.over && !OTB.fight && !OTB.busy && !OTB.pending && OTB.st && OTB.st.turn !== OTB.myColor);
+        }
+        function otbPreMoves(i) {
+            const st = OTB.st, me = OTB.myColor, b = st.b.slice(), p = b[i];
+            if (!p || otbCol(p) !== me) return [];
+            const dummy = me === 0 ? 'p' : 'P';                     // our other pieces are treated like enemy pieces
+            for (let j = 0; j < 64; j++) if (j !== i && b[j] && otbCol(b[j]) === me) b[j] = dummy;
+            return otbGen({ b, turn: me, cr: st.cr, ep: -1, half: 0 }, me).filter(m => m.f === i);
+        }
+        function otbSetPremove(mv) {
+            OTB.pre = { f: mv.f, t: mv.t };
+            OTB.sel = -1;
+            playSfx('click');
+            otbRender();
+        }
+        function otbPreCancel() {
+            if (!OTB.pre && !(OTB.sel >= 0 && otbCanPremove())) return;
+            OTB.pre = null;
+            if (otbCanPremove()) OTB.sel = -1;
+            otbRender();
+        }
+        function otbPreClick(i) {
+            if (!otbCanPremove()) return;
+            const p = OTB.st.b[i];
+            if (OTB.sel >= 0) {
+                const mv = otbPreMoves(OTB.sel).find(m => m.t === i);
+                if (mv) { otbSetPremove(mv); return; }
+            }
+            if (p && otbCol(p) === OTB.myColor && OTB.sel !== i) { OTB.sel = i; playSfx('click'); }
+            else { OTB.sel = -1; OTB.pre = null; }
+            otbRender();
+        }
+        function otbPremoveRun() {
+            const pm = OTB.pre;
+            if (!pm) return;
+            OTB.pre = null;
+            const mv = (OTB.active && !OTB.over && !OTB.fight && !OTB.busy && otbMyTurn()) ? OTB.all.find(m => m.f === pm.f && m.t === pm.t) : null;
+            if (!mv) { if (OTB.active) otbRender(); return; }     // no longer legal: it is simply dropped
+            const m2 = Object.assign({}, mv);
+            if (m2.promo) m2.pr = 'q';
+            otbPlay(m2, false);
+        }
+
         function otbClick(i) {
+            if (OTB.active && !OTB.over && !OTB.fight && !OTB.busy && !otbMyTurn()) { otbPreClick(i); return; }
             if (!OTB.active || OTB.over || OTB.fight || OTB.busy || !otbMyTurn()) return;
             const st = OTB.st, p = st.b[i];
             if (OTB.sel >= 0) {
@@ -9389,6 +9711,8 @@
         /* ---------- playing a move ---------- */
         function otbPlay(mv, remote) {
             if (remote) otbDragCancel();
+            otbAnnClear();
+            if (!remote && (!(OTB.online || OTB.cpu) || OTB.st.turn === OTB.myColor)) OTB.pre = null;   // the CPU's move must not cancel ours
             const dropped = OTB.dropped;
             OTB.dropped = false;
             const st = OTB.st, p = st.b[mv.f];
@@ -9573,6 +9897,11 @@
             nEl('otb-screen').classList.remove('hidden');
 
             const won = wc === fi.attColor;
+            // A fight won as one of our pieces (attacking or defending) counts toward that piece's special skin
+            if (wc === OTB.myColor && (OTB.online || OTB.cpu)) {
+                const pc = OTB_FIGHTER[String(won ? fi.att : fi.def).toLowerCase()];
+                if (pc) { PROFILE.pw[pc] = (PROFILE.pw[pc] || 0) + 1; profSave(); cosCheck(true); }
+            }
             OTB.st = otbApply(OTB.st, fi.mv, !won);
             OTB.anim = won ? { type: 'won', mv: fi.mv, att: fi.att, def: fi.def } : { type: 'lost', mv: fi.mv, att: fi.att, def: fi.def };
             if (won) OTB.lost[1 - fi.attColor].push(fi.def);
@@ -9594,7 +9923,8 @@
             else if (!OTB.all.length) end = { w: -1, why: 'No moves available' };
             OTB.over = !!end;
             otbRender();
-            if (end) { otbShowEnd(end); return; }
+            if (end) { OTB.pre = null; otbShowEnd(end); return; }
+            if (OTB.pre && (OTB.online || OTB.cpu) && st.turn === OTB.myColor) setTimeout(otbPremoveRun, 380);   // let the last move's animation settle
             if (OTB.cpu && st.turn !== OTB.myColor) OTB.timer = setTimeout(otbCpuTurn, 700);
         }
 
@@ -9922,6 +10252,13 @@
                 if (b) otbClick(+b.dataset.i);
             });
             board.addEventListener('pointerdown', otbDragStart);
+            board.addEventListener('pointerdown', e => { if (e.button === 0) otbAnnClear(); else otbAnnDown(e); });
+            board.addEventListener('contextmenu', e => e.preventDefault());
+            window.addEventListener('keydown', e => { if (e.key === 'Escape' && OTB.active) otbPreCancel(); });
+            window.addEventListener('contextmenu', e => { if (OTB.ann && OTB.ann.drag) e.preventDefault(); });
+            window.addEventListener('pointermove', otbAnnMove);
+            window.addEventListener('pointerup', otbAnnUp);
+            window.addEventListener('pointercancel', otbAnnUp);
             window.addEventListener('pointermove', otbDragMove);
             window.addEventListener('pointerup', otbDragEnd);
             window.addEventListener('pointercancel', otbDragEnd);
@@ -10208,7 +10545,7 @@
             for (const k in d.days) if (d.days[k] && d.days[k].won) daily++;
             return { daily, streak: dailyStreak(d), elo: PROFILE.elo, wins: PROFILE.w, pw: PROFILE.pw };
         }
-        // progress toward a need; { k: 'pw', p: 'rook', n: 15 } counts online wins as that piece
+        // progress toward a need; { k: 'pw', p: 'rook', n: 15 } counts online match wins and OTB fight wins as that piece
         const cosProg = (need, s) => need.k === 'pw' ? ((s.pw && s.pw[need.p]) || 0) : (s[need.k] || 0);
         const cosMet = (need, s) => !need || cosProg(need, s) >= need.n;
 
@@ -10217,7 +10554,7 @@
             if (n.k === 'daily') return 'Clear the daily ' + n.n + (n.n > 1 ? ' times' : ' time');
             if (n.k === 'streak') return n.n + '-day daily streak';
             if (n.k === 'elo') return 'Reach rating ' + n.n;
-            if (n.k === 'pw') return 'Win ' + n.n + ' online matches as the ' + n.p;
+            if (n.k === 'pw') return 'Win ' + n.n + ' online matches or OTB fights as the ' + n.p;
             return 'Win ' + n.n + ' online matches';
         }
 
@@ -10316,30 +10653,13 @@
         const cosMagnus = f => !!f && f.id === 'king' && cosFighterKingId(f) === 'magnus';
         const cosGotham = f => !!f && f.id === 'rook' && cosFighterRookId(f) === 'gotham';
         const cosAlien = f => !!f && f.id === 'knight' && cosFighterKnightId(f) === 'alien';
-        const cosPcAlien = ch => {
-            if (!ch) return '';
-            const l = ch.toLowerCase();
-            const pt = ' pt-' + l;
-            if (l === 'k' && cosKingIdForColor(otbCol(ch)) === 'magnus') return ' magnus' + pt;
-            if (l === 'n' && cosKnightIdForColor(otbCol(ch)) === 'alien') return ' alien' + pt;
-            if (l === 'r' && cosRookIdForColor(otbCol(ch)) === 'gotham') return ' gotham' + pt;
-            if (l === 'b' && cosBishopIdForColor(otbCol(ch)) === 'fischer') return ' fischer' + pt;
-            return pt;
-        };
+        // Skins are fight-only: the OTB board always draws stock pieces (class pt-<letter> is kept for sizing/styling hooks)
+        const cosPcAlien = ch => ch ? ' pt-' + ch.toLowerCase() : '';
 
         function cosApplyOtb() {
-            // per piece type: each type gets its own skin rule (class pt-<letter> is added in cosPcAlien)
-            let css = '';
-            for (const l in OTB_FIGHTER) {
-                const t = OTB_FIGHTER[l];
-                const w = PIECE_SKINS[cosSkinIdForColor(0, t)] || PIECE_SKINS.classic;
-                const b = PIECE_SKINS[cosSkinIdForColor(1, t)] || PIECE_SKINS.classic;
-                const sh = e => `1px 1px 0 ${e}, -1px -1px 0 ${e}, 1px -1px 0 ${e}, -1px 1px 0 ${e}, 0 3px 0 rgba(0, 0, 0, .35)`;
-                css += `.otb .pc.w.pt-${l}{color:${w.w[0]};text-shadow:${sh(w.w[1])}}.otb .pc.b.pt-${l}{color:${b.b[0]};text-shadow:${sh(b.b[1])}}`;
-            }
-            let el = document.getElementById('cos-pc-style');
-            if (!el) { el = document.createElement('style'); el.id = 'cos-pc-style'; document.head.appendChild(el); }
-            if (el.textContent !== css) el.textContent = css;
+            // Piece skins never show on the OTB board (they only appear in the fights), so clear any skin rules
+            const el = document.getElementById('cos-pc-style');
+            if (el && el.textContent) el.textContent = '';
         }
 
         // Skin for a fighter on the canvas, or null for the stock look
@@ -10553,6 +10873,26 @@
             }
         }
 
+        // Keeps the emote dock just above the match HUD (the HUD lives at the bottom of the screen)
+        function emoteReposition() {
+            const dock = nEl('emote-dock');
+            if (!dock) return;
+            const ms = document.getElementById('match-screen'), hud = document.getElementById('match-hud');
+            let bottom = 12;
+            if (ms && hud && !ms.classList.contains('hidden')) {
+                const r = hud.getBoundingClientRect();
+                if (r.height > 0) bottom = Math.max(12, Math.round(window.innerHeight - r.top + 8));
+            }
+            dock.style.bottom = bottom + 'px';
+        }
+        (function emoteHudWatch() {
+            window.addEventListener('resize', emoteReposition);
+            const hud = document.getElementById('match-hud');
+            if (hud && window.ResizeObserver) new ResizeObserver(emoteReposition).observe(hud);
+            const ms = document.getElementById('match-screen');
+            if (ms && window.MutationObserver) new MutationObserver(emoteReposition).observe(ms, { attributes: true, attributeFilter: ['class'] });
+        })();
+
         // Shows or hides the emote controls for whatever screen the player is on
         function emoteSync() {
             const online = emoteOnline();
@@ -10560,6 +10900,7 @@
             const dock = nEl('emote-dock');
             const showDock = online && !otbShown && appState !== 'lobby';
             dock.classList.toggle('hidden', !showDock);
+            emoteReposition();
             if (!showDock) { nEl('emote-pal-wrap').classList.add('hidden'); nEl('emote-toggle').setAttribute('aria-expanded', 'false'); }
             nEl('otb-emo-wrap').classList.toggle('hidden', !(OTB.active && OTB.online));
             document.querySelectorAll('.emo-chip').forEach(b => { b.disabled = !online; });
