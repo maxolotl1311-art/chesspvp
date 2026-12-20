@@ -65,6 +65,11 @@
             opacity: 0.92;
             transition: opacity 0.2s ease;
         }
+        #rebind-popup { opacity: 0; transform: translateY(-10px) scale(.96); transform-origin: top left; transition: opacity .22s ease, transform .26s cubic-bezier(.2, .9, .3, 1.15); }
+        #rebind-popup.kb-open { opacity: 1; transform: none; }
+        #rebind-popup .kb-slot { transition: background .15s ease, border-color .15s ease, color .15s ease, transform .12s ease; }
+        #rebind-popup .kb-slot:active { transform: scale(.94); }
+        @media (prefers-reduced-motion: reduce) { #rebind-popup, #rebind-popup .kb-slot { transition: none; } }
         #grid-overlay.hidden-grid {
             opacity: 0;
         }
@@ -503,13 +508,13 @@
 
         /* ===== MAIN MENU ONLY: settings / ctrl buttons + popups match the lobby palette,
            and the popups open below the logo instead of covering it ===== */
-        body:has(#lobby-screen:not(.hidden)) #btn-settings, body:has(#lobby-screen:not(.hidden)) #btn-controls {
+        body:has(#lobby-screen:not(.hidden)) #btn-settings, body:has(#lobby-screen:not(.hidden)) #btn-controls, body:has(#lobby-screen:not(.hidden)) #btn-locker {
             font-family: 'Silkscreen', 'Press Start 2P', monospace; letter-spacing: .04em; text-transform: lowercase;
             font-size: 12px; padding: 7px 12px; background: #ecdfc2; color: #15100b; backdrop-filter: none;
             border: 3px solid #15100b; box-shadow: 4px 4px 0 #000; transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, color .15s ease;
         }
-        body:has(#lobby-screen:not(.hidden)) #btn-settings:hover, body:has(#lobby-screen:not(.hidden)) #btn-controls:hover { background: #d5442f; color: #ecdfc2; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
-        body:has(#lobby-screen:not(.hidden)) #btn-settings:active, body:has(#lobby-screen:not(.hidden)) #btn-controls:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+        body:has(#lobby-screen:not(.hidden)) #btn-settings:hover, body:has(#lobby-screen:not(.hidden)) #btn-controls:hover, body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #d5442f; color: #ecdfc2; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
+        body:has(#lobby-screen:not(.hidden)) #btn-settings:active, body:has(#lobby-screen:not(.hidden)) #btn-controls:active, body:has(#lobby-screen:not(.hidden)) #btn-locker:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
 
         body:has(#lobby-screen:not(.hidden)) #settings-popup, body:has(#lobby-screen:not(.hidden)) #controls-popup {
             top: clamp(130px, 18vw, 170px); left: 20px; right: calc(clamp(340px, 33vw, 460px) + 20px); margin-inline: auto;
@@ -696,8 +701,8 @@
             border: 4px solid var(--ink); box-shadow: 6px 6px 0 #000;
         }
         .otb-sq { position: relative; display: flex; align-items: center; justify-content: center; padding: 0; font-size: calc(var(--bs) / 8 * 0.72); line-height: 1; }
-        .otb-sq.lt { background-color: #ecdfc2; }
-        .otb-sq.dk { background-color: #6b4f36; }
+        .otb-sq.lt { background-color: var(--sq-lt, #ecdfc2); }
+        .otb-sq.dk { background-color: var(--sq-dk, #6b4f36); }
         .otb-sq.lm { background-image: linear-gradient(rgba(224, 165, 38, .4), rgba(224, 165, 38, .4)); }
         .otb-sq.chk { background-image: radial-gradient(circle, rgba(213, 68, 47, .95) 0%, rgba(213, 68, 47, .5) 55%, rgba(213, 68, 47, 0) 80%); }
         .otb-sq.sel { box-shadow: inset 0 0 0 4px var(--gold); }
@@ -711,11 +716,11 @@
         .otb-ghost { position: absolute; display: flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; z-index: 8; }
         .otb-drag { position: fixed; left: 0; top: 0; display: flex; align-items: center; justify-content: center; line-height: 1; pointer-events: none; z-index: 60; filter: drop-shadow(0 8px 6px rgba(0, 0, 0, .45)); will-change: transform; }
         .otb .pc { font-variant-emoji: text; line-height: 1; pointer-events: none; position: relative; z-index: 1; }
-        .otb .pc.w { color: #fff4d6; text-shadow: 1px 1px 0 #15100b, -1px -1px 0 #15100b, 1px -1px 0 #15100b, -1px 1px 0 #15100b, 0 3px 0 rgba(0, 0, 0, .35); }
-        .otb .pc.b { color: #15100b; text-shadow: 1px 1px 0 #d8c9a6, -1px -1px 0 #d8c9a6, 1px -1px 0 #d8c9a6, -1px 1px 0 #d8c9a6, 0 3px 0 rgba(0, 0, 0, .35); }
+        .otb .pc.w { color: var(--pc-w, #fff4d6); text-shadow: 1px 1px 0 var(--pc-w-edge, #15100b), -1px -1px 0 var(--pc-w-edge, #15100b), 1px -1px 0 var(--pc-w-edge, #15100b), -1px 1px 0 var(--pc-w-edge, #15100b), 0 3px 0 rgba(0, 0, 0, .35); }
+        .otb .pc.b { color: var(--pc-b, #15100b); text-shadow: 1px 1px 0 var(--pc-b-edge, #d8c9a6), -1px -1px 0 var(--pc-b-edge, #d8c9a6), 1px -1px 0 var(--pc-b-edge, #d8c9a6), -1px 1px 0 var(--pc-b-edge, #d8c9a6), 0 3px 0 rgba(0, 0, 0, .35); }
         .otb .co { position: absolute; font-size: 10px; opacity: .65; pointer-events: none; }
-        .otb-sq.lt .co { color: #6b4f36; }
-        .otb-sq.dk .co { color: #ecdfc2; }
+        .otb-sq.lt .co { color: var(--sq-dk, #6b4f36); }
+        .otb-sq.dk .co { color: var(--sq-lt, #ecdfc2); }
         .otb .co1 { top: 3px; left: 4px; }
         .otb .co2 { bottom: 2px; right: 4px; }
         .otb-side { background: var(--paper); color: var(--ink); border-left: 4px solid var(--ink); padding: 22px 22px 22px; display: flex; flex-direction: column; gap: 12px; overflow-y: auto; }
@@ -860,7 +865,7 @@
         .lobby .daily-wrap { bottom: 15vh; }
     
         /* ---- OTB player bars ---- */
-        .otb-col { --cbs: min(calc(100vh - 172px), calc(100vw - var(--side) - 56px)); width: var(--cbs); display: flex; flex-direction: column; gap: 10px; }
+        .otb-col { position: relative; --cbs: min(calc(100vh - 172px), calc(100vw - var(--side) - 56px)); width: var(--cbs); display: flex; flex-direction: column; gap: 10px; }
         .otb-col .otb-board { --bs: var(--cbs); }
         .otb-pl { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 12px; border-left: 4px solid transparent; background: rgba(0, 0, 0, .25); color: var(--paper); text-transform: none; transition: background-color .25s ease, border-color .25s ease; }
         .otb-pl.on { background: rgba(224, 165, 38, .18); border-left-color: var(--gold); }
@@ -876,12 +881,132 @@
         .room-row::after { display: none; }
         .room-row .rr-join { margin-left: auto; color: var(--red); font-size: 12px; text-transform: lowercase; }
         .room-row:hover .rr-join { color: var(--ink); }
+    
+        /* ---------- locker (piece + board skins) ---------- */
+        .lk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+        .lk-prev.lk-alien { position: relative; color: #4ade80 !important; text-shadow: 0 0 12px #22c55e !important; }
+        .pc.alien { color: #4ade80 !important; }
+        .pc.alien.w { color: #86efac !important; }
+        .pc.alien::before, .pc.alien::after, .lk-prev.lk-alien > i::before, .lk-prev.lk-alien > i::after {
+            content: ''; position: absolute; width: .11em; pointer-events: none; transform-origin: 50% 100%;
+            background:
+                radial-gradient(circle at 50% .075em, #f0fdfa 0 .045em, #99f6e4 .05em .075em, rgba(94, 234, 212, .45) .08em .12em, transparent .125em),
+                linear-gradient(#4ade80, #22c55e) 50% 100% / .04em calc(100% - .1em) no-repeat;
+            animation: alienWiggle 1.8s ease-in-out infinite;
+        }
+        .pc.alien::before { left: 8%;  top: -.03em; height: .2em; transform: rotate(-30deg); }
+        .pc.alien::after  { left: 28%; top: -.03em; height: .2em; transform: rotate(-12deg); animation-delay: -.9s; }
+        .lk-prev.lk-alien > i { position: absolute; inset: 0; font-style: normal; }
+        .lk-prev.lk-alien > i::before { left: calc(50% - .3em); top: .08em; height: .2em; transform: rotate(-30deg); }
+        .lk-prev.lk-alien > i::after  { left: calc(50% - .14em); top: .08em; height: .2em; transform: rotate(-12deg); animation-delay: -.9s; }
+        @keyframes alienWiggle { 50% { margin-left: -.02em; filter: brightness(1.3); } }
+        /* locker button only exists on the main menu, never during a game */
+        body:not(:has(#lobby-screen:not(.hidden))) #btn-locker { display: none; }
+        /* locker open / close motion */
+        #locker-popup:not(.hidden) { animation: lkFadeIn .22s ease-out; }
+        #locker-popup:not(.hidden) > div { animation: lkPanelIn .34s cubic-bezier(.22, 1, .36, 1); }
+        #locker-popup.closing { animation: lkFadeOut .2s ease-in forwards; pointer-events: none; }
+        #locker-popup.closing > div { animation: lkPanelOut .2s ease-in forwards; }
+        #locker-popup.fresh .lk-card { animation: lkCardIn .36s cubic-bezier(.22, 1, .36, 1) backwards; }
+        #locker-popup.fresh .lk-grid .lk-card:nth-child(2) { animation-delay: .03s; } #locker-popup.fresh .lk-grid .lk-card:nth-child(3) { animation-delay: .06s; }
+        #locker-popup.fresh .lk-grid .lk-card:nth-child(4) { animation-delay: .09s; } #locker-popup.fresh .lk-grid .lk-card:nth-child(5) { animation-delay: .12s; }
+        #locker-popup.fresh .lk-grid .lk-card:nth-child(n+6) { animation-delay: .15s; }
+        @keyframes lkFadeIn { from { opacity: 0; } }
+        @keyframes lkFadeOut { to { opacity: 0; } }
+        @keyframes lkPanelIn { from { opacity: 0; transform: translateY(18px) scale(.94); } }
+        @keyframes lkPanelOut { to { opacity: 0; transform: translateY(12px) scale(.96); } }
+        @keyframes lkCardIn { from { opacity: 0; transform: translateY(8px) scale(.92); } }
+        @media (prefers-reduced-motion: reduce) { #locker-popup, #locker-popup > div, #locker-popup .lk-card, .lk-card.lk-pick .lk-prev, .lk-type.pick, #locker-pieces.swap .lk-card { animation: none !important; } }
+        /* equip animation: the chosen card pops, its preview flashes and a gold ring fades out */
+        .lk-card.lk-pick { animation: lkPick .55s cubic-bezier(.34, 1.56, .64, 1); position: relative; z-index: 1; }
+        .lk-card.lk-pick .lk-prev { animation: lkPrevPop .45s ease-out; }
+        @keyframes lkPick {
+            0%   { transform: scale(.9);  box-shadow: inset 0 0 0 2px #facc15, 0 0 0 0 rgba(250, 204, 21, .75); }
+            45%  { transform: scale(1.07); }
+            100% { transform: scale(1);   box-shadow: inset 0 0 0 2px #facc15, 0 0 0 16px rgba(250, 204, 21, 0); }
+        }
+        @keyframes lkPrevPop { 0% { filter: brightness(1.9); } 100% { filter: none; } }
+        /* switching piece tabs: tab pops, cards rise in one after another */
+        #locker-pieces.swap .lk-card { animation: lkCardIn .38s cubic-bezier(.22, 1, .36, 1) backwards; }
+        #locker-pieces.swap .lk-card:nth-child(2) { animation-delay: .04s; } #locker-pieces.swap .lk-card:nth-child(3) { animation-delay: .08s; }
+        #locker-pieces.swap .lk-card:nth-child(4) { animation-delay: .12s; } #locker-pieces.swap .lk-card:nth-child(5) { animation-delay: .16s; }
+        #locker-pieces.swap .lk-card:nth-child(6) { animation-delay: .2s; }  #locker-pieces.swap .lk-card:nth-child(n+7) { animation-delay: .24s; }
+        .lk-type.pick { animation: lkTabPop .38s cubic-bezier(.34, 1.56, .64, 1); }
+        .lk-type { transition: border-color .15s, color .15s; }
+        @keyframes lkTabPop { 0% { transform: scale(.82); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
+        .lk-types { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .lk-type { padding: 4px 8px; background: #0b1224; border: 2px solid #334155; color: #e2e8f0; font: inherit; font-size: 20px; line-height: 1; cursor: pointer; font-variant-emoji: text; }
+        .lk-type:hover { border-color: #facc15; }
+        .lk-type[aria-pressed="true"] { border-color: #facc15; color: #facc15; }
+        .lk-type:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        .lk-card { display: flex; flex-direction: column; gap: 6px; text-align: left; padding: 8px; background: #0b1224; border: 2px solid #334155; color: #e2e8f0; cursor: pointer; font: inherit; }
+        .lk-card:hover:not(:disabled) { border-color: #facc15; }
+        .lk-card[aria-pressed="true"] { border-color: #facc15; box-shadow: inset 0 0 0 2px #facc15; }
+        .lk-card:disabled { cursor: not-allowed; }
+        .lk-card:disabled .lk-prev { opacity: .45; filter: grayscale(.6); }
+        .lk-card:disabled .lk-need { color: #cbd5e1; }
+        .lk-card:focus-visible, .emo-chip:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+        .lk-prev { height: 58px; display: flex; align-items: center; justify-content: center; font-size: 36px; line-height: 1; background: #111a33; font-variant-emoji: text; }
+        .lk-prev.lk-bd { background-image: repeating-conic-gradient(var(--a) 0 25%, var(--b) 0 50%); background-size: 36px 36px; }
+        .lk-nm { color: #fff; }
+        .lk-nm.lk-special { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, .55); }
+        .lk-card[data-k="r"] .lk-nm.lk-special { color: #60a5fa; text-shadow: 0 0 8px rgba(96, 165, 250, .6); }
+        .lk-prev.lk-gotham { position: relative; color: #3ad4cf; text-shadow: 0 0 12px #facc15; }
+        .lk-prev.lk-gotham b { position: absolute; top: 6px; left: calc(50% + 14px); font: 700 11px 'Press Start 2P', monospace; color: #ef4444; text-shadow: 2px 2px 0 #000; animation: gothamBob 1.4s ease-in-out infinite; }
+        @keyframes gothamBob { 50% { transform: translateY(-3px) rotate(6deg); } }
+        .pc.gotham { color: #3ad4cf !important; position: relative; }
+        .pc.gotham.w { color: #8ff0ec !important; }
+        .pc.gotham::after { content: '??'; position: absolute; top: -.12em; right: -.34em; font: 700 .3em 'Press Start 2P', monospace; color: #ef4444; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
+        .lk-card[data-k="i"] .lk-nm.lk-special { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }
+        .lk-prev.lk-fischer { position: relative; color: #fff1cf; text-shadow: 0 0 12px #f59e0b; }
+        .lk-prev.lk-fischer b { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 700 8px 'Press Start 2P', monospace; letter-spacing: 1px; color: #fcd34d; text-shadow: 1px 1px 0 #4a2206, -1px -1px 0 #4a2206, 1px -1px 0 #4a2206, -1px 1px 0 #4a2206; animation: magTwinkle 2.2s ease-in-out infinite; }
+        .pc.fischer { color: #f5d49a !important; position: relative; }
+        .pc.fischer.w { color: #fff1cf !important; }
+        .pc.fischer::after { content: '960'; position: absolute; top: -.12em; right: -.34em; font: 700 .26em 'Press Start 2P', monospace; color: #f59e0b; text-shadow: 1px 1px 0 #4a2206, -1px -1px 0 #4a2206, 1px -1px 0 #4a2206, -1px 1px 0 #4a2206; pointer-events: none; }
+        .lk-card[data-k="k"] .lk-nm.lk-special { color: #7dd3fc; text-shadow: 0 0 8px rgba(125, 211, 252, .65); }
+        .lk-prev.lk-magnus { position: relative; color: #bfeaff; text-shadow: 0 0 12px #38bdf8; }
+        .lk-prev.lk-magnus b { position: absolute; top: 3px; left: 0; right: 0; text-align: center; font: 700 8px 'Press Start 2P', monospace; letter-spacing: 2px; color: #fde047; text-shadow: 0 0 6px #f59e0b, 1px 1px 0 #000; animation: magTwinkle 2.2s ease-in-out infinite; }
+        @keyframes magTwinkle { 50% { opacity: .5; transform: translateY(-1px); } }
+        .pc.magnus { color: #bfeaff !important; position: relative; }
+        .pc.magnus.w { color: #f0fbff !important; }
+        .pc.magnus::after { content: '\2605'; position: absolute; top: -.14em; right: -.3em; font-size: .34em; color: #fde047; text-shadow: 0 0 6px #f59e0b, 1px 1px 0 #000, -1px -1px 0 #000; animation: magTwinkle 2.2s ease-in-out infinite; pointer-events: none; }
+        .lk-need { color: #94a3b8; font-size: 8px; line-height: 1.5; }
+        .lk-card.ok .lk-need { color: #34d399; }
+        @keyframes lk-prism { to { filter: hue-rotate(360deg); } }
+        .lk-prism { animation: lk-prism 4s linear infinite; }
+        #locker-hide-emo { padding: 6px 10px; background: #0b1224; border: 2px solid #334155; color: #e2e8f0; font: inherit; cursor: pointer; }
+        #locker-hide-emo[aria-pressed="true"] { border-color: #fb7185; color: #fda4af; }
+        #locker-hide-emo:focus-visible { outline: 3px solid #38bdf8; outline-offset: 2px; }
+
+        /* ---------- emotes ---------- */
+        .emo-pal { display: flex; flex-wrap: wrap; gap: 6px; }
+        .emo-pal .emo-chip { padding: 6px 8px; background: #0b1224; border: 2px solid #334155; color: #e2e8f0; font: inherit; font-size: 9px; cursor: pointer; text-transform: none; }
+        .emo-pal .emo-chip kbd { color: #facc15; margin-right: 5px; font: inherit; }
+        .emo-pal .emo-chip:hover:not(:disabled) { border-color: #facc15; }
+        .emo-pal .emo-chip:disabled { opacity: .4; cursor: not-allowed; }
+        .emo-slot { position: absolute; right: 10px; z-index: 5; padding: 6px 10px; background: #15100b; color: #fff4d6; border: 3px solid #e0a526; box-shadow: 3px 3px 0 #000; font-size: 13px; line-height: 1.1; pointer-events: none; opacity: 0; transform: translateY(4px) scale(.96); transition: opacity .2s ease, transform .2s ease; }
+        .emo-slot.top { top: 4px; }
+        .emo-slot.bot { bottom: 4px; }
+        .emo-slot.show, .emo-lobby.show { opacity: 1; transform: none; }
+        .emo-lobby { min-height: 1.3em; color: #b45309; opacity: 0; transition: opacity .2s ease; }
+        @media (prefers-reduced-motion: reduce) { .lk-prism { animation: none; } .emo-slot, .emo-lobby { transition-duration: .01ms; transform: none; } }
+
+        /* layout for the new overlays lives here (not in utility classes) so it never depends on the Tailwind CDN */
+        #locker-popup { position: fixed; inset: 0; z-index: 50; padding: 12px; background: rgba(0, 0, 0, .7); backdrop-filter: blur(4px); align-items: center; justify-content: center; }
+        #locker-popup:not(.hidden) { display: flex; }
+        #locker-popup > div { width: 100%; max-width: 42rem; max-height: 92vh; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; font-size: 10px; line-height: 1.6; }
+        #emote-dock { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 55; flex-direction: column; align-items: center; gap: 8px; max-width: 94vw; }
+        #emote-dock:not(.hidden) { display: flex; }
+        #emote-pal-wrap { padding: 8px; }
+        #emote-toggle { padding: 6px 12px; font-size: 10px; }
+        #cos-toast { position: fixed; top: 7rem; left: 50%; transform: translateX(-50%); z-index: 70; max-width: 90vw; text-align: center; padding: 8px 16px; font-size: 10px; color: #6ee7b7; }
+        #locker-popup.hidden, #emote-dock.hidden, #emote-pal-wrap.hidden, #cos-toast.hidden, #otb-emo-wrap.hidden { display: none; }
     </style>
 </head>
 <body>
 
-    <canvas id="game-canvas" class="pixelated"></canvas>
-    <div id="grid-overlay"></div>
+    <canvas id="game-canvas"></canvas>
+    <div id="grid-overlay" class="hidden-grid"></div>
     <div id="scanline-overlay"></div>
 
     <!-- ==================== UI OVERLAY ==================== -->
@@ -895,6 +1020,9 @@
                 </button>
                 <button type="button" id="btn-controls" class="pixel-btn glass px-2.5 py-1.5 text-[9px] sm:text-[10px] hover:bg-slate-800 transition">
                     ⌨ CTRL
+                </button>
+                <button type="button" id="btn-locker" class="pixel-btn glass px-2.5 py-1.5 text-[9px] sm:text-[10px] hover:bg-slate-800 transition">
+                    ♞ LOCKER
                 </button>
             </div>
 
@@ -923,11 +1051,41 @@
             </div>
             <div class="flex items-center justify-between gap-3">
                 <span>PIXEL GRID</span>
-                <button type="button" id="btn-pixel" class="pixel-btn glass w-20 py-1.5 text-center text-emerald-300 border-emerald-400/50 hover:bg-slate-800 transition">ON</button>
+                <button type="button" id="btn-pixel" class="pixel-btn glass w-20 py-1.5 text-center text-slate-400 border-white/20 hover:bg-slate-800 transition">OFF</button>
             </div>
             <div class="flex items-center justify-between gap-3">
                 <span>CRT SCANLINES</span>
                 <button type="button" id="btn-scan" class="pixel-btn glass w-20 py-1.5 text-center text-amber-300 border-amber-400/50 hover:bg-slate-800 transition">ON</button>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+                <span>KEY BINDINGS</span>
+                <button type="button" id="btn-rebind" class="pixel-btn glass w-20 py-1.5 text-center text-amber-300 border-amber-400/50 hover:bg-slate-800 transition">REBIND</button>
+            </div>
+        </div>
+
+        <!-- LOCKER: piece + board skins -->
+        <div id="locker-popup" class="hidden pointer-auto" role="dialog" aria-modal="true" aria-labelledby="locker-title">
+            <div class="pixel-panel">
+                <div class="flex items-center justify-between border-b-2 border-slate-800 pb-2">
+                    <span id="locker-title" class="font-arcade text-xs sm:text-sm text-amber-300">LOCKER</span>
+                    <button type="button" id="btn-close-locker" class="pixel-btn bg-slate-800 px-2 py-1 text-rose-300 hover:text-white" aria-label="Close locker">✕</button>
+                </div>
+                <div id="locker-stats" class="text-slate-400"></div>
+                <div>
+                    <div class="text-sky-400 mb-2">PIECE SKINS</div>
+                    <div id="locker-types" class="lk-types" role="group" aria-label="Preview piece"></div>
+                    <div id="locker-pieces" class="lk-grid"></div>
+                    <div class="text-slate-500 mt-2">Shown in fights and on the OTB board. Online, your opponent sees the skin you wear.</div>
+                </div>
+                <div>
+                    <div class="text-sky-400 mb-2">BOARDS</div>
+                    <div id="locker-boards" class="lk-grid"></div>
+                    <div class="text-slate-500 mt-2">Applies to your OTB board. Everyone picks their own.</div>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-t-2 border-slate-800 pt-3">
+                    <span class="text-slate-400">Emotes are preset phrases only. Hide the ones your opponent sends if you like.</span>
+                    <button type="button" id="locker-hide-emo" aria-pressed="false">Opponent emotes: shown</button>
+                </div>
             </div>
         </div>
 
@@ -1090,6 +1248,8 @@
                                 <button type="button" id="mp-copy" class="act sm">Copy link</button>
                             </div>
                             <div id="mp-oppname" class="oppname"></div>
+                            <div id="mp-emo" class="emo-lobby note" aria-live="polite"></div>
+                            <div class="row"><span class="lab">Emotes</span><div id="mp-emo-pal" class="emo-pal"></div></div>
                             <div id="mp-opp" class="note"></div>
                             <div class="roomtop">
                                 <span id="mp-ping" class="note"></span>
@@ -1164,8 +1324,10 @@
         <div id="otb-screen" class="pointer-auto otb hidden">
             <section class="otb-main"><div class="otb-col">
                 <div id="otb-pl-top" class="otb-pl"></div>
+                <div id="otb-emo-top" class="emo-slot top" aria-live="polite"></div>
                 <div id="otb-board" class="otb-board"></div>
                 <div id="otb-pl-bot" class="otb-pl"></div>
+                <div id="otb-emo-bot" class="emo-slot bot" aria-live="polite"></div>
             </div></section>
             <aside class="otb-side">
                 <div class="sec-title">Over the board</div>
@@ -1176,6 +1338,7 @@
                 <div class="otb-lost"><span class="lab">Black</span><span id="otb-lost-1" class="otb-lostrow"></span></div>
                 <div class="sec-title">Fights</div>
                 <div id="otb-log" class="otb-log"></div>
+                <div id="otb-emo-wrap" class="hidden"><div class="sec-title">Emotes</div><div id="otb-emo-pal" class="emo-pal"></div></div>
                 <button type="button" id="otb-quit" class="act">Quit to lobby</button>
             </aside>
             <div id="otb-promo" class="otb-modal hidden">
@@ -1313,6 +1476,12 @@
             <div class="pixel-panel px-4 py-3 text-[10px] sm:text-xs text-amber-300 animate-pulse">⏳ WAITING FOR OPPONENT...</div>
         </div>
         <div id="net-hud" class="hidden fixed bottom-2 left-3 z-30 text-[8px] text-emerald-300/90 pointer-events-none"></div>
+        <!-- Emotes (online fights) and unlock notice -->
+        <div id="emote-dock" class="hidden pointer-auto">
+            <div id="emote-pal-wrap" class="hidden pixel-panel"><div id="emote-pal" class="emo-pal justify-center"></div></div>
+            <button type="button" id="emote-toggle" class="pixel-btn glass px-3 py-1.5 text-[9px] sm:text-[10px] hover:bg-slate-800 transition" aria-expanded="false" aria-controls="emote-pal-wrap">EMOTE (1-8)</button>
+        </div>
+        <div id="cos-toast" class="hidden pixel-panel" role="status" aria-live="polite"></div>
 
     </div>
 
@@ -2025,7 +2194,7 @@
             if (loadingSettings) return;
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-                    sfx: !isMuted, music: Music.isOn(), grid: pixelFilterOn, crt: scanlinesOn,
+                    sfx: !isMuted, music: Music.isOn(), gridOn: pixelFilterOn, crt: scanlinesOn,
                     mode, difficulty, teamMode, randP2: randomP2, p1: p1Pick, p2: p2Pick, p3: p3Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf
                 }));
             } catch (err) { /* storage blocked: settings just won't persist */ }
@@ -2058,7 +2227,7 @@
                 setBestOf(bestOf);
                 setRandomP2(randomP2);
                 setRandomStage(randomStage);
-                if (savedSettings.grid === false && pixelFilterOn) togglePixelFilter();
+                if (savedSettings.gridOn === true && !pixelFilterOn) togglePixelFilter();
                 if (savedSettings.crt === false && scanlinesOn) toggleScanlines();
                 if (savedSettings.sfx === false && !isMuted) toggleMute();
                 if (savedSettings.music === false && Music.isOn()) toggleMusic();
@@ -2108,6 +2277,12 @@
                 <div>PAD 1 = P1, PAD 2 = P2 (1P VS AI USES PAD 1)</div>
                 <div>STICK / D-PAD MOVE, A / Y JUMP, X LIGHT ATK, B SPECIAL</div>
                 <div>LB / RB / LT / RT BLOCK, STICK UP + X UPWARD STRIKE</div>
+            </div>
+            <div class="border-t-2 border-slate-800 pt-2 space-y-1.5 text-slate-300">
+                <div class="text-amber-300">EMOTES (ONLINE ONLY)</div>
+                <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">1</kbd> - <kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">8</kbd> SEND AN EMOTE IN ONLINE FIGHTS AND ONLINE OTB</div>
+                <div>1 GOOD LUCK, 2 GG, 3 NICE ONE, 4 OOPS, 5 WOW, 6 THINKING, 7 REMATCH?, 8 THANKS</div>
+                <div>NOT AVAILABLE OFFLINE, VS CPU OR LOCAL 2P</div>
             </div>`;
 
         function buildControlsExtras() {
@@ -2298,7 +2473,7 @@
             const wName = two ? `TEAM ${winner.team}` : `${tagOf(winner)} ${winner.def.name}`;
             series.over = over;
             if (DAILY.on) dailyRecord(winner.team === 1, stageClock);
-            if (over && NET.room && NET.inMatch && !OTB.fight) eloReport(winner.team - 1 === NET.slot ? 1 : 0);
+            if (over && NET.room && NET.inMatch && !OTB.fight) eloReport(winner.team - 1 === NET.slot ? 1 : 0, undefined, undefined, winner.team - 1 === NET.slot ? winner.id : null);
             const multi = series.bestOf > 1;
 
             document.getElementById('victory-title').textContent = over ? 'GAME!' : `ROUND ${series.round}`;
@@ -2599,7 +2774,7 @@
         const ctx = canvas.getContext('2d');
         const offCanvas = document.createElement('canvas');
         const offCtx = offCanvas.getContext('2d');
-        let pixelFilterOn = true;
+        let pixelFilterOn = false;   // off by default
         let scanlinesOn = true;
 
         function togglePixelFilter() {
@@ -2660,9 +2835,53 @@
 
         const keys = {};
         const realKeys = {};   // what the player is physically holding (online mode samples this)
+
+        /* ---------- rebindable keys ----------
+           Every action has a canonical key code (the default). The game logic only ever sees canonical codes;
+           KB.map() translates whatever physical key was pressed into the canonical code of the action it is bound to. */
+        const KB_ACTIONS = [
+            ['P1', 'KeyA', 'MOVE LEFT'], ['P1', 'KeyD', 'MOVE RIGHT'], ['P1', 'KeyW', 'UP (UPWARD STRIKE)'], ['P1', 'KeyS', 'DROP / FAST FALL'],
+            ['P1', 'Space', 'JUMP'], ['P1', 'KeyF', 'LIGHT ATTACK'], ['P1', 'KeyG', 'SPECIAL'], ['P1', 'KeyH', 'BLOCK / PARRY'],
+            ['P2', 'ArrowLeft', 'MOVE LEFT'], ['P2', 'ArrowRight', 'MOVE RIGHT'], ['P2', 'ArrowUp', 'JUMP / UP'], ['P2', 'ArrowDown', 'DROP / FAST FALL'],
+            ['P2', 'KeyK', 'LIGHT ATTACK'], ['P2', 'KeyL', 'SPECIAL'], ['P2', 'Semicolon', 'BLOCK / PARRY']
+        ];
+        const KB = (() => {
+            const LS = 'chesspvp.keybinds.v1', RESERVED = ['Escape', 'Enter', 'KeyP', 'Tab'];
+            let binds = {}, remap = {}, moved = new Set();
+            try { const o = JSON.parse(localStorage.getItem(LS) || '{}'); KB_ACTIONS.forEach(a => { if (typeof o[a[1]] === 'string') binds[a[1]] = o[a[1]]; }); } catch (e) {}
+            const eff = c => binds[c] || c;
+            function rebuild() {
+                remap = {}; moved = new Set();
+                for (const c in binds) if (binds[c] !== c) { remap[binds[c]] = c; moved.add(c); }
+            }
+            function save() { try { localStorage.setItem(LS, JSON.stringify(binds)); } catch (e) {} }
+            function map(c) {
+                if (remap[c]) return remap[c];
+                if (moved.has(c)) return 'Unbound:' + c;   // its action now lives on another key
+                return c;
+            }
+            function set(canon, newCode) {
+                if (RESERVED.includes(newCode)) return false;
+                const old = eff(canon);
+                const other = KB_ACTIONS.find(a => a[1] !== canon && eff(a[1]) === newCode);
+                if (other) binds[other[1]] = old;     // swap so no key is shared
+                binds[canon] = newCode;
+                for (const c in binds) if (binds[c] === c) delete binds[c];
+                rebuild(); save(); return true;
+            }
+            function reset() { binds = {}; rebuild(); save(); }
+            function label(code) {
+                if (/^Key[A-Z]$/.test(code)) return code.slice(3);
+                if (/^Digit\d$/.test(code)) return code.slice(5);
+                const m = { Space: 'SPACE', ArrowLeft: '\u2190', ArrowRight: '\u2192', ArrowUp: '\u2191', ArrowDown: '\u2193', Semicolon: ';', Comma: ',', Period: '.', Slash: '/', Quote: "'", Backslash: '\\', BracketLeft: '[', BracketRight: ']', Minus: '-', Equal: '=', Backquote: '`', ShiftLeft: 'L-SHIFT', ShiftRight: 'R-SHIFT', ControlLeft: 'L-CTRL', ControlRight: 'R-CTRL', AltLeft: 'L-ALT', AltRight: 'R-ALT' };
+                return m[code] || code.replace(/^Numpad/, 'NUM ').toUpperCase();
+            }
+            rebuild();
+            return { map, set, reset, eff, label };
+        })();
         window.addEventListener('keydown', e => {
             if (e.target && e.target.tagName === 'INPUT') return;   // typing a room code
-            realKeys[e.code] = true;
+            const code = KB.map(e.code);
             if (e.code === 'Escape') {
                 document.getElementById('settings-popup').classList.add('hidden');
                 document.getElementById('controls-popup').classList.add('hidden');
@@ -2678,13 +2897,14 @@
                 if (!e.repeat) togglePause();
                 return;
             }
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) || e.code === 'Space') {
+            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key) || e.code === 'Space' || code === 'Space') {
                 e.preventDefault();
             }
-            if (!keys[e.code] && appState === 'playing' && !paused && !NET.room) handlePress(e.code);
-            keys[e.code] = true;
+            realKeys[code] = true;
+            if (!keys[code] && appState === 'playing' && !paused && !NET.room) handlePress(code);
+            keys[code] = true;
         });
-        window.addEventListener('keyup', e => { keys[e.code] = false; realKeys[e.code] = false; });
+        window.addEventListener('keyup', e => { const c = KB.map(e.code); keys[c] = false; realKeys[c] = false; });
 
         /* =====================================================================
            SMOOTH GAME! OVERLAY TRANSITION HELPERS (#game-over-overlay)
@@ -3352,11 +3572,12 @@
             }
         }
 
-        function spawnFloatingText(x, y, text, color) {
+        function spawnFloatingText(x, y, text, color, outline) {
             floatingTexts.push({
                 x, y,
                 text,
                 color,
+                outline: outline || null,
                 life: 36,
                 maxLife: 36,
                 vy: -1.5
@@ -3451,7 +3672,7 @@
                         angle: ang,
                         r: 13,
                         dmg: 11,
-                        color: '#facc15',
+                        color: cosFischer(f) ? ((ang < 0) === (Math.cos(ang) < 0) ? '#f59e0b' : '#fff1cf') : '#facc15',
                         kind: 'bishop-x',
                         owner: f.player,
                         life: 38
@@ -3490,6 +3711,16 @@
         // Global damage tuning: 1.0 = original values. Lower = percent climbs slower for every attack.
         const DAMAGE_SCALE = 0.4;
 
+        const ALIEN_BLOCK_TXT = ['MY GAMBIT!', 'MY LEGACY!', 'MY PRECIOUS!'];
+        const MAGNUS_BLOCK_TXT = ['EASY.', 'ZZZ...', '2882', 'TOO EASY', 'WINNING'];
+        // floating text + burst colour for a block / parry, per skin
+        function cosBlockStyle(t, isParry) {
+            if (cosGotham(t)) return isParry ? { burst: '#fde047', txt: 'BRILLIANT', col: '#facc15' } : { burst: '#5eead4', txt: 'BOOK MOVE', col: '#5eead4' };
+            if (cosAlien(t)) return isParry ? { burst: '#fde047', txt: 'ALIEN PARRY', col: '#facc15' } : { burst: '#86efac', txt: ALIEN_BLOCK_TXT[Math.floor(Math.random() * ALIEN_BLOCK_TXT.length)], col: '#86efac' };
+            if (cosFischer(t)) return isParry ? { burst: '#fde047', txt: '1972', col: '#facc15', outline: FISCHER_OUTLINE } : { burst: '#fcd34d', txt: FISCHER_BLOCK_TXT[Math.floor(Math.random() * FISCHER_BLOCK_TXT.length)], col: '#fff1cf', outline: FISCHER_OUTLINE };
+            if (cosMagnus(t)) return isParry ? { burst: '#fde047', txt: 'WORLD #1', col: '#facc15', outline: MAGNUS_OUTLINE } : { burst: '#bae6fd', txt: MAGNUS_BLOCK_TXT[Math.floor(Math.random() * MAGNUS_BLOCK_TXT.length)], col: '#e0f7ff', outline: MAGNUS_OUTLINE };
+            return isParry ? { burst: '#fde047', txt: 'PARRY', col: '#facc15' } : { burst: '#bae6fd', txt: 'BLOCK', col: '#7dd3fc' };
+        }   // visual only, so plain Math.random is fine
         function applyHit(attacker, target, baseDmg, baseKb, dirX, dirY, isHeavy) {
             if (target.invuln > 0 || target.respawnTimer > 0) return;
 
@@ -3506,10 +3737,11 @@
                 if (target.stats) target.stats.blocks++;
                 target.shieldHit = isParry ? 1.5 : 1;
                 target.shieldHitAng = Math.atan2(-dirY, -dirX);
-                spawnBurst(target.x + target.w / 2, target.y + target.h / 2, isParry ? '#fde047' : '#bae6fd', isParry ? 14 : 8);
-                spawnFloatingText(target.x + target.w / 2, target.y - 12, isParry ? 'PARRY' : 'BLOCK', isParry ? '#facc15' : '#7dd3fc');
+                const bk = cosBlockStyle(target, isParry);
+                spawnBurst(target.x + target.w / 2, target.y + target.h / 2, bk.burst, isParry ? 14 : 8);
+                spawnFloatingText(target.x + target.w / 2, target.y - 12, bk.txt, bk.col, bk.outline);
                 if (isParry) {
-                    spawnFloatingText(target.x + target.w / 2, target.y - 30, 'GREAT', '#22c55e');
+                    spawnFloatingText(target.x + target.w / 2, target.y - 30, 'GREAT', '#22c55e', cosMagnus(target) ? MAGNUS_OUTLINE : null);
                 }
                 return;
             }
@@ -3546,19 +3778,21 @@
                 target.x + target.w / 2,
                 target.y - 10,
                 `+${totalDmg}%`,
-                isHeavy ? '#facc15' : '#ffffff'
+                isHeavy ? '#facc15' : '#ffffff',
+                (attacker && cosMagnus(attacker)) ? MAGNUS_OUTLINE : null
             );
 
             // Chess.com-style move rating callouts ('BRILLIANT', 'GREAT', 'BEST')
             if (attacker) {
                 const st = STAGES[stageId];
+                const mo = cosMagnus(attacker) ? MAGNUS_OUTLINE : null;
                 const isEdgeGuard = !target.grounded && (target.x < st.main.x + 20 || target.x + target.w > st.main.x + st.main.w - 20);
                 if (attacker.damage >= 90 && (isHeavy || totalDmg >= 14 * DAMAGE_SCALE)) {
-                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'BRILLIANT', '#38bdf8');
+                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'BRILLIANT', '#38bdf8', mo);
                 } else if (isHeavy || isEdgeGuard || target.damage >= 95) {
-                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'GREAT', '#22c55e');
+                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'GREAT', '#22c55e', mo);
                 } else if (attacker.attackDir === 'up' || attacker.attackDir === 'forward') {
-                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'BEST', '#86efac');
+                    spawnFloatingText(attacker.x + attacker.w / 2, attacker.y - 28, 'BEST', '#86efac', mo);
                 }
             }
 
@@ -4536,7 +4770,7 @@
                         y: p.y - p.vy * 0.4,
                         vx: (Math.random() - 0.5) * 1.6,
                         vy: (Math.random() - 0.5) * 1.6,
-                        color: p.life % 4 === 0 ? '#fef08a' : '#facc15',
+                        color: p.color !== '#facc15' ? (p.life % 4 === 0 ? '#ffffff' : p.color) : (p.life % 4 === 0 ? '#fef08a' : '#facc15'),
                         life: 9,
                         size: 4
                     });
@@ -4778,6 +5012,181 @@
         }
 
         /* ---------- normal attacks ---------- */
+        const GOTHAM_FX = { r: 52, w: 26, sweep: 1.7, a0: -1.70, a1: 0.65, col: '#ef4444', core: '#fee2e2', ox: 6, rot: 0.24, st: 0.08 };
+        const GOTHAM_HITS = ['??', 'BLUNDER', 'HANGING!', 'OH NO', 'RESIGN', 'NOT AGAIN'];
+        const GOTHAM_SACS = ['ROOK SAC!', 'SACRIFICE!', 'FREE ROOK', 'FORCED?'];
+        let gothamCount = 0;
+
+        // Move-annotation badge above the rook: ?! idle, ?? swinging, !! on the sacrifice
+        function fxGothamBadge(c, f) {
+            const special = f.attackTimer > 0 && f.attackType === 'special', atk = f.attackTimer > 0;
+            const txt = special ? '!!' : (atk ? '??' : '?!');
+            const col = special ? '#22d3ee' : (atk ? '#ef4444' : '#facc15');
+            c.save();
+            c.scale(-f.facing, 1);
+            c.shadowBlur = 0;
+            c.font = '12px "Press Start 2P", monospace';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            const bob = Math.sin(tick * 0.12 + f.player) * 2;
+            c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(txt, 20, -34 + bob);
+            c.fillStyle = col; c.fillText(txt, 20, -34 + bob);
+            c.restore();
+        }
+
+        function fxGothamText(st, x, y, txt, col, size, outline) {
+            st.fx.push({ type: 'text', x, y, age: 0, life: 38, txt, col, size: size || 13, outline: outline || null });
+        }
+
+        // "?" annotations flung along the swing of the rook's normal attack
+        function fxGothamMarks(c, d, r, head, span, alpha) {
+            c.save();
+            c.font = '16px "Press Start 2P", monospace';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            for (let i = 0; i < 3; i++) {
+                const ang = head - span * (0.2 + 0.3 * i);
+                c.save();
+                c.translate(Math.cos(ang) * (r + 16), Math.sin(ang) * (r + 16));
+                c.scale(d, 1);
+                c.rotate(Math.sin(tick * 0.3 + i) * 0.35);
+                c.globalAlpha = alpha;
+                c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText('?', 0, 0);
+                c.fillStyle = '#fecaca'; c.fillText('?', 0, 0);
+                c.restore();
+            }
+            c.restore();
+        }
+
+        const ALIEN_FX = { r: 56, w: 12, sweep: 0, a0: 0, a1: 0, col: '#4ade80', core: '#dcfce7', ox: 12, rot: 0.10, st: 0.12 };
+        const fxAlienGlyph = {};
+
+        // Two bobbing antennae on the knight's head (drawn in the fighter's flipped local space).
+        // They whip forward and glow while an attack is active.
+        // Scans a canvas that already holds the knight glyph and returns two anchor points on the
+        // top edge of the head (canvas coordinates), so antennae start right on the outline.
+        function fxAlienScan(k, W, H) {
+            const d = k.getImageData(0, 0, W, H).data, top = new Array(W).fill(-1);
+            let L = -1, R = -1;
+            for (let x = 0; x < W; x++) {
+                for (let y = 0; y < H; y++) {
+                    if (d[(y * W + x) * 4 + 3] > 120) { top[x] = y; if (L < 0) L = x; R = x; break; }
+                }
+            }
+            if (L < 0 || R - L < 8) return null;
+            const pick = fr => {
+                const x = Math.round(L + (R - L) * fr);
+                let best = x;
+                for (let dx = -2; dx <= 2; dx++) if (top[x + dx] >= 0 && (top[best] < 0 || top[x + dx] < top[best])) best = x + dx;
+                return { x: best, y: top[best] };
+            };
+            return [pick(0.34), pick(0.5)];
+        }
+
+        function fxAlienAnchors(c, f) {
+            const S = 128, o = document.createElement('canvas');
+            o.width = o.height = S;
+            const k = o.getContext('2d', { willReadFrequently: true });
+            k.font = c.font; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#000';
+            k.fillText(f.def.icon, S / 2, S / 2 + 2);
+            const a = fxAlienScan(k, S, S);
+            return a && a.map(q => ({ x: q.x - S / 2, y: q.y - S / 2 }));
+        }
+
+        // Draws the two stalks + glowing bulbs. g = anchors, sc = size scale, t = time, atk = 0/1
+        function fxAlienStalks(c, g, sc, t, atk) {
+            sc *= 0.45;   // antenna size
+            c.save();
+            c.lineCap = 'round';
+            [[13, 27, 5.2], [-1, 27, 5.2]].forEach(([fwd, rise, br], i) => {
+                fwd *= sc; rise *= sc; br *= sc;
+                const bx = g[i].x, by = g[i].y + 4 * sc;       // base sits just inside the head outline
+                const sw = (Math.sin(t + i * 1.9) * 2.4 - atk * 5) * sc;
+                const tx = bx - fwd + sw, ty = by - rise + Math.cos(t * 1.2 + i) * 1.5 * sc;
+                const cxp = bx - fwd * 0.1, cyp = by - rise * 0.7;
+                c.shadowBlur = 0;
+                c.strokeStyle = '#052e16'; c.lineWidth = 4.6 * sc;
+                c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(cxp, cyp, tx, ty); c.stroke();
+                c.strokeStyle = '#4ade80'; c.lineWidth = 2.4 * sc;
+                c.beginPath(); c.moveTo(bx, by); c.quadraticCurveTo(cxp, cyp, tx, ty); c.stroke();
+                const r = br + (Math.sin(t * 2 + i * 2) * 0.7 + atk * 1.5) * sc;
+                c.shadowColor = '#5eead4'; c.shadowBlur = (12 + 10 * atk) * sc;
+                c.fillStyle = '#052e16'; c.beginPath(); c.arc(tx, ty, r + 1.8 * sc, 0, FX_TAU); c.fill();
+                c.fillStyle = '#99f6e4'; c.beginPath(); c.arc(tx, ty, r, 0, FX_TAU); c.fill();
+                c.shadowBlur = 0;
+                c.fillStyle = atk ? '#ffffff' : '#f0fdfa'; c.beginPath(); c.arc(tx - r * 0.15, ty - r * 0.15, r * 0.55, 0, FX_TAU); c.fill();
+            });
+            c.restore();
+        }
+
+        function fxAlienAntennae(c, f) {
+            let g = fxAlienGlyph.a;
+            if (g === undefined) g = fxAlienGlyph.a = fxAlienAnchors(c, f);
+            if (!g) return;
+            fxAlienStalks(c, g, 1, tick * 0.1 + f.player, f.attackTimer > 0 ? 1 : 0);
+        }
+
+        // Locker preview: the whole alien knight (glyph + antennae) drawn on a small canvas,
+        // so the stalks come out of the real head outline.
+        function cosPaintAlien() {
+            const cvs = document.querySelectorAll('.lk-alien-cv, .lk-magnus-cv');
+            if (!cvs.length) return false;
+            cvs.forEach(cv => {
+                if (cv.classList.contains('lk-magnus-cv')) { cosPaintMagnusCv(cv); return; }
+                const k = cv.getContext('2d', { willReadFrequently: true });
+                const W = cv.width, H = cv.height, px = 36;
+                k.clearRect(0, 0, W, H);
+                k.font = px + 'px ' + (getComputedStyle(cv).fontFamily || 'serif');
+                k.textAlign = 'center'; k.textBaseline = 'middle';
+                const cy = H / 2 + 9;
+                k.shadowColor = '#22c55e'; k.shadowBlur = 12; k.fillStyle = '#4ade80';
+                k.fillText('\u265E\uFE0E', W / 2, cy);
+                k.shadowBlur = 0;
+                if (cv._a === undefined) cv._a = fxAlienScan(k, W, H);
+                if (cv._a) fxAlienStalks(k, cv._a, px / 56, performance.now() * 0.006, 0);
+            });
+            return true;
+        }
+        function cosAlienLoop() {
+            if (cosAlienLoop.on) return;
+            cosAlienLoop.on = true;
+            const step = () => {
+                const pop = nEl('locker-popup');
+                if (!pop || pop.classList.contains('hidden') || !cosPaintAlien()) { cosAlienLoop.on = false; return; }
+                requestAnimationFrame(step);
+            };
+            requestAnimationFrame(step);
+        }
+
+        // Alien normal attack: a jagged plasma bolt with orbiting spores, sparking at the tip
+        function fxAlienThrust(c, S, p, alpha) {
+            const ext = fxEase.outCubic(fxSeg(p, 0.12, 0.42)) * (1 - fxEase.inOutSine(fxSeg(p, 0.5, 0.97)));
+            const tip = 26 + 62 * ext;
+            c.lineJoin = 'round';
+            [[9, 0.28, S.col], [5, 0.7, S.col], [2, 0.95, S.core]].forEach(([w, a, col]) => {
+                c.globalAlpha = alpha * a; c.strokeStyle = col; c.lineWidth = w;
+                c.beginPath(); c.moveTo(6, 0);
+                const n = 7;
+                for (let i = 1; i <= n; i++) {
+                    const x = 6 + (tip - 6) * i / n;
+                    const y = (i === n ? 0 : Math.sin(i * 2.1 + tick * 0.7) * 8 * ext);
+                    c.lineTo(x, y);
+                }
+                c.stroke();
+            });
+            for (let k = 0; k < 3; k++) {
+                const ang = tick * 0.35 + k * 2.094;
+                const ox = tip * (0.45 + 0.1 * k) + Math.cos(ang) * 6, oy = Math.sin(ang) * 11 * ext;
+                c.globalAlpha = alpha * 0.85; c.fillStyle = k % 2 ? S.core : S.col;
+                c.beginPath(); c.arc(ox, oy, 2.6, 0, FX_TAU); c.fill();
+            }
+            if (ext > 0.5) {
+                c.globalAlpha = alpha * (ext - 0.5) * 2; c.fillStyle = S.core;
+                c.beginPath(); c.arc(tip + 3, 0, 5 + 5 * ext, 0, FX_TAU); c.fill();
+                c.strokeStyle = S.col; c.lineWidth = 2;
+                c.beginPath(); c.arc(tip + 3, 0, 9 + 12 * ext, 0, FX_TAU); c.stroke();
+            }
+            c.globalAlpha = 1;
+        }
+
         function fxKnightThrust(c, S, p, alpha) {
             const ext = fxEase.outCubic(fxSeg(p, 0.12, 0.42)) * (1 - fxEase.inOutSine(fxSeg(p, 0.5, 0.97)));
             const tip = 26 + 62 * ext;
@@ -4805,6 +5214,309 @@
             c.globalAlpha = 1;
         }
 
+        /* ---------- FISCHER BISHOP: Bobby Fischer. 1972 sepia, the board itself, Be6!!, "best by test", Chess960 ---------- */
+        const FISCHER_FX = { r: 46, w: 14, sweep: 2.3, a0: -1.50, a1: 0.90, col: '#f59e0b', core: '#fffbeb', ox: 8, rot: 0.16, st: 0.09 };
+        const FISCHER_OUTLINE = '#4a2206';
+        const FISCHER_LT = '#fff1cf', FISCHER_DK = '#7c4a1e';
+        const FISCHER_BLOCK_TXT = ['BEST BY TEST', 'E4!', '11-0', 'GOOD MOVE'];
+        const FISCHER_HITS = ['E4!', 'BEST BY TEST', '11-0', '1972', 'GOOD MOVES', 'ZUGZWANG'];
+        const FISCHER_SPECIALS = ['BE6!!', 'WORLD CHAMP', 'REYKJAVIK', 'CHESS960'];
+        let fischerCount = 0;
+
+        // CHESS960: a back rank of pieces floats over the bishop and reshuffles (fast while attacking)
+        function fxFischerBadge(c, f) {
+            const atk = f.attackTimer > 0;
+            let r = (Math.floor(tick / (atk ? 3 : 50)) + f.player * 7) * 2654435 + 12345;
+            const ord = [0, 1, 2, 3, 4];
+            for (let i = 4; i > 0; i--) {
+                r = (r * 9301 + 49297) % 233280;
+                const j = r % (i + 1), t = ord[i]; ord[i] = ord[j]; ord[j] = t;
+            }
+            const G = ['\u265C', '\u265E', '\u265D', '\u265B', '\u265A'];
+            c.save();
+            c.scale(-f.facing, 1);
+            c.shadowBlur = 0;
+            c.font = '10px serif';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = FISCHER_OUTLINE;
+            const bob = Math.sin(tick * 0.1 + f.player) * 1;
+            ord.forEach((g, i) => {
+                const gx = (i - 2) * 10, gy = -31 + bob;
+                c.strokeText(G[g] + '\uFE0E', gx, gy);
+                c.fillStyle = (g === 2) ? '#fde047' : FISCHER_LT;   // the bishop always glints gold
+                c.fillText(G[g] + '\uFE0E', gx, gy);
+            });
+            c.restore();
+        }
+
+        // UP attack: the bishop's diagonals, laid out as real board squares, snap out of the mitre in a V
+        function fxUpFischer(c, p, alpha) {
+            c.save();
+            for (let side = -1; side <= 1; side += 2) {
+                for (let i = 0; i < 5; i++) {
+                    const t0 = 0.06 + i * 0.055;
+                    const a = alpha * fxSeg(p, t0, t0 + 0.07);
+                    if (a <= 0.01) continue;
+                    const pop = 0.55 + 0.45 * fxEase.outCubic(fxSeg(p, t0, t0 + 0.12));
+                    const sz = 10 * pop;
+                    c.save();
+                    c.translate(side * (9 + i * 9.5), -14 - i * 9.5);
+                    c.globalAlpha = a;
+                    const light = (i + (side > 0 ? 0 : 1)) % 2 === 0;
+                    c.fillStyle = light ? FISCHER_LT : FISCHER_DK;
+                    c.shadowColor = '#f59e0b'; c.shadowBlur = light ? 8 : 0;
+                    c.fillRect(-sz / 2, -sz / 2, sz, sz);
+                    c.shadowBlur = 0;
+                    c.lineWidth = 1.5; c.strokeStyle = FISCHER_OUTLINE;
+                    c.strokeRect(-sz / 2, -sz / 2, sz, sz);
+                    c.restore();
+                }
+            }
+            // the sacrificed bishop pops out at the apex
+            const ga = alpha * fxSeg(p, 0.32, 0.44);
+            if (ga > 0.01) {
+                c.globalAlpha = ga;
+                c.font = '20px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = FISCHER_OUTLINE;
+                const gy = -44 - 10 * fxEase.outCubic(fxSeg(p, 0.32, 0.62));
+                c.shadowColor = '#fde047'; c.shadowBlur = 10;
+                c.strokeText('\u265D\uFE0E', 0, gy);
+                c.fillStyle = '#fde047'; c.fillText('\u265D\uFE0E', 0, gy);
+            }
+            c.restore();
+        }
+
+        // BLOCK: a round slowly-turning chessboard with a gold bishop at its heart. Gold arc on the rim = shield energy.
+        function drawShieldFischer(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const t = tick, r = R * 0.95;
+            const ring = Math.cos(t * 0.55), kick = hit * 3 * ring, sq = hit * ring * 0.06;
+            c.save();
+            c.translate(cx - Math.cos(ha) * kick, cy - Math.sin(ha) * kick);
+            c.scale(1 - sq, 1 - sq);
+            // board disc
+            c.save();
+            c.beginPath(); c.arc(0, 0, r, 0, FX_TAU); c.clip();
+            c.rotate(t * 0.012);
+            const cell = r * 0.5;
+            for (let iy = -3; iy < 3; iy++) for (let ix = -3; ix < 3; ix++) {
+                const light = ((ix + iy) & 1) === 0;
+                c.globalAlpha = alpha * (light ? 0.5 + hit * 0.15 : 0.55 + hit * 0.15);
+                c.fillStyle = light ? FISCHER_LT : FISCHER_DK;
+                c.fillRect(ix * cell, iy * cell, cell, cell);
+            }
+            if (hit > 0.05) {
+                const ix = Math.cos(ha - t * 0.012) * r * 0.8, iy = Math.sin(ha - t * 0.012) * r * 0.8;
+                const fg = c.createRadialGradient(ix, iy, 0, ix, iy, r * 0.8);
+                fg.addColorStop(0, `rgba(255,255,255,${Math.min(0.85, hit * 0.6)})`); fg.addColorStop(1, 'rgba(255,255,255,0)');
+                c.globalAlpha = alpha; c.fillStyle = fg; c.fillRect(-r, -r, 2 * r, 2 * r);
+            }
+            c.restore();
+            // bishop at the centre
+            c.globalAlpha = alpha * 0.95;
+            c.font = Math.round(r * 0.8) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = FISCHER_OUTLINE;
+            c.strokeText('\u265D\uFE0E', 0, 2);
+            c.fillStyle = '#fde047'; c.fillText('\u265D\uFE0E', 0, 2);
+            // rim
+            c.globalAlpha = alpha;
+            c.shadowColor = '#f59e0b'; c.shadowBlur = 10 + hit * 12;
+            c.lineWidth = 3 + hit * 1.5; c.strokeStyle = low ? '#fca5a5' : '#fcd34d';
+            c.beginPath(); c.arc(0, 0, r, 0, FX_TAU); c.stroke();
+            c.shadowBlur = 0;
+            // energy arc
+            const en = Math.max(0, Math.min(1, energy));
+            if (en > 0.01) {
+                c.lineWidth = 4; c.lineCap = 'round';
+                c.strokeStyle = low ? '#f97316' : '#fffbeb';
+                c.beginPath(); c.arc(0, 0, r + 6, -Math.PI / 2, -Math.PI / 2 + FX_TAU * en); c.stroke();
+            }
+            // parry: gold ring racing outward
+            if (parry) {
+                const k = 1 - f.parryWindow / 8;
+                c.globalAlpha = alpha * (1 - k) * 0.9;
+                c.lineWidth = 4 * (1 - k) + 1; c.strokeStyle = '#fde047';
+                c.beginPath(); c.arc(0, 0, r * (1.05 + k * 0.6), 0, FX_TAU); c.stroke();
+            }
+            c.restore();
+        }
+
+        /* ---------- skin-exclusive UP attacks (alien / gotham / magnus). Origin = fighter centre, facing already applied ---------- */
+        // ALIEN: a tractor beam lifts off the head, rings and orbs ride up it, a little saucer arrives at the top
+        function fxUpAlien(c, p, alpha) {
+            const e = fxEase.outCubic(fxSeg(p, 0.08, 0.42));
+            const top = -(20 + 40 * e);
+            c.save();
+            const g = c.createLinearGradient(0, -14, 0, top);
+            g.addColorStop(0, 'rgba(220,252,231,0.85)');
+            g.addColorStop(1, 'rgba(74,222,128,0.12)');
+            c.globalAlpha = alpha * 0.8;
+            c.fillStyle = g;
+            c.beginPath();
+            c.moveTo(-7, -14); c.lineTo(7, -14);
+            c.lineTo(8 + 18 * e, top); c.lineTo(-8 - 18 * e, top);
+            c.closePath(); c.fill();
+            c.strokeStyle = '#4ade80'; c.lineWidth = 2; c.globalAlpha = alpha * 0.9;
+            c.beginPath(); c.moveTo(-7, -14); c.lineTo(-8 - 18 * e, top); c.moveTo(7, -14); c.lineTo(8 + 18 * e, top); c.stroke();
+            // rings climbing the beam
+            for (let i = 0; i < 3; i++) {
+                const t = (p * 2.4 + i / 3) % 1;
+                const y = -18 + (top + 18) * t;
+                const rx = 8 + (8 + 18 * e) * t;
+                c.globalAlpha = alpha * (1 - t) * 0.95;
+                c.strokeStyle = '#dcfce7'; c.lineWidth = 2.5;
+                c.beginPath(); c.ellipse(0, y, rx, rx * 0.28, 0, 0, FX_TAU); c.stroke();
+            }
+            // abducted sparkles
+            for (let i = 0; i < 6; i++) {
+                const t = (p * 1.7 + i * 0.17) % 1;
+                const x = Math.sin(i * 2.3 + p * 9) * (6 + 12 * t * e);
+                const y = -18 + (top + 18) * t;
+                c.globalAlpha = alpha * (1 - t);
+                c.fillStyle = i % 2 ? '#ffffff' : '#86efac';
+                c.beginPath(); c.arc(x, y, 2.4 - t, 0, FX_TAU); c.fill();
+            }
+            // saucer
+            const sa = alpha * fxSeg(p, 0.2, 0.34);
+            if (sa > 0.01) {
+                c.globalAlpha = sa;
+                c.translate(0, top - 4 + Math.sin(p * 30) * 1.5);
+                c.fillStyle = '#bbf7d0';
+                c.beginPath(); c.ellipse(0, -6, 9, 7, 0, Math.PI, 0); c.fill();
+                c.fillStyle = '#16a34a';
+                c.beginPath(); c.ellipse(0, 0, 22, 6.5, 0, 0, FX_TAU); c.fill();
+                c.strokeStyle = '#dcfce7'; c.lineWidth = 1.5; c.stroke();
+                c.fillStyle = '#fef9c3';
+                for (let i = -1; i <= 1; i++) { c.beginPath(); c.arc(i * 11, 0.5, 1.8, 0, FX_TAU); c.fill(); }
+            }
+            c.restore();
+        }
+
+        // chess.com-style blunder mark: a bare red "??" in the game's pixel font
+        function fxBlunder(c, x, y, s, rot) {
+            c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s);
+            c.font = '16px "Press Start 2P", monospace';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#3b0a05';
+            c.strokeText('??', 0, 1);
+            c.fillStyle = '#fa412d'; c.fillText('??', 0, 1);
+            c.restore();
+        }
+        function fxBrilliant(c, x, y, s) {
+            c.save(); c.translate(x, y); c.scale(s, s);
+            c.font = '16px "Press Start 2P", monospace';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = '#06312a';
+            c.strokeText('!!', 0, 1);
+            c.fillStyle = '#26c2a3'; c.fillText('!!', 0, 1);
+            c.restore();
+        }
+        // GOTHAMCHESS: the eval bar swings hard toward a winning position, a "!!" Brilliant pops on top, a blunder flashes beside it
+        function fxUpGotham(c, p, alpha, d) {
+            c.save();
+            c.scale(d, 1);                       // undo the facing flip so text and icons read normally
+            const bx = -7, bw = 14, bTop = -58, bBot = -10, bh = bBot - bTop;
+            const grow = fxEase.outCubic(fxSeg(p, 0.06, 0.24));
+            const swing = fxEase.outCubic(fxSeg(p, 0.14, 0.5));
+            const frac = 0.5 + 0.47 * swing;     // white share of the bar
+            c.globalAlpha = alpha;
+            c.save();
+            c.translate(0, bBot); c.scale(1, grow); c.translate(0, -bBot);
+            c.fillStyle = '#262421'; c.fillRect(bx, bTop, bw, bh);               // black side
+            c.fillStyle = '#f5f5f4'; c.fillRect(bx, bBot - bh * frac, bw, bh * frac); // white side
+            c.fillStyle = '#ef4444';                                              // midline tick
+            c.fillRect(bx - 3, (bTop + bBot) / 2 - 1, bw + 6, 2);
+            c.strokeStyle = '#fee2e2'; c.lineWidth = 1.5; c.strokeRect(bx, bTop, bw, bh);
+            c.restore();
+            // ticking eval readout
+            const v = ((frac - 0.5) / 0.47) * 9.9;
+            c.font = 'bold 10px Arial, Helvetica, sans-serif';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = '#262421';
+            c.globalAlpha = alpha * fxSeg(p, 0.12, 0.22);
+            c.strokeText('+' + v.toFixed(1), 27, bBot - bh * frac);
+            c.fillStyle = '#ffffff'; c.fillText('+' + v.toFixed(1), 27, bBot - bh * frac);
+            // brilliant icon pops at the top
+            const ba = alpha * fxSeg(p, 0.24, 0.34);
+            if (ba > 0.01) {
+                c.globalAlpha = ba;
+                fxBrilliant(c, 0, bTop - 9, 0.8 + 0.35 * (1 - fxSeg(p, 0.24, 0.42)));
+            }
+            // the opponent's blunder flashes at the side
+            const la = alpha * fxSeg(p, 0.16, 0.26);
+            if (la > 0.01) {
+                c.globalAlpha = la;
+                fxBlunder(c, -24, -30 - 8 * fxEase.outCubic(fxSeg(p, 0.16, 0.6)), 0.8, -0.18);
+            }
+            // sparkles on the bar
+            for (let i = 0; i < 5; i++) {
+                const t = (p * 1.8 + i * 0.2) % 1;
+                c.globalAlpha = alpha * (1 - t) * fxSeg(p, 0.2, 0.3);
+                c.fillStyle = i % 2 ? '#ffffff' : '#26c2a3';
+                c.beginPath(); c.arc(Math.sin(i * 2.7) * 12, bBot - 6 - t * (bh - 6), 1.9 - t, 0, FX_TAU); c.fill();
+            }
+            c.restore();
+        }
+
+        // MAGNUS: a cluster of ice spires erupts out of the king, glints and flurries of snow
+        function fxIceSpire(c, ang, len, wid) {
+            c.save(); c.rotate(ang);
+            c.beginPath();
+            c.moveTo(-wid, 0); c.lineTo(-wid * 0.55, -len * 0.58); c.lineTo(0, -len); c.lineTo(wid * 0.55, -len * 0.58); c.lineTo(wid, 0);
+            c.closePath();
+            c.fillStyle = '#e0f7ff'; c.fill();
+            c.beginPath();
+            c.moveTo(0, -len); c.lineTo(-wid * 0.55, -len * 0.58); c.lineTo(-wid, 0); c.lineTo(0, 0);
+            c.closePath();
+            c.fillStyle = '#7dd3fc'; c.fill();
+            c.beginPath();
+            c.moveTo(0, -len); c.lineTo(0, 0);
+            c.strokeStyle = '#ffffff'; c.lineWidth = 1.2; c.stroke();
+            c.beginPath();
+            c.moveTo(-wid, 0); c.lineTo(-wid * 0.55, -len * 0.58); c.lineTo(0, -len); c.lineTo(wid * 0.55, -len * 0.58); c.lineTo(wid, 0);
+            c.strokeStyle = '#38bdf8'; c.lineWidth = 1.6; c.stroke();
+            c.restore();
+        }
+        function fxUpMagnus(c, p, alpha) {
+            const e = fxEase.outCubic(fxSeg(p, 0.1, 0.4));
+            c.save();
+            // frost burst at the base
+            c.globalAlpha = alpha * 0.55;
+            c.strokeStyle = '#bae6fd'; c.lineWidth = 3;
+            c.beginPath(); c.ellipse(0, -10, 14 + 22 * e, 5 + 5 * e, 0, 0, FX_TAU); c.stroke();
+            // spires: centre tall, flanks shorter and angled, outer pair smallest
+            const sp = [[0, 1, 11], [-0.5, 0.68, 8], [0.5, 0.68, 8], [-0.95, 0.4, 6], [0.95, 0.4, 6]];
+            sp.forEach((s, i) => {
+                const ex = fxEase.outCubic(fxSeg(p, 0.08 + i * 0.015, 0.38 + i * 0.015));
+                c.save();
+                c.translate(Math.sin(s[0]) * 8, -12);
+                c.globalAlpha = alpha;
+                fxIceSpire(c, s[0], (14 + 42 * s[1]) * ex, s[2] * (0.6 + 0.4 * ex));
+                c.restore();
+            });
+            // glint at the tip of the main spire
+            const ga = alpha * fxSeg(p, 0.3, 0.45) * (1 - fxSeg(p, 0.6, 0.9));
+            if (ga > 0.01) {
+                const ty = -12 - 56 * e;
+                c.globalAlpha = ga; c.fillStyle = '#ffffff';
+                c.beginPath();
+                c.moveTo(0, ty - 14); c.lineTo(3, ty - 3); c.lineTo(14, ty); c.lineTo(3, ty + 3);
+                c.lineTo(0, ty + 14); c.lineTo(-3, ty + 3); c.lineTo(-14, ty); c.lineTo(-3, ty - 3);
+                c.closePath(); c.fill();
+            }
+            // snow flurry
+            for (let i = 0; i < 8; i++) {
+                const t = (p * 1.5 + i * 0.13) % 1;
+                const x = Math.sin(i * 1.9) * (12 + 16 * t);
+                const y = -14 - t * 54;
+                c.globalAlpha = alpha * (1 - t) * 0.9;
+                c.fillStyle = i % 2 ? '#ffffff' : '#bae6fd';
+                c.save(); c.translate(x, y); c.rotate(i + p * 8);
+                c.fillRect(-2, -2, 4, 4);
+                c.restore();
+            }
+            c.restore();
+        }
+
         function fxDrawNormal(c, f, cx, cy, p, pose, S) {
             const d = f.facing;
             const alpha = fxSeg(p, 0.10, 0.22) * (1 - fxSeg(p, 0.72, 0.97));
@@ -4814,6 +5526,10 @@
             if (f.attackDir === 'up') {
                 c.translate(cx + d * pose.ox, cy - 6 + pose.oy);
                 c.scale(d, 1);
+                if (cosAlien(f)) { fxUpAlien(c, p, alpha); c.restore(); return; }
+                if (cosGotham(f)) { fxUpGotham(c, p, alpha, d); c.restore(); return; }
+                if (cosMagnus(f)) { fxUpMagnus(c, p, alpha); c.restore(); return; }
+                if (cosFischer(f)) { fxUpFischer(c, p, alpha); c.restore(); return; }
                 const e = fxEase.outCubic(fxSeg(p, 0.14, 0.5));
                 const head = fxLerp(Math.PI * 1.06, Math.PI * 1.94, e);
                 const span = 2.1 * (1 - fxSeg(p, 0.5, 0.96)) * fxClamp(0.2 + e * 1.4);
@@ -4833,7 +5549,7 @@
             c.scale(d, 1);
             const reach = f.attackDir === 'forward' ? 1.06 : 0.94;
             if (f.id === 'knight') {
-                fxKnightThrust(c, S, p, alpha);
+                if (cosAlien(f)) fxAlienThrust(c, S, p, alpha); else fxKnightThrust(c, S, p, alpha);
             } else {
                 if (f.id === 'bishop') c.rotate(0.25);
                 const e = fxEase.outCubic(fxSeg(p, 0.12, 0.5));
@@ -4851,7 +5567,30 @@
                     c.closePath();
                     c.fill();
                 }
-                fxSwoosh(c, r, S.w, head, span, col, S.core, alpha);
+                if (f.id === 'bishop' && cosFischer(f)) {
+                    // a single straight diagonal: down the board, landing on a square
+                    const L = r * 1.35 * fxEase.outCubic(fxSeg(p, 0.1, 0.42));
+                    const fade = 1 - fxSeg(p, 0.5, 0.96), hw = 5 * fade + 1;
+                    const ang = 0.6, ux = Math.cos(ang), uy = Math.sin(ang);
+                    const x0 = -8, y0 = -22;
+                    c.save();
+                    c.translate(x0, y0); c.rotate(ang);
+                    c.globalAlpha = alpha;
+                    c.fillStyle = '#f59e0b';
+                    c.beginPath(); c.moveTo(0, 0); c.lineTo(L * 0.5, -hw); c.lineTo(L, 0); c.lineTo(L * 0.5, hw); c.closePath(); c.fill();
+                    c.fillStyle = '#fffbeb'; c.globalAlpha = alpha * 0.9;
+                    c.beginPath(); c.moveTo(2, 0); c.lineTo(L * 0.5, -hw * 0.4); c.lineTo(L - 3, 0); c.lineTo(L * 0.5, hw * 0.4); c.closePath(); c.fill();
+                    c.restore();
+                    const sa = alpha * fxSeg(p, 0.24, 0.34);
+                    if (sa > 0.01) {
+                        const sz = 11 * (0.6 + 0.4 * fxEase.outCubic(fxSeg(p, 0.24, 0.4))), tx = x0 + ux * L, ty = y0 + uy * L;
+                        c.globalAlpha = sa; c.fillStyle = FISCHER_LT;
+                        c.fillRect(tx - sz / 2, ty - sz / 2, sz, sz);
+                        c.lineWidth = 1.5; c.strokeStyle = FISCHER_OUTLINE; c.strokeRect(tx - sz / 2, ty - sz / 2, sz, sz);
+                    }
+                } else fxSwoosh(c, r, S.w, head, span, col, S.core, alpha);
+                if (f.id === 'rook' && cosGotham(f)) fxGothamMarks(c, d, r, head, span, alpha);
+                if (f.id === 'king' && cosMagnus(f)) fxMagnusShards(c, d, r, head, span, alpha);
                 if (f.id === 'queen') {
                     fxSwoosh(c, r - 10, S.w * 0.6, head - 0.32, span * 0.8, '#fbcfe8', '#ffffff', alpha * 0.6);
                 }
@@ -4937,6 +5676,23 @@
                     break;
                 }
                 case 'knight': {
+                    if (f.knightSlamPhase === 2 && !f.grounded && cosAlien(f)) {
+                        // UFO tractor beam: glowing cone below the diving knight, rings sliding down it
+                        const gy = Math.min(cy + 150, WORLD_H);
+                        const g = c.createLinearGradient(0, cy, 0, gy);
+                        g.addColorStop(0, 'rgba(134,239,172,0.55)'); g.addColorStop(1, 'rgba(74,222,128,0)');
+                        c.fillStyle = g;
+                        c.beginPath(); c.moveTo(cx - 14, cy + 10); c.lineTo(cx + 14, cy + 10); c.lineTo(cx + 58, gy); c.lineTo(cx - 58, gy); c.closePath(); c.fill();
+                        c.strokeStyle = '#bbf7d0'; c.lineWidth = 2;
+                        for (let k = 0; k < 4; k++) {
+                            const u = ((tick * 0.08) + k / 4) % 1;
+                            const y = cy + 12 + u * (gy - cy - 12), w = 16 + u * 42;
+                            c.globalAlpha = (1 - u) * 0.8;
+                            c.beginPath(); c.ellipse(cx, y, w, w * 0.22, 0, 0, FX_TAU); c.stroke();
+                        }
+                        c.globalAlpha = 1;
+                        break;
+                    }
                     if (f.knightSlamPhase === 2 && !f.grounded) {
                         c.strokeStyle = '#c4b5fd';
                         c.lineWidth = 3;
@@ -4963,11 +5719,31 @@
                         c.arc(0, 0, 10 + 22 * fxEase.outCubic(1 - fl), 0, FX_TAU);
                         c.fill();
                     }
+                    if (cosFischer(f)) {
+                        // four diagonals of board squares race outward, light and dark alternating
+                        [-1, 1].forEach(dx => [-1, 1].forEach(dy => {
+                            for (let k = 0; k < 5; k++) {
+                                const t0 = 0.03 + k * 0.07;
+                                const a = fade * fxSeg(p, t0, t0 + 0.06);
+                                if (a <= 0.01) continue;
+                                const dist = 16 + k * 14 * (0.7 + 0.3 * e);
+                                const sz = 12 * (0.6 + 0.4 * fxEase.outCubic(fxSeg(p, t0, t0 + 0.12)));
+                                const light = (k + (dx * dy > 0 ? 0 : 1)) % 2 === 0;
+                                const nx = dx * dist * 0.7071, ny = dy * dist * 0.7071;
+                                c.globalAlpha = a;
+                                c.fillStyle = light ? FISCHER_LT : FISCHER_DK;
+                                c.fillRect(nx - sz / 2, ny - sz / 2, sz, sz);
+                                c.lineWidth = 1.5; c.strokeStyle = FISCHER_OUTLINE;
+                                c.strokeRect(nx - sz / 2, ny - sz / 2, sz, sz);
+                            }
+                        }));
+                        break;
+                    }
                     const side = 12 + 52 * e;
                     c.save();
                     c.rotate(Math.PI / 4);
                     c.globalAlpha = fade * 0.9;
-                    c.strokeStyle = '#fde047';
+                    c.strokeStyle = cosFischer(f) ? '#fcd34d' : '#fde047';
                     c.lineWidth = Math.max(1.5, 5 * (1 - e));
                     c.strokeRect(-side / 2, -side / 2, side, side);
                     c.restore();
@@ -4979,7 +5755,7 @@
                         const mid = (r0 + r1) / 2;
                         const hw = 8 * (1 - fxSeg(p, 0.3, 0.95)) + 1.5;
                         c.globalAlpha = fade;
-                        c.fillStyle = '#fef08a';
+                        c.fillStyle = cosFischer(f) ? (dx * dy > 0 ? '#fff1cf' : '#d97706') : '#fef08a';
                         c.beginPath();
                         c.moveTo(r0, 0); c.lineTo(mid, -hw); c.lineTo(r1, 0); c.lineTo(mid, hw);
                         c.closePath(); c.fill();
@@ -5010,6 +5786,7 @@
                     break;
                 }
                 case 'king': {
+                    if (cosMagnus(f)) { fxMagnusNova(c, cx, cy, p); break; }
                     const fade = 1 - fxSeg(p, 0.5, 0.97);
                     const e1 = fxEase.outCubic(fxSeg(p, 0, 0.72));
                     const R1 = 20 + 108 * e1;
@@ -5090,6 +5867,18 @@
                             c.closePath();
                             c.fill();
                         });
+                        if (e.alien) {
+                            c.fillStyle = e.light;
+                            for (let n = 0; n < 10; n++) {
+                                const dir = (n / 9 - 0.5) * 2, hh = fxHash(n + 3);
+                                const ox = dir * rx * 0.75, oy = -(24 + 60 * hh) * Math.sin(Math.PI * Math.min(1, a * 1.15));
+                                c.globalAlpha = (1 - a) * 0.9;
+                                c.beginPath(); c.arc(ox, oy, 3.2 * (1 - a) + 1, 0, FX_TAU); c.fill();
+                            }
+                            c.strokeStyle = e.col; c.lineWidth = 3 * (1 - a) + 0.5;
+                            c.globalAlpha = (1 - a) * 0.7;
+                            c.beginPath(); c.ellipse(0, 0, Math.max(1, rx * 0.55), Math.max(1, rx * 0.55 * 0.24), 0, 0, FX_TAU); c.stroke();
+                        }
                         c.strokeStyle = e.light;
                         for (let n = 0; n < 7; n++) {
                             const ang = -Math.PI * (0.12 + 0.76 * n / 6);
@@ -5121,12 +5910,556 @@
                     c.arc(0, 0, 7 * (1 - k) + 1, 0, FX_TAU);
                     c.fill();
                 }
+                if (e.type === 'ghost') {
+                    // a sacrificed rook tumbling off the board
+                    const t = e.age;
+                    c.globalAlpha = (1 - a) * 0.75;
+                    c.translate(e.vx * t, 0.12 * t * t);
+                    c.rotate(e.dir * t * 0.12);
+                    c.font = '54px "Press Start 2P", serif';
+                    c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.fillStyle = '#60a5fa'; c.shadowColor = '#facc15'; c.shadowBlur = 10;
+                    c.fillText('\u265C\uFE0E', 0, 2);
+                } else if (e.type === 'flake' || e.type === 'spikes') {
+                    fxMagnusLinger(c, e, a, k);
+                } else if (e.type === 'text') {
+                    c.globalAlpha = a < 0.12 ? a / 0.12 : 1 - Math.max(0, (a - 0.6) / 0.4);
+                    c.translate(0, -k * 36);
+                    const sc = 1 + 0.4 * Math.max(0, 1 - a * 6);
+                    c.scale(sc, sc);
+                    c.font = (e.size || 13) + 'px "Press Start 2P", monospace';
+                    c.textAlign = 'center'; c.textBaseline = 'middle';
+                    c.lineWidth = 5; c.lineJoin = 'round'; c.strokeStyle = e.outline || '#000'; c.strokeText(e.txt, 0, 0);
+                    c.fillStyle = e.col; c.fillText(e.txt, 0, 0);
+                }
                 c.restore();
                 e.age++;
             }
         }
 
         /* ---------- entry point (called once per fighter per frame) ---------- */
+        /* ---------- MAGNUS KING: icy Nordic champion (5 stars = 5 world titles, 2882 = peak rating) ---------- */
+        const MAGNUS_FX = { r: 54, w: 20, sweep: 2.0, a0: -1.20, a1: 0.75, col: '#8fdcff', core: '#ffffff', ox: 7, rot: 0.12, st: 0.07 };
+        const MAGNUS_OUTLINE = '#0a2463';   // blue outline for Magnus's floating text
+        const MAGNUS_HITS = ['EASY', 'NEXT.', 'ZZZ', 'GRIND', '2882', 'TOO EASY'];
+        const MAGNUS_SPECIALS = ['CHECKMATE', 'ENDGAME', 'WORLD CHAMP', 'GRANDMASTER'];
+        let magnusCount = 0;
+
+        // six-armed snowflake (stroke only; caller sets colour, width and alpha)
+        function fxFlake(c, x, y, r, rot) {
+            c.save(); c.translate(x, y); c.rotate(rot);
+            c.beginPath();
+            for (let i = 0; i < 6; i++) {
+                const a = i * Math.PI / 3, ca = Math.cos(a), sa = Math.sin(a);
+                c.moveTo(0, 0); c.lineTo(ca * r, sa * r);
+                const bx = ca * r * 0.62, by = sa * r * 0.62;
+                c.moveTo(bx, by); c.lineTo(bx + Math.cos(a + 0.8) * r * 0.32, by + Math.sin(a + 0.8) * r * 0.32);
+                c.moveTo(bx, by); c.lineTo(bx + Math.cos(a - 0.8) * r * 0.32, by + Math.sin(a - 0.8) * r * 0.32);
+            }
+            c.stroke(); c.restore();
+        }
+        // four-point sparkle (fill only)
+        function fxSparkle(c, x, y, r) {
+            c.beginPath(); c.moveTo(x, y - r);
+            c.quadraticCurveTo(x, y, x + r, y); c.quadraticCurveTo(x, y, x, y + r);
+            c.quadraticCurveTo(x, y, x - r, y); c.quadraticCurveTo(x, y, x, y - r);
+            c.fill();
+        }
+
+        /* ---- Magnus model: snowy gear fitted to the king glyph (anchors come from scanning the glyph outline) ---- */
+        const fxMagnusGlyph = {};
+        // Scans a canvas holding the plain king glyph; returns anchor rows (crossbar, waist, feet) in local coords
+        function fxMagnusScan(k, W, H, ox, oy) {
+            ox = ox || 0; oy = oy || 0;
+            const d = k.getImageData(0, 0, W, H).data, row = new Array(H).fill(null);
+            let top = -1, bot = -1;
+            for (let y = 0; y < H; y++) {
+                let L = -1, R = -1;
+                for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 120) { if (L < 0) L = x; R = x; }
+                if (L >= 0) { row[y] = { L, R, w: R - L }; if (top < 0) top = y; bot = y; }
+            }
+            if (top < 0 || bot - top < 12) return null;
+            const h = bot - top;
+            const at = y => { for (let dy = 0; dy < 8; dy++) { if (row[y + dy]) return row[y + dy]; if (row[y - dy]) return row[y - dy]; } return row[top]; };
+            const w0 = Math.max(1, row[Math.min(bot, top + 2)] ? row[Math.min(bot, top + 2)].w : 1);
+            let cb = -1;
+            for (let y = top; y <= top + h * 0.45; y++) if (row[y] && row[y].w > w0 * 2.2) { cb = y; break; }
+            if (cb < 0) cb = Math.round(top + h * 0.12);
+            let wy = -1, ww = 1e9;
+            for (let y = Math.round(top + h * 0.4); y <= Math.round(top + h * 0.8); y++) if (row[y] && row[y].w < ww) { ww = row[y].w; wy = y; }
+            if (wy < 0) wy = Math.round(top + h * 0.6);
+            const pt = y => { const r = at(y); return { y: y - oy, L: r.L - ox, R: r.R - ox }; };
+            return { top: { x: (row[top].L + row[top].R) / 2 - ox, y: top - oy }, cb: pt(cb), waist: pt(wy), bot: pt(bot - 1) };
+        }
+        function fxMagnusAnchors(c, f) {
+            const S = 128, o = document.createElement('canvas');
+            o.width = o.height = S;
+            const k = o.getContext('2d', { willReadFrequently: true });
+            k.font = c.font; k.textAlign = 'center'; k.textBaseline = 'middle'; k.fillStyle = '#000';
+            k.fillText(f.def.icon, S / 2, S / 2 + 2);
+            return fxMagnusScan(k, S, S, S / 2, S / 2);
+        }
+
+        // Just a light dusting of snow on top of the cross and on its arms.
+        // g = anchors, u = size scale (1 = in-game 56px king)
+        function fxMagnusGear(c, g, u) {
+            c.save();
+            c.shadowBlur = 0;
+            c.fillStyle = '#ffffff';
+            const snow = (x, y, r) => { c.beginPath(); c.arc(x, y, r, 0, FX_TAU); c.fill(); };
+            const tx = g.top.x, ty = g.top.y;
+            snow(tx - 2.6 * u, ty + 1.8 * u, 2.8 * u); snow(tx + 2.6 * u, ty + 1.8 * u, 2.8 * u); snow(tx, ty + 0.4 * u, 3.2 * u);
+            snow(g.cb.L + 3 * u, g.cb.y + 0.5 * u, 2.8 * u); snow(g.cb.R - 3 * u, g.cb.y + 0.5 * u, 2.8 * u);
+            c.restore();
+        }
+
+        // Frosty white-to-ice gradient for the body
+        function fxMagnusFill(c, f) {
+            const g = c.createLinearGradient(0, -30, 0, 32);
+            g.addColorStop(0, f.team === 1 ? '#ffffff' : '#eaf9ff');
+            g.addColorStop(1, f.team === 1 ? '#9fdcff' : '#7fc8f5');
+            return g;
+        }
+        // Outline + gear, drawn right after the glyph in the fighter's local space
+        function fxMagnusDress(c, f) {
+            let g = fxMagnusGlyph.a;
+            if (g === undefined) g = fxMagnusGlyph.a = fxMagnusAnchors(c, f);
+            if (g) fxMagnusGear(c, g, 1);
+        }
+        // Locker preview: the whole dressed king on a small canvas (same gear, scaled down)
+        function cosPaintMagnusCv(cv) {
+            const k = cv.getContext('2d', { willReadFrequently: true });
+            const W = cv.width, H = cv.height, px = 36, cy = H / 2 + 9;
+            k.font = px + 'px ' + (getComputedStyle(cv).fontFamily || 'serif');
+            k.textAlign = 'center'; k.textBaseline = 'middle';
+            if (cv._a === undefined) {
+                k.clearRect(0, 0, W, H); k.fillStyle = '#000'; k.fillText('\u265A\uFE0E', W / 2, cy);
+                cv._a = fxMagnusScan(k, W, H);
+            }
+            k.clearRect(0, 0, W, H);
+            const gr = k.createLinearGradient(0, cy - 20, 0, cy + 20);
+            gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#9fdcff');
+            k.shadowColor = '#38bdf8'; k.shadowBlur = 12; k.fillStyle = gr;
+            k.fillText('\u265A\uFE0E', W / 2, cy);
+            k.shadowBlur = 0;
+            if (cv._a) fxMagnusGear(k, cv._a, px / 56);
+        }
+
+        // Idle aura, drawn in the fighter's flipped local space: five champion stars twinkle in an arc over the head
+        // (they flare while attacking) and a few frost motes drift around the body.
+        function fxMagnusAura(c, f) {
+            const t = tick, atk = f.attackTimer > 0 ? 1 : 0;
+            c.save();
+            c.scale(-f.facing, 1);
+            c.shadowColor = '#f59e0b'; c.shadowBlur = 8 + atk * 8;
+            c.fillStyle = '#fde047';
+            for (let i = 0; i < 5; i++) {
+                const ang = -Math.PI + Math.PI * (0.18 + 0.16 * i);
+                const tw = 0.5 + 0.5 * Math.sin(t * 0.12 + i * 1.3 + f.player);
+                fxSparkle(c, Math.cos(ang) * 36, -6 + Math.sin(ang) * 36 - atk * 3, 2.4 + 2.4 * tw + atk * 1.6);
+            }
+            c.shadowBlur = 0;
+            c.strokeStyle = 'rgba(224,247,255,0.7)'; c.lineWidth = 1;
+            for (let i = 0; i < 5; i++) {
+                const ph = (t * 0.45 + i * 29 + f.player * 13) % 80;
+                const x = Math.sin(ph * 0.08 + i * 2.1) * 26 + (i - 2) * 6, y = -38 + ph;
+                c.globalAlpha = 0.75 * Math.sin(Math.PI * ph / 80);
+                fxFlake(c, x, y, 2.6 + (i % 2), t * 0.03 + i);
+            }
+            c.restore();
+        }
+
+        // Normal attack: frost crystals tumbling along the sweep
+        function fxMagnusShards(c, d, r, head, span, alpha) {
+            c.save();
+            c.lineWidth = 1.6; c.strokeStyle = '#e0f7ff';
+            c.shadowColor = '#38bdf8'; c.shadowBlur = 6;
+            for (let i = 0; i < 4; i++) {
+                const ang = head - span * (0.12 + 0.24 * i);
+                c.globalAlpha = alpha * (0.95 - 0.15 * i);
+                fxFlake(c, Math.cos(ang) * (r + 12), Math.sin(ang) * (r + 12), 6 + 2 * Math.sin(tick * 0.3 + i), tick * 0.2 + i * 1.1);
+            }
+            c.restore();
+        }
+
+        // Special (Sovereign Decree): a spinning hexagonal frost nova with ice crystals, drifting snowflakes and a gold pulse
+        function fxMagnusNova(c, cx, cy, p) {
+            const fade = 1 - fxSeg(p, 0.5, 0.97);
+            const e1 = fxEase.outCubic(fxSeg(p, 0, 0.72));
+            const R1 = 20 + 108 * e1;
+            const hex = (r, rot) => {
+                c.beginPath();
+                for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+                c.closePath();
+            };
+            c.translate(cx, cy);
+            const g = c.createRadialGradient(0, 0, R1 * 0.15, 0, 0, R1);
+            g.addColorStop(0, 'rgba(186,230,253,0)'); g.addColorStop(0.75, 'rgba(125,211,252,0.28)'); g.addColorStop(1, 'rgba(224,247,255,0)');
+            c.globalAlpha = fade; c.fillStyle = g;
+            c.beginPath(); c.arc(0, 0, R1, 0, FX_TAU); c.fill();
+
+            c.save();
+            c.shadowColor = '#38bdf8'; c.shadowBlur = 14;
+            c.globalAlpha = fade; c.strokeStyle = '#e0f7ff'; c.lineWidth = fxLerp(8, 2, e1);
+            hex(R1, p * 0.9); c.stroke();
+            c.globalAlpha = fade * 0.6; c.strokeStyle = '#7dd3fc'; c.lineWidth = 2;
+            hex(R1 * 0.62, -p * 1.3); c.stroke();
+            c.restore();
+
+            // six ice crystals shot outward
+            const ca = fxSeg(p, 0.04, 0.2) * fade;
+            for (let i = 0; i < 6; i++) {
+                c.save();
+                c.rotate(i * FX_TAU / 6 + p * 0.35);
+                c.globalAlpha = ca * 0.9;
+                c.fillStyle = '#e0f7ff'; c.strokeStyle = '#7dd3fc'; c.lineWidth = 1.5;
+                c.beginPath();
+                c.moveTo(R1 * 0.3, 0); c.lineTo(R1 * 0.62, -5); c.lineTo(R1 * 0.98, 0); c.lineTo(R1 * 0.62, 5); c.closePath();
+                c.fill(); c.stroke();
+                c.beginPath();
+                c.moveTo(R1 * 0.7, 0); c.lineTo(R1 * 0.8, -9); c.moveTo(R1 * 0.7, 0); c.lineTo(R1 * 0.8, 9);
+                c.stroke();
+                c.restore();
+            }
+            // drifting snowflakes
+            c.strokeStyle = '#ffffff'; c.lineWidth = 1.4;
+            for (let n = 0; n < 10; n++) {
+                const ang = n * 2.399, rr = R1 * (0.3 + 0.6 * fxHash(n + 7));
+                c.globalAlpha = fade * 0.9;
+                fxFlake(c, Math.cos(ang) * rr, Math.sin(ang) * rr + p * 22, 3 + 3 * fxHash(n + 2), ang + p * 2);
+            }
+            // gold champion pulse + white flash
+            const e2 = fxEase.outCubic(fxSeg(p, 0.1, 0.85));
+            c.globalAlpha = fade * 0.8; c.strokeStyle = '#fde047'; c.lineWidth = 3 * (1 - e2) + 1;
+            c.beginPath(); c.arc(0, 0, 14 + 84 * e2, 0, FX_TAU); c.stroke();
+            const fl = 1 - fxSeg(p, 0, 0.3);
+            if (fl > 0.01) {
+                c.globalAlpha = fl * 0.85; c.fillStyle = '#ffffff';
+                c.beginPath(); c.arc(0, 0, 14 + 18 * (1 - fl), 0, FX_TAU); c.fill();
+            }
+        }
+
+        // Skin-specific lingering effects (called from fxDrawLingering)
+        function fxMagnusLinger(c, e, a, k) {
+            if (e.type === 'flake') {
+                c.globalAlpha = 1 - a;
+                c.strokeStyle = '#e0f7ff'; c.lineWidth = 2.5 * (1 - a) + 0.6;
+                c.shadowColor = '#38bdf8'; c.shadowBlur = 8;
+                fxFlake(c, 0, 0, 8 + 26 * k, e.rot * 6 + a * 1.2);
+                c.shadowBlur = 0;
+                c.globalAlpha = (1 - a) * 0.9; c.fillStyle = '#ffffff';
+                c.beginPath(); c.arc(0, 0, 5 * (1 - k) + 1, 0, FX_TAU); c.fill();
+            } else if (e.type === 'spikes') {
+                // ice spikes erupting from the floor, spreading outward from the king
+                const grow = Math.sin(Math.min(1, a * 1.6) * Math.PI / 2) * (1 - Math.max(0, (a - 0.55) / 0.45));
+                c.lineWidth = 1.5;
+                for (let s = -1; s <= 1; s += 2) for (let i = 0; i < 9; i++) {
+                    const dist = (i + 1) * (e.rx / 9);
+                    const ap = fxClamp((a * 1.4 - (i / 9) * 0.55) * 3);
+                    if (ap <= 0) continue;
+                    const h = (14 + 30 * fxHash(i * 3 + (s > 0 ? 1 : 7))) * grow * ap;
+                    const x = s * dist, w = 4 + 2 * fxHash(i + 11);
+                    c.globalAlpha = 0.9 * (1 - a * 0.5);
+                    c.fillStyle = e.light; c.strokeStyle = e.col;
+                    c.beginPath(); c.moveTo(x - w, 0); c.lineTo(x + s * 1.5, -h); c.lineTo(x + w, 0); c.closePath();
+                    c.fill(); c.stroke();
+                }
+            }
+        }
+
+        // MAGNUS block: a faceted ice crystal with aurora ribbons. Hits crack it from the impact point.
+        // The five gold stars circling it are shield energy (one goes out per fifth lost); parries flash gold.
+        function drawShieldMagnus(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const t = tick;
+            let rgb = parry ? [250, 204, 21] : [125, 211, 252];
+            if (low && !parry) { const k = 1 - energy / 0.28; rgb = rgb.map((v, i) => Math.round(v + ([148, 163, 184][i] - v) * k)); }
+            const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+            const S = R * 1.02, rot = Math.PI / 6 + Math.sin(t * 0.02 + f.player) * 0.03;
+            const hex = (r, rt) => {
+                c.beginPath();
+                for (let i = 0; i < 6; i++) { const a = rt + i * Math.PI / 3; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+                c.closePath();
+            };
+            const crack = (i, len, al) => {
+                const sx = Math.cos(ha) * S * 0.9, sy = Math.sin(ha) * S * 0.9;
+                const ang = ha + Math.PI + (fxHash(i + 1) - 0.5) * 1.6;
+                c.beginPath(); c.moveTo(sx, sy);
+                for (let j = 1; j <= 4; j++) c.lineTo(sx + Math.cos(ang) * len * j / 4 + (fxHash(i * 7 + j) - 0.5) * 9, sy + Math.sin(ang) * len * j / 4 + (fxHash(i * 5 + j + 3) - 0.5) * 9);
+                c.strokeStyle = `rgba(255,255,255,${al})`; c.lineWidth = 1.5; c.stroke();
+            };
+            c.save();
+            c.globalAlpha = alpha;
+            const kick = hit * 3 * Math.cos(t * 0.55);
+            c.translate(cx - Math.cos(ha) * kick, cy - Math.sin(ha) * kick);
+
+            hex(S, rot);
+            const g = c.createRadialGradient(0, -S * 0.3, S * 0.1, 0, 0, S * 1.05);
+            g.addColorStop(0, col(0.05)); g.addColorStop(0.65, col(0.16 + hit * 0.1)); g.addColorStop(1, col(0.42 + hit * 0.2));
+            c.fillStyle = g; c.fill();
+
+            c.save();
+            hex(S, rot); c.clip();
+            // aurora ribbons
+            const bands = [[74, 222, 128], [56, 189, 248], [192, 132, 252]];
+            c.lineCap = 'round';
+            for (let b = 0; b < 3; b++) {
+                const y0 = -S * 0.42 + b * S * 0.42;
+                c.beginPath();
+                for (let x = -S; x <= S; x += 6) {
+                    const y = y0 + Math.sin(x * 0.045 + t * 0.05 * (1 + b * 0.3) + b * 2) * S * 0.13 + Math.sin(x * 0.02 - t * 0.03 + b) * S * 0.08;
+                    if (x === -S) c.moveTo(x, y); else c.lineTo(x, y);
+                }
+                const br = parry ? 0.1 : 0;
+                c.strokeStyle = `rgba(${bands[b][0]},${bands[b][1]},${bands[b][2]},${0.15 + hit * 0.1 + br})`; c.lineWidth = S * 0.28; c.stroke();
+                c.strokeStyle = `rgba(${bands[b][0]},${bands[b][1]},${bands[b][2]},0.4)`; c.lineWidth = 2; c.stroke();
+            }
+            // facets and a slow snowflake at the heart of the crystal
+            c.strokeStyle = col(0.22); c.lineWidth = 1;
+            c.beginPath();
+            for (let i = 0; i < 6; i++) { const a = rot + i * Math.PI / 3; c.moveTo(0, 0); c.lineTo(Math.cos(a) * S, Math.sin(a) * S); }
+            c.stroke();
+            hex(S * 0.6, -rot - t * 0.01); c.strokeStyle = col(0.25); c.stroke();
+            c.strokeStyle = col(0.3); c.lineWidth = 1.5;
+            fxFlake(c, 0, 0, S * 0.45, t * 0.01);
+            // cracks: fresh ones from each hit, permanent ones when nearly broken
+            if (hit > 0.05) for (let i = 0; i < 6; i++) crack(i, S * (0.45 + 0.5 * fxHash(i + 9)) * Math.min(1, hit * 1.2), Math.min(0.85, hit * 0.8));
+            if (low && !parry) for (let i = 0; i < 3; i++) crack(i + 20, S * 0.6, 0.45);
+            // impact flash
+            if (hit > 0.05) {
+                const ix = Math.cos(ha) * S * 0.9, iy = Math.sin(ha) * S * 0.9;
+                const fg = c.createRadialGradient(ix, iy, 0, ix, iy, S * 0.6);
+                fg.addColorStop(0, `rgba(255,255,255,${Math.min(0.85, hit * 0.6)})`); fg.addColorStop(1, 'rgba(255,255,255,0)');
+                c.fillStyle = fg; c.beginPath(); c.arc(ix, iy, S * 0.6, 0, FX_TAU); c.fill();
+            }
+            c.restore();
+
+            // glowing rim
+            c.shadowColor = col(0.9); c.shadowBlur = 10 + hit * 12;
+            c.lineWidth = 3 + hit * 1.5; c.strokeStyle = col(0.95);
+            hex(S, rot); c.stroke();
+            c.shadowBlur = 0;
+            c.lineWidth = 1.5; c.strokeStyle = col(0.35);
+            hex(S * 0.86, rot); c.stroke();
+
+            // five champion stars orbit the crystal; one dims per fifth of shield energy lost
+            const lit = Math.ceil(Math.max(0, energy) * 5);
+            c.shadowColor = '#f59e0b'; c.shadowBlur = 8; c.fillStyle = '#fde047';
+            for (let i = 0; i < 5; i++) {
+                if (i >= lit) continue;
+                const a = t * 0.025 + i * FX_TAU / 5;
+                fxSparkle(c, Math.cos(a) * S * 1.14, Math.sin(a) * S * 1.14, 3.6 + Math.sin(t * 0.2 + i * 1.7) * 1.2);
+            }
+            c.shadowBlur = 0;
+
+            if (parry) {
+                const k = 1 - f.parryWindow / 8;
+                c.globalAlpha = alpha * (1 - k) * 0.9;
+                c.lineWidth = 4 * (1 - k) + 1; c.strokeStyle = 'rgba(253,224,71,1)';
+                hex(S * (1.05 + k * 0.7), rot + k * 0.5); c.stroke();
+            }
+            c.restore();
+        }
+
+        /* ---------- skin-specific block animations (visual only: reads fighter fields, never writes them) ---------- */
+        // GOTHAM ROOK: a teal chessboard wall with battlements. Each merlon on top is a bit of shield energy.
+        // The annotation above it reads !! while solid, !? when hit, ?? when nearly broken, and flashes gold on a parry.
+        function drawShieldGotham(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const t = tick;
+            let rgb = parry ? [250, 204, 21] : [38, 194, 189];
+            if (low && !parry) { const k = 1 - energy / 0.28; rgb = rgb.map((v, i) => Math.round(v + ([239, 68, 68][i] - v) * k)); }
+            const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+            const S = R * 0.92, rad = S * 0.28;
+            const rr = (x, y, w, h, r) => {
+                c.beginPath(); c.moveTo(x + r, y);
+                c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+                c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+            };
+            c.save();
+            c.globalAlpha = alpha;
+            const ring = Math.cos(t * 0.55), kick = hit * 3 * ring, sq = hit * ring * 0.06;
+            c.translate(cx - Math.cos(ha) * kick, cy - Math.sin(ha) * kick);
+            c.scale(1 - sq, 1 - sq);
+
+            // body: tinted glass with a slowly scrolling checkerboard
+            rr(-S, -S, 2 * S, 2 * S, rad);
+            const g = c.createLinearGradient(0, -S, 0, S);
+            g.addColorStop(0, col(0.30)); g.addColorStop(0.5, col(0.08)); g.addColorStop(1, col(0.30 + hit * 0.2));
+            c.fillStyle = g; c.fill();
+            c.save();
+            c.clip();
+            const cell = S / 2, off = (t * 0.35) % (cell * 2);
+            c.fillStyle = col(0.12 + hit * 0.14);
+            for (let iy = -3; iy <= 3; iy++) for (let ix = -3; ix <= 3; ix++) {
+                if (((ix + iy) & 1) === 0) continue;
+                c.fillRect(ix * cell + off, iy * cell + off, cell, cell);
+            }
+            // diagonal sheen sweeping across
+            const sx = (((t * 0.022) % 1) * 4 - 2) * S;
+            c.save();
+            c.rotate(-0.6);
+            const sg = c.createLinearGradient(sx - S * 0.3, 0, sx + S * 0.3, 0);
+            sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(0.5, 'rgba(255,255,255,0.32)'); sg.addColorStop(1, 'rgba(255,255,255,0)');
+            c.fillStyle = sg; c.fillRect(sx - S * 0.3, -2.5 * S, S * 0.6, 5 * S);
+            c.restore();
+            // impact flash
+            if (hit > 0.05) {
+                const ix = Math.max(-S, Math.min(S, Math.cos(ha) * S * 1.1)), iy = Math.max(-S, Math.min(S, Math.sin(ha) * S * 1.1));
+                const fg = c.createRadialGradient(ix, iy, 0, ix, iy, S * 0.7);
+                fg.addColorStop(0, `rgba(255,255,255,${Math.min(0.85, hit * 0.6)})`); fg.addColorStop(1, 'rgba(255,255,255,0)');
+                c.fillStyle = fg; c.fillRect(-S, -S, 2 * S, 2 * S);
+            }
+            c.restore();
+
+            // rim + inner frame
+            c.shadowColor = col(0.9); c.shadowBlur = 10 + hit * 12;
+            c.lineWidth = 3 + hit * 1.5; c.strokeStyle = col(0.95);
+            rr(-S, -S, 2 * S, 2 * S, rad); c.stroke();
+            c.shadowBlur = 0;
+            c.lineWidth = 1.5; c.strokeStyle = col(0.35);
+            rr(-S * 0.82, -S * 0.82, S * 1.64, S * 1.64, rad * 0.7); c.stroke();
+
+            // battlements: one merlon per quarter of shield energy
+            const mw = S * 0.34, mh = S * 0.2, lit = Math.ceil(Math.max(0, energy) * 4);
+            for (let i = 0; i < 4; i++) {
+                if (i >= lit) continue;
+                const mx = -S + (i + 0.5) * (S * 0.5) - mw / 2;
+                c.fillStyle = col(0.5 + hit * 0.2); c.strokeStyle = col(0.95); c.lineWidth = 2;
+                c.fillRect(mx, -S - mh + 1, mw, mh); c.strokeRect(mx, -S - mh + 1, mw, mh);
+            }
+
+            // parry: a gold wall racing outward
+            if (parry) {
+                const k = 1 - f.parryWindow / 8;
+                c.globalAlpha = alpha * (1 - k) * 0.9;
+                c.lineWidth = 4 * (1 - k) + 1; c.strokeStyle = 'rgba(253,224,71,1)';
+                const e = S * (1.05 + k * 0.7);
+                rr(-e, -e, 2 * e, 2 * e, rad * (1 + k)); c.stroke();
+                c.globalAlpha = alpha;
+            }
+
+            // move annotation
+            const txt = parry ? '!!' : (low ? '??' : (hit > 0.35 ? '!?' : '!!'));
+            const tc = parry ? '#fde047' : (low ? '#f87171' : (hit > 0.35 ? '#fef08a' : '#5eead4'));
+            const pop = parry ? 1 + 0.25 * Math.sin(Math.min(1, f.parryWindow / 8) * Math.PI) : 1;
+            c.font = '11px "Press Start 2P", monospace';
+            c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.translate(0, -S - mh - 11 + Math.sin(t * 0.12 + f.player) * 2);
+            c.scale(pop, pop);
+            c.lineWidth = 4; c.strokeStyle = '#000'; c.strokeText(txt, 0, 0);
+            c.fillStyle = tc; c.fillText(txt, 0, 0);
+            c.restore();
+        }
+
+        // ALIEN KNIGHT: a gooey green forcefield with a hex-cell skin, a tilted UFO ring with blinking lights,
+        // and slow bubbles. Hits send a glow through the hex cells, and the goo ripples where it was struck.
+        function drawShieldAlien(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const t = tick;
+            let rgb = parry ? [217, 249, 100] : [74, 222, 128];
+            if (low && !parry) { const k = 1 - energy / 0.28; rgb = rgb.map((v, i) => Math.round(v + ([192, 132, 252][i] - v) * k)); }
+            const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
+            const rx = R * 1.2, ry = R * 0.26, tilt = Math.sin(t * 0.03 + f.player) * 0.12;
+            const saucer = front => {
+                c.save();
+                c.translate(cx, cy); c.rotate(tilt);
+                c.lineWidth = 2.5; c.strokeStyle = col(front ? 0.85 : 0.35);
+                c.shadowColor = col(0.9); c.shadowBlur = front ? 8 : 0;
+                c.beginPath(); c.ellipse(0, 0, rx, ry, 0, front ? 0 : Math.PI, front ? Math.PI : Math.PI * 2); c.stroke();
+                c.shadowBlur = 0;
+                for (let i = 0; i < 10; i++) {
+                    const a = (i / 10) * Math.PI * 2 + t * 0.05, s = Math.sin(a);
+                    if ((s > 0) !== front) continue;
+                    const on = Math.sin(t * 0.25 + i * 1.7) > -0.2;
+                    c.fillStyle = on ? `rgba(240,255,220,${front ? 0.95 : 0.5})` : col(0.35);
+                    c.beginPath(); c.arc(Math.cos(a) * rx, s * ry, front ? 2.6 : 1.8, 0, Math.PI * 2); c.fill();
+                }
+                c.restore();
+            };
+
+            // gooey blob: stronger wobble than the stock bubble, with the same springy dent on impact
+            const N = 44, pts = [];
+            for (let i = 0; i < N; i++) {
+                const th = (i / N) * Math.PI * 2;
+                let r = 1 + 0.045 * Math.sin(th * 3 + t * 0.12 + f.player) + 0.03 * Math.sin(th * 5 - t * 0.17) + 0.02 * Math.sin(th * 7 + t * 0.25);
+                if (hit > 0.01) {
+                    const d = Math.atan2(Math.sin(th - ha), Math.cos(th - ha));
+                    const dent = Math.exp(-d * d / 0.35), back = Math.exp(-Math.pow(Math.abs(d) - Math.PI, 2) / 0.6);
+                    r += hit * (-0.16 * dent + 0.07 * back) * Math.cos(t * 0.55);
+                    r += hit * 0.03 * Math.sin(th * 6 + t * 0.9);
+                }
+                pts.push([cx + Math.cos(th) * R * r, cy + Math.sin(th) * R * r]);
+            }
+            const path = () => {
+                c.beginPath();
+                c.moveTo((pts[N - 1][0] + pts[0][0]) / 2, (pts[N - 1][1] + pts[0][1]) / 2);
+                for (let i = 0; i < N; i++) {
+                    const p = pts[i], q = pts[(i + 1) % N];
+                    c.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2);
+                }
+                c.closePath();
+            };
+
+            c.save();
+            c.globalAlpha = alpha;
+            saucer(false);
+            const g = c.createRadialGradient(cx - R * 0.25, cy - R * 0.3, R * 0.1, cx, cy, R * 1.05);
+            g.addColorStop(0, col(0.06)); g.addColorStop(0.6, col(0.2 + hit * 0.1)); g.addColorStop(1, col(0.5 + hit * 0.25));
+            path(); c.fillStyle = g; c.fill();
+
+            c.save();
+            path(); c.clip();
+            // hex-cell skin that lights up around the impact
+            const hr = R * 0.3, dx = hr * 1.5, dy = hr * Math.sqrt(3);
+            const ix = Math.cos(ha) * R, iy = Math.sin(ha) * R;
+            for (let i = -4; i <= 4; i++) for (let j = -4; j <= 4; j++) {
+                const x = i * dx, y = j * dy + ((i & 1) ? dy / 2 : 0);
+                const d2 = (x - ix) * (x - ix) + (y - iy) * (y - iy);
+                const glow = hit * Math.exp(-d2 / (R * R * 0.35)) + 0.05 * (Math.sin(t * 0.08 + i * 0.9 + j * 1.3) * 0.5 + 0.5);
+                c.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const a = (k / 6) * Math.PI * 2;
+                    const px = cx + x + Math.cos(a) * hr * 0.95, py = cy + y + Math.sin(a) * hr * 0.95;
+                    if (k) c.lineTo(px, py); else c.moveTo(px, py);
+                }
+                c.closePath();
+                if (glow > 0.08) { c.fillStyle = col(Math.min(0.7, glow * 0.6)); c.fill(); }
+                c.lineWidth = 1; c.strokeStyle = col(0.1 + Math.min(0.7, glow * 0.8)); c.stroke();
+            }
+            // slow bubbles drifting up through the goo
+            const span = R * 1.5;
+            for (let i = 0; i < 4; i++) {
+                const ph = (t * 0.7 + i * 37) % span;
+                c.fillStyle = `rgba(220,255,230,${0.6 * (1 - ph / span)})`;
+                c.beginPath(); c.arc(cx + Math.sin(ph * 0.09 + i * 2) * R * 0.4 + (i - 1.5) * R * 0.2, cy + R * 0.75 - ph, 1.5 + (i % 2) * 1.2, 0, Math.PI * 2); c.fill();
+            }
+            c.restore();
+
+            // glowing rim and a wet specular highlight
+            c.shadowColor = col(0.9); c.shadowBlur = 10 + hit * 12;
+            c.lineWidth = 3 + hit * 1.5; c.strokeStyle = col(0.95);
+            path(); c.stroke();
+            c.shadowBlur = 0;
+            c.fillStyle = 'rgba(255,255,255,0.5)';
+            c.beginPath(); c.ellipse(cx - R * 0.42, cy - R * 0.5, R * 0.1, R * 0.06, -0.7, 0, Math.PI * 2); c.fill();
+
+            if (hit > 0.05) {
+                const fx = cx + ix * 0.95, fy = cy + iy * 0.95;
+                const fg = c.createRadialGradient(fx, fy, 0, fx, fy, R * 0.6);
+                fg.addColorStop(0, `rgba(240,255,230,${Math.min(0.85, hit * 0.6)})`); fg.addColorStop(1, 'rgba(240,255,230,0)');
+                c.fillStyle = fg; c.beginPath(); c.arc(fx, fy, R * 0.6, 0, Math.PI * 2); c.fill();
+            }
+            saucer(true);
+
+            // parry: a warp ring and a saucer ring racing outward
+            if (parry) {
+                const k = 1 - f.parryWindow / 8;
+                c.globalAlpha = alpha * (1 - k) * 0.9;
+                c.lineWidth = 4 * (1 - k) + 1; c.strokeStyle = 'rgba(217,249,100,1)';
+                c.beginPath(); c.arc(cx, cy, R * (1.05 + k * 0.7), 0, Math.PI * 2); c.stroke();
+                c.beginPath(); c.ellipse(cx, cy, rx * (1 + k * 0.6), ry * (1 + k * 1.2), tilt, 0, Math.PI * 2); c.stroke();
+            }
+            c.restore();
+        }
+
         // Fluid shield bubble: wobbling blob outline, soft gradient, sheen, hit ripple and parry shockwave
         function drawShieldBubble(c, f, cx, cy) {
             const vis = f.shieldVis;
@@ -5145,6 +6478,9 @@
             const alpha = Math.min(1, vis * 1.4) * flick;
             const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
             const t = tick, hit = f.shieldHit, ha = f.shieldHitAng;
+            // Gotham rook / Alien knight skins get their own block animation
+            const blockSkin = cosGotham(f) ? drawShieldGotham : (cosAlien(f) ? drawShieldAlien : (cosMagnus(f) ? drawShieldMagnus : (cosFischer(f) ? drawShieldFischer : null)));
+            if (blockSkin) { blockSkin(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha); return; }
 
             // blob outline
             const N = 44, pts = [];
@@ -5232,7 +6568,8 @@
             const st = getAtkFx(f);
             const active = f.attackTimer > 0;
             const isSpecial = f.attackType === 'special';
-            const S = FX_STYLE[f.id] || FX_STYLE.pawn;
+            const alien = cosAlien(f), gotham = cosGotham(f), magnus = cosMagnus(f), fischer = cosFischer(f);
+            const S = alien ? ALIEN_FX : (gotham ? GOTHAM_FX : (magnus ? MAGNUS_FX : (fischer ? FISCHER_FX : (FX_STYLE[f.id] || FX_STYLE.pawn))));
 
             // New attack began this frame
             if (active && f.attackTimer > st.lastTimer) {
@@ -5245,9 +6582,20 @@
                     st.fx.push({
                         type: 'ground', x: cx, y: cy + f.h / 2, age: 0, life: 16,
                         rx: f.id === 'rook' ? 70 : 48, w: 6, big: false,
-                        col: f.id === 'rook' ? '#fb923c' : (f.id === 'knight' ? '#a78bfa' : (f.promoted ? '#facc15' : '#34d399'))
+                        col: f.id === 'rook' ? (gotham ? '#26c2bd' : '#fb923c') : (f.id === 'knight' ? (alien ? '#4ade80' : '#a78bfa') : (f.promoted ? '#facc15' : '#34d399'))
                     });
                 }
+            }
+            if (gotham && active && f.attackTimer > st.lastTimer && isSpecial) {
+                fxGothamText(st, cx, cy - 58, GOTHAM_SACS[gothamCount++ % GOTHAM_SACS.length], '#facc15', 12);
+            }
+            if (magnus && active && f.attackTimer > st.lastTimer && isSpecial) {
+                fxGothamText(st, cx, cy - 58, MAGNUS_SPECIALS[magnusCount++ % MAGNUS_SPECIALS.length], '#e0f7ff', 12, MAGNUS_OUTLINE);
+                st.fx.push({ type: 'ground', x: cx, y: cy + f.h / 2, age: 0, life: 40, rx: 150, w: 8, big: true, col: '#7dd3fc', light: '#f0f9ff' });
+                st.fx.push({ type: 'spikes', x: cx, y: cy + f.h / 2, age: 0, life: 46, rx: 150, col: '#38bdf8', light: '#e0f7ff' });
+            }
+            if (fischer && active && f.attackTimer > st.lastTimer && isSpecial) {
+                fxGothamText(st, cx, cy - 58, FISCHER_SPECIALS[fischerCount++ % FISCHER_SPECIALS.length], '#fff1cf', 12, FISCHER_OUTLINE);
             }
             st.lastTimer = f.attackTimer;
 
@@ -5281,10 +6629,24 @@
                 const tipX = f.attackDir === 'up' ? cx : cx + f.facing * (14 + (f.id === 'knight' ? 84 : S.r * 0.95) + pose.ox);
                 const tipY = f.attackDir === 'up' ? cy - 66 : cy + 4;
                 st.fx.push({ type: 'spark', x: tipX, y: tipY, age: 0, life: 9, col: f.promoted ? '#facc15' : S.col, rot: Math.random() });
+                if (fischer) fxGothamText(st, tipX, tipY - 22, FISCHER_HITS[fischerCount++ % FISCHER_HITS.length], '#fff1cf', 12, FISCHER_OUTLINE);
+                if (magnus) {
+                    st.fx.push({ type: 'flake', x: tipX, y: tipY, age: 0, life: 26, rot: Math.random() });
+                    fxGothamText(st, tipX, tipY - 22, MAGNUS_HITS[magnusCount++ % MAGNUS_HITS.length], '#e0f7ff', 12, MAGNUS_OUTLINE);
+                }
+            }
+            if (gotham && active) {
+                if (f.attackHit && !st.hitSeen) {
+                    st.hitSeen = true;
+                    fxGothamText(st, cx + f.facing * 46, cy - 40, GOTHAM_HITS[gothamCount++ % GOTHAM_HITS.length], '#ef4444', 14);
+                }
+                if (isSpecial && f.dashTimer > 0 && tick % 3 === 0) {
+                    st.fx.push({ type: 'ghost', x: cx, y: cy, age: 0, life: 30, vx: -f.facing * (0.4 + 0.5 * Math.random()), dir: f.facing });
+                }
             }
             if (active && f.id === 'knight' && isSpecial && f.knightSlamPhase === 2 && f.grounded && !st.landed) {
                 st.landed = true;
-                st.fx.push({ type: 'ground', x: cx, y: cy + f.h / 2, age: 0, life: 26, rx: 125, w: 9, big: true, col: '#a78bfa', light: '#ede9fe' });
+                st.fx.push({ type: 'ground', x: cx, y: cy + f.h / 2, age: 0, life: alien ? 34 : 26, rx: alien ? 150 : 125, w: 9, big: true, alien: alien, col: alien ? '#4ade80' : '#a78bfa', light: alien ? '#dcfce7' : '#ede9fe' });
             }
 
             c.save();
@@ -5292,8 +6654,8 @@
 
             if (st.trail.length >= 2) {
                 const k = st.trailKind;
-                const col = k === 'rook' ? '#fb923c' : (k === 'knight' ? '#a78bfa' : (f.promoted ? '#facc15' : '#34d399'));
-                const core = k === 'rook' ? '#ffedd5' : (k === 'knight' ? '#f5f3ff' : (f.promoted ? '#fef9c3' : '#d1fae5'));
+                const col = k === 'rook' ? (gotham ? '#26c2bd' : '#fb923c') : (k === 'knight' ? (alien ? '#4ade80' : '#a78bfa') : (f.promoted ? '#facc15' : '#34d399'));
+                const core = k === 'rook' ? (gotham ? '#d5fffd' : '#ffedd5') : (k === 'knight' ? (alien ? '#dcfce7' : '#f5f3ff') : (f.promoted ? '#fef9c3' : '#d1fae5'));
                 fxRibbon(c, st.trail, k === 'rook' ? 40 : 22, col, core, st.trail.length / 10);
             }
 
@@ -6159,12 +7521,24 @@
                     if (f.promoted || f.dashTimer > 0) {
                         c.shadowColor = '#facc15'; c.shadowBlur = 24;
                     } else {
-                        c.shadowColor = f.def.color; c.shadowBlur = 12;
+                        c.shadowColor = cosGlow(cosFighterSkin(f)) || f.def.color; c.shadowBlur = 12;
                     }
                     c.font = '56px "Press Start 2P", serif';
                     c.textBaseline = 'middle';
-                    c.fillStyle = f.promoted ? '#fef08a' : (f.team === 1 ? '#e0f2fe' : '#ffe4e6');
+                    const alienSkin = cosAlien(f);
+                    if (alienSkin) { c.shadowColor = '#22c55e'; c.shadowBlur = f.attackTimer > 0 ? 28 : 16; }
+                    const gothamSkin = cosGotham(f);
+                    if (gothamSkin) { c.shadowColor = '#facc15'; c.shadowBlur = f.attackTimer > 0 ? 26 : 14; }
+                    const magnusSkin = cosMagnus(f);
+                    if (magnusSkin) { c.shadowColor = '#7dd3fc'; c.shadowBlur = f.attackTimer > 0 ? 30 : 16; }
+                    const fischerSkin = cosFischer(f);
+                    if (fischerSkin) { c.shadowColor = '#f59e0b'; c.shadowBlur = f.attackTimer > 0 ? 28 : 14; }
+                    c.fillStyle = magnusSkin ? fxMagnusFill(c, f) : fischerSkin ? (f.team === 1 ? '#fff1cf' : '#fcd9a0') : gothamSkin ? (f.team === 1 ? '#8ff0ec' : '#3ad4cf') : alienSkin ? (f.team === 1 ? '#86efac' : '#4ade80') : (f.promoted ? '#fef08a' : (cosFill(cosFighterSkin(f)) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6')));
                     c.fillText(f.def.icon, 0, 2);
+                    if (alienSkin) fxAlienAntennae(c, f);
+                    if (gothamSkin) fxGothamBadge(c, f);
+                    if (fischerSkin) fxFischerBadge(c, f);
+                    if (magnusSkin) { fxMagnusDress(c, f); fxMagnusAura(c, f); }
                     c.restore();
                 });
             }
@@ -6207,13 +7581,18 @@
                 }
             });
 
+            emoteDrawFx(c, scale);
+
             banners.forEach((b, i) => {
                 const alpha = Math.min(1, (b.life / b.maxLife) * 1.6);
                 // Text sizes keep a minimum on-screen size so they stay readable when the world is
                 // shrunk into the low-res grid buffer (scale ~0.37).
-                const ts = Math.max(20, 9 / scale);
+                let ts = Math.max(20, 9 / scale);
                 let fs = Math.max(11, 7 / scale);
                 const boxW = 540, padX = 30, padY = 14, gap = 10;
+                c.font = `${ts}px "Press Start 2P", monospace`;
+                const titleW = c.measureText(b.title).width;
+                if (titleW > boxW - padX * 2) ts *= (boxW - padX * 2) / titleW;   // long titles (daily twists) must fit the box too
                 c.font = `${fs}px "Press Start 2P", monospace`;
                 const subW = c.measureText(b.subtitle).width;
                 if (subW > boxW - padX * 2) fs *= (boxW - padX * 2) / subW;
@@ -6245,8 +7624,13 @@
                 c.globalAlpha = Math.max(0, ft.life / ft.maxLife);
                 c.font = '14px "Press Start 2P", monospace';
                 c.textAlign = 'center';
-                c.fillStyle = '#020617';
-                c.fillText(ft.text, ft.x + 2, ft.y + 2);
+                if (ft.outline) {
+                    c.lineJoin = 'round'; c.lineWidth = 5; c.strokeStyle = ft.outline;
+                    c.strokeText(ft.text, ft.x, ft.y);
+                } else {
+                    c.fillStyle = '#020617';
+                    c.fillText(ft.text, ft.x + 2, ft.y + 2);
+                }
                 c.fillStyle = ft.color;
                 c.fillText(ft.text, ft.x, ft.y);
                 c.restore();
@@ -6363,7 +7747,7 @@
         /* ---------- player profile: name + simple Elo (kept in this browser's localStorage) ---------- */
         const PROF_KEY = 'cp-profile-v1';
         const ELO_START = 1000, ELO_K = 32, ELO_MIN = 100;
-        const PROFILE = { name: '', elo: ELO_START, w: 0, l: 0, d: 0 };
+        const PROFILE = { name: '', elo: ELO_START, w: 0, l: 0, d: 0, pw: {} };   // pw = online wins per fighter piece, e.g. { rook: 3 }
 
         function cleanName(v) {
             return String(v == null ? '' : v).replace(/[^A-Za-z0-9 _\-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12);
@@ -6381,6 +7765,8 @@
                 PROFILE.name = cleanName(o.name);
                 PROFILE.elo = cleanElo(o.elo);
                 PROFILE.w = Math.max(0, o.w | 0); PROFILE.l = Math.max(0, o.l | 0); PROFILE.d = Math.max(0, o.d | 0);
+                PROFILE.pw = {};
+                if (o.pw && typeof o.pw === 'object') for (const k in o.pw) if (/^[a-z]{2,12}$/.test(k)) PROFILE.pw[k] = Math.max(0, o.pw[k] | 0);
             } catch (err) {}
             if (!PROFILE.name) {
                 PROFILE.name = 'PLAYER' + String(100 + Math.floor(Math.random() * 900));
@@ -6403,7 +7789,7 @@
         }
 
         // score: 1 = win, 0.5 = draw, 0 = loss. Uses the opponent rating we saw before the match began.
-        function eloReport(score, oppOverride, label) {
+        function eloReport(score, oppOverride, label, piece) {
             if (!oppOverride && NET.eloDone) return;
             NET.eloDone = true;
             pendClear();
@@ -6416,9 +7802,11 @@
             PROFILE.elo = Math.max(ELO_MIN, before + delta);
             delta = PROFILE.elo - before;
             if (score === 1) PROFILE.w++; else if (score === 0) PROFILE.l++; else PROFILE.d++;
+            if (score === 1 && piece) PROFILE.pw[piece] = (PROFILE.pw[piece] || 0) + 1;   // win credited to the piece we fought as
             profSave();
             profRender();
             netTrackSelf();
+            cosCheck(true);
             const word = label || (score === 1 ? 'YOU WIN' : (score === 0 ? 'YOU LOSE' : 'DRAW'));
             netToast(word + '  ' + (delta >= 0 ? '+' : '') + delta + ' ELO  (' + PROFILE.elo + ')', 4500);
         }
@@ -6745,6 +8133,7 @@
             NET.rtt = 0; NET.rttPeak = 0;
             clearInterval(NET.pingTimer);
             NET.pingTimer = setInterval(netPing, 400);
+            COS.opp = null; EMOTE_FX.length = 0;
             mpStatus('');
             mpRefresh();
             renderLobby();
@@ -6858,7 +8247,7 @@
         }
 
         function netPing() {
-            if (NET.ch && NET.oppPresent) netSend({ t: 'ping', ts: performance.now() });
+            if (NET.ch && NET.oppPresent) netSend({ t: 'ping', ts: performance.now(), cs: cosPayload() });
         }
 
         function netOnMsg(p) {
@@ -6880,7 +8269,9 @@
                     mpRefresh();
                     renderLobby();
                     break;
-                case 'ping': netSend({ t: 'pong', ts: p.ts }); break;
+                case 'ping': cosNetRecv(p.cs); netSend({ t: 'pong', ts: p.ts }); break;
+                case 'cos': cosNetRecv(p.cs); break;
+                case 'emo': emoteRecv(p); break;
                 case 'pong': {
                     const s = performance.now() - p.ts;
                     NET.rtt = NET.rtt ? NET.rtt * 0.6 + s * 0.4 : s;
@@ -7686,6 +9077,7 @@
         }
 
         function otbRender() {
+            cosApplyOtb();
             const st = OTB.st, board = nEl('otb-board');
             const targets = {};
             if (OTB.sel >= 0) OTB.all.forEach(m => { if (m.f === OTB.sel) targets[m.t] = m; });
@@ -7708,7 +9100,7 @@
                 let h = '';
                 if (n % 8 === 0) h += `<span class="co co1">${8 - r}</span>`;
                 if (n >= 56) h += `<span class="co co2">${'abcdefgh'[f]}</span>`;
-                if (p) h += `<span class="pc ${otbCol(p) ? 'b' : 'w'}">${OTB_GLYPH[p.toLowerCase()]}\uFE0E</span>`;
+                if (p) h += `<span class="pc ${otbCol(p) ? 'b' : 'w'}${cosPcAlien(p)}">${OTB_GLYPH[p.toLowerCase()]}\uFE0E</span>`;
                 btn.innerHTML = h;
             }
 
@@ -7821,7 +9213,7 @@
             g.style.left = (c.x - c.s / 2) + 'px'; g.style.top = (c.y - c.s / 2) + 'px';
             g.style.width = g.style.height = c.s + 'px';
             g.style.fontSize = getComputedStyle(board.children[0]).fontSize;
-            g.innerHTML = `<span class="pc ${otbCol(ch) ? 'b' : 'w'}">${OTB_GLYPH[ch.toLowerCase()]}\uFE0E</span>`;
+            g.innerHTML = `<span class="pc ${otbCol(ch) ? 'b' : 'w'}${cosPcAlien(ch)}">${OTB_GLYPH[ch.toLowerCase()]}\uFE0E</span>`;
             board.appendChild(g);
             const an = g.animate(frames, opts);
             an.onfinish = an.oncancel = () => g.remove();
@@ -8631,6 +10023,7 @@
             d.days[c.key] = e;
             dailySaveData(d);
             DAILY.last = { key: c.key, win, frames, best: e.best, streak: dailyStreak(d) };
+            cosCheck(true);
         }
 
         function dailyNote() {
@@ -8706,6 +10099,519 @@
             if (DAILY.tab) dailyRender();
         }
 
+        /* =====================================================================
+           COSMETICS (piece skins + board skins) AND EMOTES
+           Visual only. Nothing in here is read by the simulation or the
+           desync hash, so it cannot affect gameplay or break lockstep.
+           ===================================================================== */
+        const COS_KEY = 'chesspvp.cosmetics.v1';
+
+        // w / b = [piece colour, outline colour] for the white / black side on the OTB board.
+        // fill / glow = the glyph colour and glow in fights ('prism' cycles through the hues).
+        const PIECE_SKINS = {
+            classic:  { name: 'Classic',  fill: null,      glow: null,      w: ['#fff4d6', '#15100b'], b: ['#15100b', '#d8c9a6'], need: null },
+            ember:    { name: 'Ember',    fill: '#ffd9b0', glow: '#fb923c', w: ['#ffd9a8', '#4a1a05'], b: ['#4a1a05', '#ffb877'], need: { k: 'daily',  n: 1 } },
+            glacier:  { name: 'Glacier',  fill: '#d6f6ff', glow: '#22d3ee', w: ['#dff7ff', '#0b3a4a'], b: ['#0b3a4a', '#9fe8f7'], need: { k: 'daily',  n: 3 } },
+            jade:     { name: 'Jade',     fill: '#c9f7dc', glow: '#10b981', w: ['#d3f8e2', '#053b27'], b: ['#053b27', '#8fe6b6'], need: { k: 'elo',    n: 1050 } },
+            gilt:     { name: 'Gilt',     fill: '#fde68a', glow: '#f59e0b', w: ['#ffe9a3', '#4a3200'], b: ['#4a3200', '#f2cf6b'], need: { k: 'streak', n: 7 } },
+            amethyst: { name: 'Amethyst', fill: '#e9d5ff', glow: '#a855f7', w: ['#ecdcff', '#2e0f4f'], b: ['#2e0f4f', '#c9a3f5'], need: { k: 'wins',   n: 10 } },
+            prism:    { name: 'Prism',    fill: 'prism',   glow: 'prism',   w: ['#ffe3f6', '#3b0a35'], b: ['#3b0a35', '#ffc2ee'], need: { k: 'elo',    n: 1200 } }
+        };
+        const KNIGHT_SKINS = {
+            classic: { name: 'Standard',     need: null },
+            alien:   { name: 'Alien', need: { k: 'pw', p: 'knight', n: 50 } }
+        };
+        const ROOK_SKINS = {
+            classic: { name: 'Standard', need: null },
+            gotham:  { name: 'Gotham',   need: { k: 'pw', p: 'rook', n: 50 } }
+        };
+        const KING_SKINS = {
+            classic: { name: 'Standard', need: null },
+            magnus:  { name: 'Magnus',   need: { k: 'pw', p: 'king', n: 50 } }
+        };
+        const BISHOP_SKINS = {
+            classic: { name: 'Standard', need: null },
+            fischer: { name: 'Fischer',  need: { k: 'pw', p: 'bishop', n: 50 } }
+        };
+        const BOARD_SKINS = {
+            walnut:   { name: 'Walnut',      lt: '#ecdfc2', dk: '#6b4f36', need: null },
+            slate:    { name: 'Slate',       lt: '#d5dde8', dk: '#586a82', need: { k: 'daily', n: 2 } },
+            fern:     { name: 'Fern',        lt: '#eaedc8', dk: '#6d9456', need: { k: 'wins',  n: 3 } },
+            rose:     { name: 'Rose marble', lt: '#f7e4e8', dk: '#b56a80', need: { k: 'daily', n: 5 } },
+            obsidian: { name: 'Obsidian',    lt: '#a9b0bf', dk: '#1f2533', need: { k: 'elo',   n: 1100 } },
+            neon:     { name: 'Neon',        lt: '#3b5a9d', dk: '#17123a', need: { k: 'daily', n: 14 } },
+            crimson:  { name: 'Crimson',     lt: '#f1dcc8', dk: '#8a2433', need: { k: 'wins',  n: 8 } },
+            frost:    { name: 'Frostbite',   lt: '#eaf8ff', dk: '#4aa3c7', need: { k: 'streak', n: 7 } }
+        };
+        const EMOTES = [
+            { id: 'gl',    txt: 'GOOD LUCK' },
+            { id: 'gg',    txt: 'GG' },
+            { id: 'nice',  txt: 'NICE ONE' },
+            { id: 'oops',  txt: 'OOPS' },
+            { id: 'wow',   txt: 'WOW' },
+            { id: 'think', txt: 'THINKING...' },
+            { id: 'rem',   txt: 'REMATCH?' },
+            { id: 'ty',    txt: 'THANKS' }
+        ];
+
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1 }, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null };
+        const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
+        const EMO = { lastSent: -1e9, lastRecv: -1e9 };
+        const EMOTE_MS = 2600;
+
+        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : BOARD_SKINS))));
+        const cosHas = (tbl, id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(tbl, id);
+
+        function cosSave() {
+            try {
+                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, board: COS.board, hideEmotes: COS.hideEmotes }));
+            } catch (err) { /* storage blocked: skins just will not persist */ }
+        }
+
+        function cosLoad() {
+            let o = null;
+            try { o = JSON.parse(localStorage.getItem(COS_KEY) || 'null'); } catch (err) { o = null; }
+            if (!o || typeof o !== 'object') return;
+            if (o.owned && typeof o.owned === 'object') {
+                for (const k in o.owned) {
+                    const m = /^([pbnrki]):(.+)$/.exec(k);
+                    if (m && cosHas(cosTbl(m[1]), m[2])) COS.owned[k] = 1;
+                }
+            }
+            if (o.pieceBy && typeof o.pieceBy === 'object') for (const t in COS.pieceBy) { const v = o.pieceBy[t]; if (cosHas(PIECE_SKINS, v) && COS.owned['p:' + v]) COS.pieceBy[t] = v; }
+            if (cosHas(ROOK_SKINS, o.rook) && COS.owned['r:' + o.rook]) COS.rook = o.rook;
+            if (cosHas(KNIGHT_SKINS, o.knight) && COS.owned['n:' + o.knight]) COS.knight = o.knight;
+            if (cosHas(KING_SKINS, o.king) && COS.owned['k:' + o.king]) COS.king = o.king;
+            if (cosHas(BISHOP_SKINS, o.bishop) && COS.owned['i:' + o.bishop]) COS.bishop = o.bishop;
+            if (cosHas(BOARD_SKINS, o.board) && COS.owned['b:' + o.board]) COS.board = o.board;
+            COS.hideEmotes = o.hideEmotes === true;
+        }
+
+        /* ---------- unlocks: daily clears / streak, online rating / wins ---------- */
+        function cosStats() {
+            const d = dailyLoad();
+            let daily = 0;
+            for (const k in d.days) if (d.days[k] && d.days[k].won) daily++;
+            return { daily, streak: dailyStreak(d), elo: PROFILE.elo, wins: PROFILE.w, pw: PROFILE.pw };
+        }
+        // progress toward a need; { k: 'pw', p: 'rook', n: 15 } counts online wins as that piece
+        const cosProg = (need, s) => need.k === 'pw' ? ((s.pw && s.pw[need.p]) || 0) : (s[need.k] || 0);
+        const cosMet = (need, s) => !need || cosProg(need, s) >= need.n;
+
+        function cosNeedText(n) {
+            if (!n) return 'Starter set';
+            if (n.k === 'daily') return 'Clear the daily ' + n.n + (n.n > 1 ? ' times' : ' time');
+            if (n.k === 'streak') return n.n + '-day daily streak';
+            if (n.k === 'elo') return 'Reach rating ' + n.n;
+            if (n.k === 'pw') return 'Win ' + n.n + ' online matches as the ' + n.p;
+            return 'Win ' + n.n + ' online matches';
+        }
+
+        // Grants anything newly earned. Unlocks are permanent: rating dropping later does not take a skin back.
+        function cosCheck(announce) {
+            const s = cosStats(), fresh = [];
+            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['b', BOARD_SKINS, ' board']].forEach(([pre, tbl, suf]) => {
+                for (const id in tbl) {
+                    const key = pre + ':' + id;
+                    if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; fresh.push(tbl[id].name + suf); }
+                }
+            });
+            if (!fresh.length) return;
+            cosSave();
+            cosLockerRender();
+            if (announce) cosToast('UNLOCKED: ' + fresh.join(', ').toUpperCase() + '. EQUIP IN LOCKER', 5200);
+        }
+
+        function cosToast(msg, ms) {
+            const el = nEl('cos-toast');
+            if (!el) return;
+            el.textContent = msg;
+            el.classList.remove('hidden');
+            clearTimeout(COS.toastTimer);
+            COS.toastTimer = setTimeout(() => el.classList.add('hidden'), ms || 3000);
+        }
+
+        /* ---------- applying skins ---------- */
+        function cosApplyBoard() {
+            const b = BOARD_SKINS[COS.board] || BOARD_SKINS.walnut, r = document.documentElement.style;
+            r.setProperty('--sq-lt', b.lt);
+            r.setProperty('--sq-dk', b.dk);
+        }
+
+        // Which skin a chess colour wears on the OTB board and in its capture fights
+        function cosSkinIdForColor(col, type) {
+            const mine = COS.pieceBy[type] || 'classic';
+            const opp = (NET.room && COS.opp && COS.opp.pb && COS.opp.pb[type]) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? mine : opp;
+            if (OTB.cpu) return col === OTB.myColor ? mine : 'classic';
+            return col === 0 ? mine : 'classic';
+        }
+
+        // Knight-only skin for a chess colour (same sharing rules as the piece skin)
+        function cosKnightIdForColor(col) {
+            const opp = (NET.room && COS.opp && COS.opp.n) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? COS.knight : opp;
+            if (OTB.cpu) return col === OTB.myColor ? COS.knight : 'classic';
+            return col === 0 ? COS.knight : 'classic';
+        }
+        function cosFighterKnightId(f) {
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') return cosKnightIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c);
+            if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.knight : ((COS.opp && COS.opp.n) || 'classic');
+            return f.team === 1 ? COS.knight : 'classic';
+        }
+        function cosRookIdForColor(col) {
+            const opp = (NET.room && COS.opp && COS.opp.r) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? COS.rook : opp;
+            if (OTB.cpu) return col === OTB.myColor ? COS.rook : 'classic';
+            return col === 0 ? COS.rook : 'classic';
+        }
+        function cosFighterRookId(f) {
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') return cosRookIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c);
+            if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.rook : ((COS.opp && COS.opp.r) || 'classic');
+            return f.team === 1 ? COS.rook : 'classic';
+        }
+        function cosKingIdForColor(col) {
+            const opp = (NET.room && COS.opp && COS.opp.k) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? COS.king : opp;
+            if (OTB.cpu) return col === OTB.myColor ? COS.king : 'classic';
+            return col === 0 ? COS.king : 'classic';
+        }
+        function cosFighterKingId(f) {
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') return cosKingIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c);
+            if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.king : ((COS.opp && COS.opp.k) || 'classic');
+            return f.team === 1 ? COS.king : 'classic';
+        }
+        function cosBishopIdForColor(col) {
+            const opp = (NET.room && COS.opp && COS.opp.i) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? COS.bishop : opp;
+            if (OTB.cpu) return col === OTB.myColor ? COS.bishop : 'classic';
+            return col === 0 ? COS.bishop : 'classic';
+        }
+        function cosFighterBishopId(f) {
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') return cosBishopIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c);
+            if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.bishop : ((COS.opp && COS.opp.i) || 'classic');
+            return f.team === 1 ? COS.bishop : 'classic';
+        }
+        const cosFischer = f => !!f && f.id === 'bishop' && cosFighterBishopId(f) === 'fischer';
+        const cosMagnus = f => !!f && f.id === 'king' && cosFighterKingId(f) === 'magnus';
+        const cosGotham = f => !!f && f.id === 'rook' && cosFighterRookId(f) === 'gotham';
+        const cosAlien = f => !!f && f.id === 'knight' && cosFighterKnightId(f) === 'alien';
+        const cosPcAlien = ch => {
+            if (!ch) return '';
+            const l = ch.toLowerCase();
+            const pt = ' pt-' + l;
+            if (l === 'k' && cosKingIdForColor(otbCol(ch)) === 'magnus') return ' magnus' + pt;
+            if (l === 'n' && cosKnightIdForColor(otbCol(ch)) === 'alien') return ' alien' + pt;
+            if (l === 'r' && cosRookIdForColor(otbCol(ch)) === 'gotham') return ' gotham' + pt;
+            if (l === 'b' && cosBishopIdForColor(otbCol(ch)) === 'fischer') return ' fischer' + pt;
+            return pt;
+        };
+
+        function cosApplyOtb() {
+            // per piece type: each type gets its own skin rule (class pt-<letter> is added in cosPcAlien)
+            let css = '';
+            for (const l in OTB_FIGHTER) {
+                const t = OTB_FIGHTER[l];
+                const w = PIECE_SKINS[cosSkinIdForColor(0, t)] || PIECE_SKINS.classic;
+                const b = PIECE_SKINS[cosSkinIdForColor(1, t)] || PIECE_SKINS.classic;
+                const sh = e => `1px 1px 0 ${e}, -1px -1px 0 ${e}, 1px -1px 0 ${e}, -1px 1px 0 ${e}, 0 3px 0 rgba(0, 0, 0, .35)`;
+                css += `.otb .pc.w.pt-${l}{color:${w.w[0]};text-shadow:${sh(w.w[1])}}.otb .pc.b.pt-${l}{color:${b.b[0]};text-shadow:${sh(b.b[1])}}`;
+            }
+            let el = document.getElementById('cos-pc-style');
+            if (!el) { el = document.createElement('style'); el.id = 'cos-pc-style'; document.head.appendChild(el); }
+            if (el.textContent !== css) el.textContent = css;
+        }
+
+        // Skin for a fighter on the canvas, or null for the stock look
+        function cosFighterSkin(f) {
+            let id;
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') id = cosSkinIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c, f.id);
+            else if (NET.room && NET.inMatch) id = (f.team - 1 === NET.slot) ? COS.pieceBy[f.id] : ((COS.opp && COS.opp.pb && COS.opp.pb[f.id]) || 'classic');
+            else id = f.team === 1 ? COS.pieceBy[f.id] : 'classic';
+            return (id && id !== 'classic' && cosHas(PIECE_SKINS, id)) ? PIECE_SKINS[id] : null;
+        }
+        const cosHue = l => 'hsl(' + ((performance.now() / 6) % 360).toFixed(0) + ',90%,' + l + '%)';
+        const cosFill = sk => !sk ? null : (sk.fill === 'prism' ? cosHue(84) : sk.fill);
+        const cosGlow = sk => !sk ? null : (sk.glow === 'prism' ? cosHue(60) : sk.glow);
+
+        /* ---------- what the opponent sees of us ---------- */
+        // Board skins are deliberately NOT sent: only the piece skin is shared with the opponent.
+        const cosPayload = () => ({ pb: COS.pieceBy, n: COS.knight, r: COS.rook, k: COS.king, i: COS.bishop });
+        function cosNetRecv(cs) {
+            if (!cs || typeof cs !== 'object') return;
+            COS.opp = (cs.pb && typeof cs.pb === 'object') ? { pb: Object.fromEntries(Object.keys(COS.pieceBy).map(t => [t, cosHas(PIECE_SKINS, cs.pb[t]) ? cs.pb[t] : 'classic'])), n: cosHas(KNIGHT_SKINS, cs.n) ? cs.n : 'classic', r: cosHas(ROOK_SKINS, cs.r) ? cs.r : 'classic', k: cosHas(KING_SKINS, cs.k) ? cs.k : 'classic', i: cosHas(BISHOP_SKINS, cs.i) ? cs.i : 'classic' } : null;
+        }
+        function cosNetSend() { if (NET.room) netSend({ t: 'cos', cs: cosPayload() }); }
+
+        /* ---------- locker ---------- */
+        function cosSelect(kind, id) {
+            const tbl = cosTbl(kind);
+            if (!cosHas(tbl, id) || !COS.owned[kind + ':' + id]) return;
+            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else COS.board = id;
+            if (kind === 'p' && lkType === 'rook') COS.rook = 'classic';
+            if (kind === 'p' && lkType === 'king') COS.king = 'classic';        // a regular skin replaces the Magnus king
+            if (kind === 'p' && lkType === 'knight') COS.knight = 'classic';   // a regular skin replaces the alien knight
+            if (kind === 'p' && lkType === 'bishop') COS.bishop = 'classic';   // a regular skin replaces the Fischer bishop
+            COS.pick = kind + ':' + id;
+            cosSave();
+            cosApplyBoard();
+            if (kind !== 'b') cosNetSend();
+            if (OTB.active) { cosApplyOtb(); otbRender(); }
+            cosLockerRender();
+        }
+
+        const LK_TYPES = [['pawn', '\u265F'], ['rook', '\u265C'], ['knight', '\u265E'], ['bishop', '\u265D'], ['queen', '\u265B'], ['king', '\u265A']];
+        let lkType = 'knight', lkSwap = false;
+        const lkGlyph = () => (LK_TYPES.find(t => t[0] === lkType) || LK_TYPES[2])[1] + '\uFE0E';
+
+        function cosCardHtml(kind, id, sk, s) {
+            const owned = !!COS.owned[kind + ':' + id];
+            const on = kind === 'p' ? (COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer'))
+                : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : COS.board === id))));
+            let prev;
+            if (kind === 'p') {
+                const col = sk.fill === 'prism' ? '#ffd1f4' : (sk.fill || '#e0f2fe'), glow = sk.glow === 'prism' ? '#f0abfc' : (sk.glow || '#38bdf8');
+                prev = `<div class="lk-prev${sk.fill === 'prism' ? ' lk-prism' : ''}" style="color:${col};text-shadow:0 0 12px ${glow}">${lkGlyph()}</div>`;
+            } else if (kind === 'r') {
+                prev = `<div class="lk-prev lk-gotham">\u265C\uFE0E<b>??</b></div>`;
+            } else if (kind === 'i') {
+                prev = `<div class="lk-prev lk-fischer">\u265D\uFE0E<b>1972</b></div>`;
+            } else if (kind === 'k') {
+                prev = `<div class="lk-prev lk-magnus"><canvas class="lk-magnus-cv" width="96" height="58"></canvas><b>\u2605\u2605\u2605\u2605\u2605</b></div>`;
+            } else if (kind === 'n') {
+                prev = id === 'alien'
+                    ? `<div class="lk-prev"><canvas class="lk-alien-cv" width="96" height="58"></canvas></div>`
+                    : `<div class="lk-prev" style="color:#e0f2fe">\u265E\uFE0E</div>`;
+            } else {
+                prev = `<div class="lk-prev lk-bd" style="--a:${sk.lt};--b:${sk.dk}"></div>`;
+            }
+            let need = cosNeedText(sk.need);
+            if (!owned && sk.need) need += ' (' + Math.min(cosProg(sk.need, s), sk.need.n) + '/' + sk.need.n + ')';
+            return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
+                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : need) : 'Locked: ' + need}</span></button>`;
+        }
+
+        function cosLockerRender() {
+            const gp = nEl('locker-pieces'), gb = nEl('locker-boards');
+            if (!gp || !gb) return;
+            const s = cosStats();
+            const gt = nEl('locker-types');
+            if (gt) gt.innerHTML = LK_TYPES.map(t => `<button type="button" class="lk-type${lkSwap && t[0] === lkType ? ' pick' : ''}" data-type="${t[0]}" aria-label="${t[0]}" aria-pressed="${t[0] === lkType}">${t[1]}\uFE0E</button>`).join('');
+            gp.classList.toggle('swap', lkSwap);
+            gp.innerHTML = Object.keys(PIECE_SKINS).map(id => cosCardHtml('p', id, PIECE_SKINS[id], s)).join('') +
+                (lkType === 'knight' ? cosCardHtml('n', 'alien', KNIGHT_SKINS.alien, s) : '') +
+                (lkType === 'rook' ? cosCardHtml('r', 'gotham', ROOK_SKINS.gotham, s) : '') +
+                (lkType === 'king' ? cosCardHtml('k', 'magnus', KING_SKINS.magnus, s) : '') +
+                (lkType === 'bishop' ? cosCardHtml('i', 'fischer', BISHOP_SKINS.fischer, s) : '');
+            gb.innerHTML = Object.keys(BOARD_SKINS).map(id => cosCardHtml('b', id, BOARD_SKINS[id], s)).join('');
+            nEl('locker-stats').textContent = 'Daily clears ' + s.daily + '  |  Streak ' + s.streak + '  |  Rating ' + s.elo + '  |  Online wins ' + s.wins;
+            COS.pick = null; lkSwap = false;
+            cosPaintAlien(); if (!nEl('locker-popup').classList.contains('hidden')) cosAlienLoop();
+            const he = nEl('locker-hide-emo');
+            he.setAttribute('aria-pressed', String(COS.hideEmotes));
+            he.textContent = 'Opponent emotes: ' + (COS.hideEmotes ? 'hidden' : 'shown');
+        }
+
+        function cosOpen() {
+            cosCheck(false);
+            cosLockerRender();
+            const lp = nEl('locker-popup');
+            lp.classList.remove('closing');
+            lp.classList.add('fresh');
+            setTimeout(() => lp.classList.remove('fresh'), 700);
+            lp.classList.remove('hidden');
+            cosAlienLoop();
+            const first = nEl('locker-popup').querySelector('.lk-card[aria-pressed="true"]') || nEl('btn-close-locker');
+            if (first) first.focus();
+        }
+        function cosClose() {
+            const p = nEl('locker-popup');
+            if (p.classList.contains('hidden') || p.classList.contains('closing')) return;
+            const fin = () => { if (!p.classList.contains('closing')) return; p.classList.remove('closing'); p.classList.add('hidden'); };
+            p.classList.add('closing');
+            if (matchMedia('(prefers-reduced-motion: reduce)').matches) fin(); else setTimeout(fin, 210);
+            nEl('btn-locker').focus();
+        }
+
+        /* ---------- emotes ---------- */
+        const emoteOnline = () => !!(NET.room && NET.oppPresent);
+
+        function emoteBuildPal(el) {
+            if (!el) return;
+            el.innerHTML = EMOTES.map((e, i) => `<button type="button" class="emo-chip" data-emo="${i}"><kbd>${i + 1}</kbd>${e.txt}</button>`).join('');
+            el.addEventListener('click', ev => {
+                const b = ev.target.closest('[data-emo]');
+                if (!b) return;
+                emoteSend(+b.dataset.emo);
+                emoteTogglePal(false);
+                b.blur();
+            });
+        }
+
+        function emoteTogglePal(open) {
+            const w = nEl('emote-pal-wrap'), t = nEl('emote-toggle');
+            const on = open === undefined ? w.classList.contains('hidden') : open;
+            w.classList.toggle('hidden', !on);
+            t.setAttribute('aria-expanded', String(on));
+        }
+
+        function emoteSend(i) {
+            const e = EMOTES[i];
+            if (!e || !emoteOnline()) return;
+            const now = performance.now();
+            if (now - EMO.lastSent < 1200) return;            // anti-spam
+            EMO.lastSent = now;
+            netSend({ t: 'emo', id: e.id });
+            emoteShow(NET.slot, e);
+        }
+
+        function emoteRecv(p) {
+            const e = EMOTES.find(x => x.id === p.id);        // only known ids are ever shown, never free text
+            if (!e || COS.hideEmotes) return;
+            const now = performance.now();
+            if (now - EMO.lastRecv < 700) return;             // ignore a flooding opponent
+            EMO.lastRecv = now;
+            emoteShow(1 - NET.slot, e);
+        }
+
+        function emotePill(el, txt) {
+            if (!el) return;
+            el.textContent = txt;
+            el.classList.remove('show');
+            void el.offsetWidth;
+            el.classList.add('show');
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.classList.remove('show'), EMOTE_MS);
+        }
+
+        function emoteShow(slot, e) {
+            const mine = slot === NET.slot;
+            for (let i = EMOTE_FX.length - 1; i >= 0; i--) if (EMOTE_FX[i].slot === slot) EMOTE_FX.splice(i, 1);
+            EMOTE_FX.push({ slot, txt: e.txt, t0: performance.now() });
+            if (OTB.active) emotePill(nEl(mine ? 'otb-emo-bot' : 'otb-emo-top'), e.txt);
+            emotePill(nEl('mp-emo'), (mine ? 'You: ' : 'Opponent: ') + e.txt);
+        }
+
+        // Speech bubble over the sender's fighter (world coordinates, called inside drawScene's camera transform)
+        function emoteDrawFx(c, scale) {
+            if (!EMOTE_FX.length) return;
+            const now = performance.now();
+            for (let i = EMOTE_FX.length - 1; i >= 0; i--) {
+                const ef = EMOTE_FX[i], age = now - ef.t0;
+                if (age > EMOTE_MS) { EMOTE_FX.splice(i, 1); continue; }
+                const f = fighters.find(o => o.team - 1 === ef.slot && !o.out);
+                if (!f) continue;
+                const fs = Math.max(12, 7.5 / scale), pad = fs * 0.9;
+                const col = f.team === 1 ? '#38bdf8' : '#fb7185';
+                const pop = age < 160 ? (1 - age / 160) * 10 : 0;
+                c.save();
+                c.shadowBlur = 0;
+                c.globalAlpha = age > EMOTE_MS - 400 ? Math.max(0, (EMOTE_MS - age) / 400) : 1;
+                c.font = `${fs}px "Press Start 2P", monospace`;
+                c.textAlign = 'center';
+                c.textBaseline = 'middle';
+                const bw = c.measureText(ef.txt).width + pad * 2, bh = fs + pad * 1.4;
+                const cx = f.x + f.w / 2;
+                const bx = Math.min(WORLD_W - bw / 2 - 8, Math.max(bw / 2 + 8, cx));
+                const by = Math.max(bh / 2 + 8, f.y - 62 - pop);
+                c.fillStyle = 'rgba(5, 7, 14, 0.92)';
+                c.fillRect(bx - bw / 2, by - bh / 2, bw, bh);
+                c.strokeStyle = col; c.lineWidth = 3;
+                c.strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
+                c.fillStyle = col;
+                c.beginPath();
+                c.moveTo(cx - 7, by + bh / 2); c.lineTo(cx + 7, by + bh / 2); c.lineTo(cx, by + bh / 2 + 9);
+                c.closePath(); c.fill();
+                c.fillStyle = '#f8fafc';
+                c.fillText(ef.txt, bx, by + 1);
+                c.restore();
+            }
+        }
+
+        // Shows or hides the emote controls for whatever screen the player is on
+        function emoteSync() {
+            const online = emoteOnline();
+            const otbShown = OTB.active && !nEl('otb-screen').classList.contains('hidden');
+            const dock = nEl('emote-dock');
+            const showDock = online && !otbShown && appState !== 'lobby';
+            dock.classList.toggle('hidden', !showDock);
+            if (!showDock) { nEl('emote-pal-wrap').classList.add('hidden'); nEl('emote-toggle').setAttribute('aria-expanded', 'false'); }
+            nEl('otb-emo-wrap').classList.toggle('hidden', !(OTB.active && OTB.online));
+            document.querySelectorAll('.emo-chip').forEach(b => { b.disabled = !online; });
+        }
+
+        function cosInit() {
+            cosLoad();
+            cosCheck(false);                    // quietly grant anything earned before this update existed
+            cosApplyBoard();
+            ['mp-emo-pal', 'otb-emo-pal', 'emote-pal'].forEach(id => emoteBuildPal(nEl(id)));
+            cosLockerRender();
+            nEl('btn-locker').addEventListener('click', cosOpen);
+            // Secret codes (type anywhere outside text fields): "gothamchess" = Gotham Rook, "fischer" = Fischer Bishop, "magnus" = Magnus King, "alien" = Alien Gambit knight
+            let cheatBuf = '';
+            document.addEventListener('keydown', e => {
+                const t = e.target, tag = t && t.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
+                if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
+                cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-11);
+                if (cheatBuf.endsWith('gothamchess')) {
+                    cheatBuf = '';
+                    if (COS.owned['r:gotham']) { cosToast('GOTHAM ROOK ALREADY UNLOCKED', 2600); return; }
+                    COS.owned['r:gotham'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: GOTHAM ROOK. EQUIP IN LOCKER', 5200);
+                    return;
+                }
+                if (cheatBuf.endsWith('magnus')) {
+                    cheatBuf = '';
+                    if (COS.owned['k:magnus']) { cosToast('MAGNUS KING ALREADY UNLOCKED', 2600); return; }
+                    COS.owned['k:magnus'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: MAGNUS KING. EQUIP IN LOCKER', 5200);
+                    return;
+                }
+                if (cheatBuf.endsWith('fischer')) {
+                    cheatBuf = '';
+                    if (COS.owned['i:fischer']) { cosToast('FISCHER BISHOP ALREADY UNLOCKED', 2600); return; }
+                    COS.owned['i:fischer'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: FISCHER BISHOP. EQUIP IN LOCKER', 5200);
+                    return;
+                }
+                if (cheatBuf.endsWith('alien')) {
+                    cheatBuf = '';
+                    if (COS.owned['n:alien']) { cosToast('ALIEN SKIN ALREADY UNLOCKED', 2600); return; }
+                    COS.owned['n:alien'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: ALIEN KNIGHT. EQUIP IN LOCKER', 5200);
+                }
+            });
+            nEl('locker-types').addEventListener('click', e => {
+                const b = e.target.closest('.lk-type');
+                if (b && b.dataset.type !== lkType) { lkType = b.dataset.type; lkSwap = true; cosLockerRender(); }
+            });
+            nEl('btn-close-locker').addEventListener('click', cosClose);
+            nEl('locker-popup').addEventListener('click', e => {
+                if (e.target === e.currentTarget) { cosClose(); return; }
+                const b = e.target.closest('.lk-card');
+                if (b && !b.disabled) cosSelect(b.dataset.k, b.dataset.id);
+            });
+            nEl('locker-hide-emo').addEventListener('click', () => { COS.hideEmotes = !COS.hideEmotes; cosSave(); cosLockerRender(); });
+            nEl('emote-toggle').addEventListener('click', () => emoteTogglePal());
+            window.addEventListener('keydown', e => {
+                if (e.code === 'Escape') { cosClose(); emoteTogglePal(false); return; }
+                if (e.repeat || (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA'))) return;
+                const m = /^Digit([1-8])$/.exec(e.code);
+                if (m && emoteOnline() && nEl('locker-popup').classList.contains('hidden')) emoteSend(+m[1] - 1);
+            });
+            setInterval(emoteSync, 300);
+            emoteSync();
+        }
+
         window.onload = () => {
             loadSettings();
             buildControlsExtras();
@@ -8713,10 +10619,80 @@
             bindAllButtons();
             netInit();
             otbInit();
+            cosInit();
             nEl('nav-daily').addEventListener('click', dailyShowTab);
             renderLobby();
             loop();
         };
-    </script>
+    
+        /* ---------- rebind popup + live controls help ---------- */
+        (function kbUi() {
+            const kbd = t => `<kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">${t}</kbd>`;
+            const L = c => KB.label(KB.eff(c));
+            function helpGrid() {
+                const sec = (title, cls, rows) => `<div class="space-y-1.5"><div class="${cls}">${title}</div>${rows.map(r => `<div>${r}</div>`).join('')}</div>`;
+                return sec('PLAYER 1', 'text-sky-400', [
+                    kbd(L('KeyA') + ' / ' + L('KeyD')) + ' MOVE', kbd(L('Space')) + ' JUMP / LEDGE HOP', kbd(L('KeyW') + ' + ' + L('KeyF')) + ' UPWARD STRIKE',
+                    kbd(L('KeyS')) + ' DROP / FAST FALL', kbd(L('KeyF')) + ' LIGHT ATK / LEDGE ATK', kbd(L('KeyG')) + ' SPECIAL MOVE', kbd(L('KeyH')) + ' BLOCK / PARRY'
+                ]) + sec('PLAYER 2 / AI TARGET', 'text-rose-400', [
+                    kbd(L('ArrowLeft') + ' / ' + L('ArrowRight')) + ' MOVE', kbd(L('ArrowUp')) + ' JUMP / LEDGE HOP', kbd(L('ArrowUp') + ' + ' + L('KeyK') + '/1') + ' UPWARD STRIKE',
+                    kbd(L('ArrowDown')) + ' DROP / FAST FALL', kbd(L('KeyK')) + ' / ' + kbd('1') + ' LIGHT ATK', kbd(L('KeyL')) + ' / ' + kbd('2') + ' SPECIAL', kbd(L('Semicolon')) + ' / ' + kbd('3') + ' BLOCK / PARRY'
+                ]);
+            }
+            function refreshHelp() {
+                document.querySelectorAll('#controls-popup .grid, #pause-controls .grid').forEach(g => { g.innerHTML = helpGrid(); });
+            }
+
+            const pop = document.createElement('div');
+            pop.id = 'rebind-popup';
+            pop.className = 'hidden pointer-auto fixed top-14 left-3 sm:left-4 pixel-panel p-4 w-96 max-w-[calc(100vw-1.5rem)] max-h-[80vh] overflow-y-auto z-50 text-[9px] sm:text-[10px] leading-relaxed space-y-2';
+            document.body.appendChild(pop);
+            let waiting = null, note = '', hideT = 0;
+            function openPop() {
+                clearTimeout(hideT); pop.classList.remove('hidden');
+                void pop.offsetWidth;                       // flush so the transition runs from the closed state
+                pop.classList.add('kb-open');
+            }
+            function closePop() {
+                waiting = null; pop.classList.remove('kb-open');
+                clearTimeout(hideT); hideT = setTimeout(() => pop.classList.add('hidden'), 260);
+            }
+            function render() {
+                const rows = pl => KB_ACTIONS.filter(a => a[0] === pl).map(a => {
+                    const on = waiting === a[1];
+                    return `<div class="flex items-center justify-between gap-3"><span>${a[2]}</span>
+                        <button type="button" data-canon="${a[1]}" class="kb-slot pixel-btn glass min-w-[5.5rem] py-1.5 text-center ${on ? 'text-amber-300 border-amber-400/70' : 'text-slate-200 border-white/20'} hover:bg-slate-800 transition">${on ? 'PRESS A KEY...' : KB.label(KB.eff(a[1]))}</button></div>`;
+                }).join('');
+                pop.innerHTML = `<div class="flex items-center justify-between border-b-2 border-slate-800 pb-2">
+                        <span class="font-arcade text-xs sm:text-sm text-amber-300">KEY BINDINGS</span>
+                        <button type="button" id="kb-close" class="pixel-btn bg-slate-800 px-2 py-1 text-rose-300 hover:text-white">\u2715</button></div>
+                    <div class="text-sky-400">PLAYER 1</div>${rows('P1')}
+                    <div class="text-rose-400 pt-1">PLAYER 2</div>${rows('P2')}
+                    <div class="text-slate-400 pt-1">${note || 'CLICK AN ACTION, THEN PRESS A KEY. ESC CANCELS. P / ENTER / ESC / TAB ARE RESERVED. A KEY ALREADY IN USE SWAPS.'}</div>
+                    <div class="flex justify-end"><button type="button" id="kb-reset" class="pixel-btn glass px-3 py-1.5 text-center text-slate-300 border-white/20 hover:bg-slate-800 transition">RESET DEFAULTS</button></div>`;
+            }
+            pop.addEventListener('click', e => {
+                const t = e.target.closest('button'); if (!t) return;
+                if (t.id === 'kb-close') { closePop(); return; }
+                if (t.id === 'kb-reset') { KB.reset(); waiting = null; note = 'RESET TO DEFAULTS.'; render(); refreshHelp(); return; }
+                if (t.dataset.canon) { waiting = t.dataset.canon; note = ''; render(); }
+            });
+            // capture phase so the game never sees the key while we are listening for one
+            window.addEventListener('keydown', e => {
+                if (!waiting) return;
+                e.preventDefault(); e.stopImmediatePropagation();
+                if (e.code === 'Escape') { waiting = null; note = ''; render(); return; }
+                if (['ShiftLeft','ShiftRight','ControlLeft','ControlRight','AltLeft','AltRight','MetaLeft','MetaRight'].indexOf(e.code) >= 0 && false) return;
+                if (KB.set(waiting, e.code)) { note = ''; waiting = null; refreshHelp(); }
+                else note = 'THAT KEY IS RESERVED. TRY ANOTHER.';
+                render();
+            }, true);
+            document.getElementById('btn-rebind').addEventListener('click', () => {
+                document.getElementById('settings-popup').classList.add('hidden');
+                waiting = null; note = ''; render(); openPop();
+            });
+            refreshHelp();
+        })();
+</script>
 </body>
 </html>
