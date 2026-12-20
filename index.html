@@ -641,7 +641,7 @@
             transition: opacity .36s ease, transform .56s cubic-bezier(.6, 0, .9, .4), filter .4s ease, visibility 0s linear .56s;
         }
         .lobby.dailymode #stage-grid, .lobby.dailymode .arena-t { animation: otbFold .34s ease-in forwards; overflow: hidden; pointer-events: none; }
-        .daily-wrap { display: flex; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-70px) scale(.97); filter: blur(8px); transition: opacity .3s ease, transform .45s cubic-bezier(.6, 0, .9, .4), filter .35s ease, visibility 0s linear .45s; position: absolute; left: 36px; right: 36px; bottom: 7vh; z-index: 2; align-items: flex-end; justify-content: center; gap: clamp(40px, 6vw, 120px); }
+        .daily-wrap { display: flex; opacity: 0; visibility: hidden; pointer-events: none; transform: translateX(-70px) scale(.97); filter: blur(8px); transition: opacity .3s ease, transform .45s cubic-bezier(.6, 0, .9, .4), filter .35s ease, visibility 0s linear .45s; position: absolute; left: 36px; right: 36px; bottom: 7vh; z-index: 2; align-items: flex-end; justify-content: space-evenly; gap: clamp(30px, 4vw, 100px); }
         .lobby.dailymode .daily-wrap { opacity: 1; visibility: visible; transform: none; filter: none; transition: opacity .3s ease, transform .5s var(--ease), filter .3s ease, visibility 0s; }
         @keyframes arenaUnfold { from { max-height: 0; opacity: 0; margin-top: 0; padding-top: 0; padding-bottom: 0; } to { max-height: 90vh; opacity: 1; } }
         .lobby #stage-grid, .lobby .arena-t { overflow: hidden; animation: arenaUnfold .45s var(--ease) backwards; }
@@ -652,17 +652,17 @@
         .lobby.dailymode .daily-text > :nth-child(4) { animation-delay: .62s; }
         .lobby.dailymode .daily-text > :nth-child(5) { animation-delay: .7s; }
         .lobby.dailymode .daily-pieces { animation: lb-piece .8s var(--spring) .5s backwards; }
-        .daily-text { max-width: clamp(300px, 28vw, 520px); }
-        .daily-text .dw-title { font-size: clamp(30px, 4.6vw, 64px); text-transform: lowercase; text-shadow: 5px 5px 0 #000; line-height: .9; margin-bottom: 14px; color: var(--paper); }
-        .daily-text .dw-date { font-size: 12px; color: var(--tan); margin-bottom: 10px; }
-        .daily-text .dw-twist { display: inline-block; font-size: 14px; background: var(--red); color: var(--paper); padding: 4px 9px; margin-bottom: 10px; text-transform: lowercase; }
-        .daily-text p { font-size: 14px; line-height: 1.7; color: var(--tan); margin: 0 0 8px; }
+        .daily-text { max-width: clamp(320px, 30vw, 640px); }
+        .daily-text .dw-title { font-size: clamp(34px, 5.6vw, 96px); text-transform: lowercase; text-shadow: 5px 5px 0 #000; line-height: .9; margin-bottom: 18px; color: var(--paper); }
+        .daily-text .dw-date { font-size: clamp(12px, 1vw, 16px); color: var(--tan); margin-bottom: 10px; }
+        .daily-text .dw-twist { display: inline-block; font-size: clamp(14px, 1.3vw, 22px); background: var(--red); color: var(--paper); padding: 4px 9px; margin-bottom: 10px; text-transform: lowercase; }
+        .daily-text p { font-size: clamp(14px, 1.1vw, 19px); line-height: 1.7; color: var(--tan); margin: 0 0 8px; }
         .daily-pieces { display: flex; align-items: flex-end; gap: clamp(14px, 2vw, 40px); }
         .dp { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-        .dp .dglyph { font-size: clamp(90px, 24vh, 220px); line-height: .9; color: var(--paper); font-variant-emoji: text; text-shadow: 6px 6px 0 #000; }
+        .dp .dglyph { font-size: clamp(120px, min(46vh, 14vw), 520px); line-height: .9; color: var(--paper); font-variant-emoji: text; text-shadow: 6px 6px 0 #000; }
         .dp.foe .dglyph { color: var(--tan); }
-        .dp em { font-style: normal; font-size: 11px; color: var(--tan); text-transform: lowercase; }
-        .dp-vs { font-size: clamp(20px, 3vw, 40px); color: var(--gold); text-shadow: 3px 3px 0 #000; padding-bottom: 5vh; }
+        .dp em { font-style: normal; font-size: clamp(11px, 1vw, 16px); color: var(--tan); text-transform: lowercase; }
+        .dp-vs { font-size: clamp(24px, 4vw, 72px); color: var(--gold); text-shadow: 3px 3px 0 #000; padding-bottom: 5vh; }
         .dval { font-size: 16px; color: var(--ink); text-transform: lowercase; }
         .dval.red { color: var(--red); }
         .dp { animation: lb-bob 3.4s ease-in-out infinite; }
@@ -841,6 +841,21 @@
             .otb-main { padding: 56px 16px 12px; }
             .otb-side { border-left: 0; border-top: 4px solid var(--ink); }
         }
+    
+        /* ===== one type scale for every lobby tab (Offline, Online, OTB, Daily) ===== */
+        .lobby { --t-title: clamp(34px, 5.4vw, 88px); --t-body: clamp(13px, 1.05vw, 17px); --t-tag: clamp(13px, 1.2vw, 20px); --t-small: clamp(11px, .95vw, 15px); }
+        .lobby .fi-name, .lobby .otb-blurb .ob-title, .lobby .daily-text .dw-title { font-size: var(--t-title); line-height: .9; text-transform: lowercase; text-shadow: 5px 5px 0 #000; color: var(--paper); }
+        .lobby .otb-blurb .ob-title, .lobby .daily-text .dw-title { margin-bottom: 16px; }
+        .lobby .fi-desc, .lobby .otb-blurb p, .lobby .daily-text p { font-size: var(--t-body); line-height: 1.65; color: var(--tan); }
+        .lobby .otb-blurb p, .lobby .daily-text p { margin: 0 0 10px; }
+        .lobby .fi-spec, .lobby .daily-text .dw-twist { font-size: var(--t-tag); background: var(--red); color: var(--paper); padding: 4px 9px; text-transform: lowercase; }
+        .lobby .fi-slot, .lobby .daily-text .dw-date { font-size: var(--t-small); color: var(--tan); text-transform: lowercase; }
+        .lobby .dval { font-size: 13px; }
+    
+        /* lift the text blocks off the floor board (same height on every tab) */
+        .lobby .fi-text { padding-bottom: 9vh; }
+        .lobby .otb-blurb { bottom: 15vh; }
+        .lobby .daily-wrap { bottom: 15vh; }
     </style>
 </head>
 <body>
