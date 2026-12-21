@@ -1166,6 +1166,30 @@
         body.perf .fi-piece, body.perf .fi-shadow, body.perf .os-float, body.perf .dp, body.perf .dp .dglyph, body.perf .dp-vs,
         body.perf .oe-conf i, body.perf .os-hl.mate, body.perf .lk-prism { animation: none !important; }
         body.perf .oe-conf { display: none; }
+
+        /* ---------- Frosty menu theme ---------- */
+        html[data-theme="frosty"] .lobby, html[data-theme="frosty"] .otb {
+            --ink: #0d2438; --paper: #eef8ff; --tan: #a9d3ea; --wood: #16405f; --wood2: #1f5074;
+            --red: #2586c4; --gold: #9be7ff; --mute: #557a94; --soft: #d3ecf9;
+        }
+        html[data-theme="frosty"] .floor { background: repeating-conic-gradient(#7fb6d6 0% 25%, #4d86ab 0% 50%) 50% 0 / 110px 110px; }
+        html[data-theme="frosty"] .fcard.dk, html[data-theme="frosty"] .otb-prbtn { background: #5f9fc6 !important; }
+        html[data-theme="frosty"] .otb-fade { background: radial-gradient(ellipse at center, #1f5074 0%, #0d2438 70%); }
+        html[data-theme="frosty"] .lb-title em, html[data-theme="frosty"] .fightbtn { color: #eef8ff !important; }
+        html[data-theme="frosty"] .os-board { background: conic-gradient(#5f9fc6 25%, #eef8ff 0 50%, #5f9fc6 0 75%, #eef8ff 0) 0 0 / 25% 25%; box-shadow: 0 0 0 4px #0d2438; }
+        html[data-theme="frosty"] .os-board::before { background: #16405f; border-color: #0d2438; box-shadow: inset 0 0 0 3px #9be7ff; }
+        html[data-theme="frosty"] .os-hl { background: rgba(155, 231, 255, .65); }
+        html[data-theme="frosty"] .os-burst { border-color: #9be7ff; box-shadow: 0 0 16px rgba(155, 231, 255, .9); }
+        html[data-theme="frosty"] body:has(#lobby-screen:not(.hidden)) :is(#btn-settings, #btn-controls, #btn-locker) { background: #eef8ff; color: #0d2438; border-color: #0d2438; }
+        html[data-theme="frosty"] body:has(#lobby-screen:not(.hidden))::after {
+            content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: .75;
+            background:
+                radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 130px 170px,
+                radial-gradient(circle, #dff4ff 1.5px, transparent 2.5px) 60px 40px / 90px 110px;
+            animation: frost-snow 9s linear infinite;
+        }
+        @keyframes frost-snow { to { background-position: 130px 510px, -30px 370px; } }
+        @media (prefers-reduced-motion: reduce) { html[data-theme="frosty"] body::after { animation: none !important; } }
     </style>
 </head>
 <body>
@@ -3163,7 +3187,7 @@
         // Scales upward launch speeds so jump PEAK HEIGHT stays what the stages were tuned for
         // (peak = v^2 / 2g). Only air time changes. Set to 1 for higher jumps instead.
         const JUMP_SCALE = Math.sqrt(GRAVITY / 0.62);
-        const BLAST = { left: -360, right: 1640, top: -180, bottom: 860 };
+        const BLAST = { left: -500, right: 1780, top: -440, bottom: 960 };
         // Visible area in world coordinates (updated every frame by drawScene; depends on window aspect)
         const VIEW = { l: 0, r: 1280, t: 0, b: 720 };
 
@@ -8599,12 +8623,6 @@
                     const y = ry + 4 - hop - wv * wv * (3 + en * 12);
                     const ci = (r1 * 977 | 0) % COLO_TINTS.length, gi = Math.min(COLO_GLYPHS.length - 1, (r2 * COLO_GLYPHS.length) | 0);
                     c.drawImage(coloSprite(gi, ci, sz, sc), x - S / 2, y - S * 0.82, S, S);
-                    if (en > 0.4 && r1 > 0.4) {                                   // raised arms
-                        const ah = 8 + hop * 0.25;
-                        c.fillStyle = COLO_TINTS[ci];
-                        c.fillRect(x - sz * 0.5, y - sz * 0.8 - ah * 0.5, 3, ah);
-                        c.fillRect(x + sz * 0.5 - 3, y - sz * 0.8 - ah * 0.5, 3, ah);
-                    }
                     if ((j + r * 3) % 8 === 0) {                                  // somebody waves a flag
                         const fx = x + sz * 0.45, fy = y - sz * 0.5, wob = Math.sin(tick * 0.2 + j) * 5;
                         c.fillStyle = '#e2e8f0'; c.fillRect(fx, fy - 36, 2, 38);
@@ -10399,6 +10417,7 @@
                 }
             });
 
+            drawOffscreenBubbles(c, scale);
             emoteDrawFx(c, scale);
 
             (vfxHideBanners() ? [] : banners).forEach((b, i) => {
@@ -12779,7 +12798,7 @@
             wipe.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
             wipe.style.gridAutoRows = size + 'px';
             // checkerboard colours follow the active site theme (dark square first, light square second)
-            const WIPE_CH = { sakura: ['#8a4663', '#b0617f'], chesscom: ['#769656', '#eeeed2'] };
+            const WIPE_CH = { frosty: ['#4d86ab', '#eef8ff'], sakura: ['#8a4663', '#b0617f'], chesscom: ['#769656', '#eeeed2'] };
             const wc = WIPE_CH[document.documentElement.getAttribute('data-theme')] || ['#15100b', '#3b2b1d'];
             let maxD = 0, html = '';
             for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
@@ -13156,7 +13175,8 @@
         const THEME_SKINS = {
             classic: { name: 'Default',   desc: 'The original wood look', c: ['#241a12', '#ecdfc2', '#d5442f'], need: null },
             sakura:  { name: 'Sakura',    desc: 'Soft cherry blossom pinks', c: ['#6b2f48', '#fff0f4', '#e0587f'], need: null },
-            chesscom:{ name: 'Chess.com', desc: 'Dark UI with green board', c: ['#262421', '#769656', '#eeeed2'], need: { k: 'wins', n: 30 } }
+            chesscom:{ name: 'Chess.com', desc: 'Dark UI with green board', c: ['#262421', '#769656', '#eeeed2'], need: { k: 'wins', n: 30 } },
+            frosty:  { name: 'Frosty',    desc: 'Icy blues with falling snow', c: ['#16405f', '#eef8ff', '#2586c4'], need: null }
         };
         const EMOTES = [
             { id: 'gl',    txt: 'GOOD LUCK' },
@@ -13169,7 +13189,7 @@
             { id: 'ty',    txt: 'THANKS' }
         ];
 
-        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 'q:classic': 1, 't:classic': 1, 't:sakura': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', queen: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 'q:classic': 1, 't:classic': 1, 't:sakura': 1, 't:frosty': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', queen: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
         const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
         const EMO = { lastSent: -1e9, lastRecv: -1e9 };
         const EMOTE_MS = 2600;
@@ -13541,6 +13561,50 @@
             EMOTE_FX.push({ slot, txt: e.txt, t0: performance.now() });
             if (OTB.active) emotePill(nEl(mine ? 'otb-emo-bot' : 'otb-emo-top'), e.txt);
             emotePill(nEl('mp-emo'), (mine ? 'You: ' : 'Opponent: ') + e.txt);
+        }
+
+        // Smash-style bubble at the screen edge for any fighter who is off screen
+        const BUBBLE_ANIM = [];   // per fighter: { k: 0..1 shown, t: last time, bx, by, a }  (visual only)
+        function drawOffscreenBubbles(c, scale) {
+            const r = Math.max(30, 20 / scale), pad = r + 14;
+            fighters.forEach((f, i) => {
+                const st = BUBBLE_ANIM[i] || (BUBBLE_ANIM[i] = { k: 0, t: 0, bx: 0, by: 0, a: 0 });
+                const now = performance.now(), dt = Math.min(50, now - st.t);
+                st.t = now;
+                if (f.out || f.respawnTimer > 0) { st.k = 0; return; }   // KO'd: vanish at once
+                const x = f.x + f.w / 2, y = f.y + f.h / 2;
+                const off = x < VIEW.l || x > VIEW.r || y < VIEW.t || y > VIEW.b;
+                st.k = Math.max(0, Math.min(1, st.k + (off ? dt / 220 : -dt / 160)));
+                if (st.k <= 0) return;
+                if (off) {   // while shrinking away it stays where it last was
+                    st.bx = Math.max(VIEW.l + pad, Math.min(VIEW.r - pad, x));
+                    st.by = Math.max(VIEW.t + pad, Math.min(VIEW.b - pad, y));
+                    st.a = Math.atan2(y - st.by, x - st.bx);
+                }
+                const bx = st.bx, by = st.by;
+                // pop in with a small overshoot, shrink smoothly on the way out
+                const k1 = st.k - 1, size = off ? 1 + 2.7 * k1 * k1 * k1 + 1.7 * k1 * k1 : st.k * st.k;
+                const col = f.team === 1 ? '#38bdf8' : '#fb7185';
+                const a = st.a;
+                c.save();
+                c.translate(bx, by);
+                c.scale(size, size);
+                c.globalAlpha = Math.min(1, st.k * 2);
+                c.fillStyle = col;                       // pointer toward the fighter
+                c.beginPath();
+                c.moveTo(Math.cos(a) * (r + 13), Math.sin(a) * (r + 13));
+                c.lineTo(Math.cos(a - 0.45) * r, Math.sin(a - 0.45) * r);
+                c.lineTo(Math.cos(a + 0.45) * r, Math.sin(a + 0.45) * r);
+                c.fill();
+                c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2);
+                c.fillStyle = 'rgba(5, 7, 14, 0.85)'; c.fill();
+                c.lineWidth = 4; c.strokeStyle = col; c.stroke();
+                c.fillStyle = '#f8fafc';
+                c.font = `${Math.round(r * 1.25)}px serif`;
+                c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillText(f.def.icon + '\uFE0E', 0, 2);
+                c.restore();
+            });
         }
 
         // Speech bubble over the sender's fighter (world coordinates, called inside drawScene's camera transform)
