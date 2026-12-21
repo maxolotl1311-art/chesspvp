@@ -875,6 +875,37 @@
         .lobby .fi-text { padding-bottom: 9vh; }
         .lobby .otb-blurb { bottom: 15vh; }
         .lobby .daily-wrap { bottom: 15vh; }
+
+        /* ---- laptop fit: OTB + Daily content sizes to the room it actually has (logo untouched) ---- */
+        .lobby {
+            --t-title: clamp(28px, min(5.4vw, 8vh), 88px);
+            --t-body: clamp(12px, min(1.05vw, 1.9vh), 17px);
+            --t-tag: clamp(12px, min(1.2vw, 2.2vh), 20px);
+            --dtw: clamp(280px, calc(var(--stw) * .38), 620px);   /* daily text column */
+        }
+        /* OTB: title can never be wider than its column; blurb never grows up into the logo */
+        .lobby .otb-blurb .ob-title { font-size: min(var(--t-title), calc(var(--obw) / 5.6)); margin-bottom: clamp(8px, 1.6vh, 16px); }
+        .lobby .otb-blurb p { line-height: 1.5; margin-bottom: clamp(6px, 1.2vh, 10px); }
+        .lobby .otb-blurb { bottom: clamp(70px, 12vh, 130px); }
+        .lobby .otb-scene { top: max(15vh, 150px); }
+        /* board + caption must fit inside the stage (stage = window height minus the reserved bottom strip) */
+        .lobby { --obs: max(190px, min(26vw, 42vh, calc((100vh - 460px) / 1.05))); }
+        /* Daily: text column + pieces share the stage width instead of running under the sheet */
+        .lobby .daily-wrap { bottom: clamp(70px, 12vh, 130px); gap: clamp(16px, 2.5vw, 60px); }
+        .lobby .daily-wrap > * { min-width: 0; }
+        .lobby .daily-text { flex: 0 1 var(--dtw); max-width: var(--dtw); }
+        .lobby .daily-text .dw-title { font-size: min(var(--t-title), calc(var(--dtw) / 9.4)); margin-bottom: clamp(8px, 1.6vh, 16px); }
+        .lobby .daily-text p { line-height: 1.5; margin-bottom: clamp(5px, 1vh, 10px); }
+        .lobby .daily-pieces { flex: none; gap: clamp(8px, 1.4vw, 32px); }
+        .lobby .dp .dglyph { font-size: clamp(80px, min(38vh, calc(var(--stw) * .12)), 420px); }
+        .lobby .dp-vs { font-size: clamp(22px, min(3.4vw, 6vh), 64px); padding-bottom: 3vh; }
+
+        /* ---- OTB "X vs Y" screen: band is tall enough for the pieces on short laptop screens ---- */
+        .otb-vs::before { height: max(50vh, 330px); }
+        .vs-side { gap: clamp(6px, 1.2vh, 10px); }
+        .vs-side .vs-glyph { font-size: clamp(80px, 19vh, 230px); }
+        .vs-side .vs-name { font-size: clamp(16px, min(3vw, 4.6vh), 38px); }
+        .vs-mid { font-size: clamp(48px, 11vh, 140px); }
     
         /* ---- OTB player bars ---- */
         .otb-col { position: relative; --cbs: min(calc(100vh - 172px), calc(100vw - var(--side) - 56px)); width: var(--cbs); display: flex; flex-direction: column; gap: 10px; }
