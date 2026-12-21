@@ -497,6 +497,11 @@
         .srow canvas.sthumb { margin-left: auto; width: 84px; height: 45px; flex: none; border: 2px solid var(--ink); image-rendering: pixelated; opacity: .8; transition: opacity .2s ease; }
         .srow:hover canvas.sthumb, .srow.active canvas.sthumb { opacity: 1; }
         .srow.has-thumb::after, .srow.has-thumb.active::after { margin-left: 4px; }
+        .srow.locked { cursor: not-allowed; opacity: .6; }
+        .srow.locked:hover { padding-left: 2px; color: var(--mute) !important; }
+        .srow.locked canvas.sthumb { filter: grayscale(1) brightness(.45); }
+        .srow.locked .sname::before { content: '\1F512  LOCKED'; font-size: 9px; color: var(--red); }
+        .srow.beaten .sname::before { content: '\2713  BEATEN'; font-size: 9px; color: #16a34a; }
 
         /* fight button */
         .lobby .fightbtn { position: relative; overflow: hidden; transition: transform .18s var(--ease), box-shadow .18s var(--ease), background-color .3s ease, color .3s ease; }
@@ -2455,6 +2460,28 @@
         /* =====================================================================
            SAVED SETTINGS (localStorage)
            ===================================================================== */
+        /* ---------- map progress: win offline (vs the CPU) on every map to unlock the Chess Colosseum ---------- */
+        const MAPS_KEY = 'chesspvp.mapwins.v1';
+        const LOCKED_STAGE = 'colosseum';
+        let MAPS_WON = (() => {
+            try { const o = JSON.parse(localStorage.getItem(MAPS_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (err) { return {}; }
+        })();
+        function mapsSave() { try { localStorage.setItem(MAPS_KEY, JSON.stringify(MAPS_WON)); } catch (err) { /* storage blocked */ } }
+        function mapsNeeded() { return Object.keys(STAGES).filter(id => id !== LOCKED_STAGE); }
+        function mapsBeatenCount() { return mapsNeeded().filter(id => MAPS_WON[id]).length; }
+        function stageLocked(id) { return id === LOCKED_STAGE && !MAPS_WON._lazy && mapsBeatenCount() < mapsNeeded().length; }
+        // called when a whole offline match (not a single round) is won by the player's side
+        function mapsRecordWin(id) {
+            if (id === LOCKED_STAGE || MAPS_WON[id]) return;
+            const wasLocked = stageLocked(LOCKED_STAGE);
+            MAPS_WON[id] = 1; mapsSave();
+            if (wasLocked && !stageLocked(LOCKED_STAGE)) {
+                try { cosToast('UNLOCKED: CHESS COLOSSEUM. ALL MAPS BEATEN', 5200); } catch (err) {}
+            } else {
+                try { cosToast('MAP BEATEN ' + mapsBeatenCount() + '/' + mapsNeeded().length, 2600); } catch (err) {}
+            }
+        }
+
         const SETTINGS_KEY = 'chesspvp.settings.v1';
         let savedSettings = {};
         let loadingSettings = false;
@@ -2479,7 +2506,7 @@
             if (FIGHTERS[savedSettings.p1]) p1Pick = savedSettings.p1;
             if (FIGHTERS[savedSettings.p2]) p2Pick = savedSettings.p2;
             if (FIGHTERS[savedSettings.p3]) p3Pick = savedSettings.p3;
-            if (STAGES[savedSettings.stage]) stageId = savedSettings.stage;
+            if (STAGES[savedSettings.stage] && !stageLocked(savedSettings.stage)) stageId = savedSettings.stage;
             if ([1, 3, 5].includes(savedSettings.bestOf)) bestOf = savedSettings.bestOf;
             randomP2 = savedSettings.randP2 === true;
             randomStage = savedSettings.randMap === true;
@@ -2742,6 +2769,7 @@
             const wName = two ? `TEAM ${winner.team}` : `${tagOf(winner)} ${winner.def.name}`;
             series.over = over;
             if (DAILY.on) dailyRecord(winner.team === 1, stageClock);
+            if (over && winner.team === 1 && mode === 'bot' && !DAILY.on && !NET.room && !OTB.fight && !OTB.active) mapsRecordWin(stageId);
             if (over && NET.room && NET.inMatch && !OTB.fight) eloReport(winner.team - 1 === NET.slot ? 1 : 0, undefined, undefined, winner.team - 1 === NET.slot ? winner.id : null);
             const multi = series.bestOf > 1;
 
@@ -3063,7 +3091,7 @@
                 spawns: [{ x: 360, y: 215 }, { x: 640, y: 130 }, { x: 920, y: 215 }],
                 accent: '#f59e0b',
                 hint: 'random arena events, roaring crowd',
-                tip: 'THE CROWD WANTS A SHOW. EVERY TEN SECONDS THE EMPEROR DECREES A RANDOM EVENT: A PAWN STAMPEDE ALONG THE FLOOR, FALLING COLUMNS, FIRE PITS, OR A SANDSTORM THAT SHOVES EVERYONE SIDEWAYS. EVERY EVENT IS ANNOUNCED FIRST. THE LOW PLATFORMS ARE SAFE FROM THE STAMPEDE AND THE FIRE, BUT COLUMNS HIT PLATFORMS TOO.',
+                tip: 'THE CROWD WANTS A SHOW. EVERY TEN SECONDS THE EMPEROR DECREES A RANDOM EVENT: A PAWN STAMPEDE ALONG THE FLOOR, FALLING COLUMNS, FIRE PITS, A SANDSTORM THAT SHOVES EVERYONE SIDEWAYS, A VOLLEY OF ARROWS FROM THE STANDS, OR TRAPDOORS THAT DROP AWAY PIECES OF THE FLOOR. EVERY EVENT IS ANNOUNCED FIRST. THE LOW PLATFORMS ARE SAFE FROM THE STAMPEDE, THE FIRE AND THE TRAPDOORS, BUT COLUMNS AND ARROWS HIT PLATFORMS TOO.',
                 music: { colo: true, semi: 0, tempo: 0.92, wave: 'sawtooth', cut: 3000 },
                 theme: 'colosseum'
             }
@@ -3323,7 +3351,16 @@
                     btn.addEventListener('click', () => pickStage(btn.getAttribute('data-stage')));
                 });
             }
-            stages.forEach((st, n) => sg.children[n].classList.toggle('active', stageId === st.id));
+            stages.forEach((st, n) => {
+                const row = sg.children[n], lk = stageLocked(st.id);
+                row.classList.toggle('active', stageId === st.id);
+                row.classList.toggle('locked', lk);
+                row.classList.toggle('beaten', !lk && st.id !== LOCKED_STAGE && !!MAPS_WON[st.id]);
+                const hint = row.querySelector('.shint');
+                if (hint) hint.textContent = lk
+                    ? 'LOCKED: BEAT EVERY OTHER MAP OFFLINE (' + mapsBeatenCount() + '/' + mapsNeeded().length + ')'
+                    : (st.hint || '');
+            });
             otbSyncUi();
         }
 
@@ -3472,6 +3509,12 @@
         }
 
         function pickStage(id) {
+            if (stageLocked(id)) {
+                playSfx('click');
+                const left = mapsNeeded().length - mapsBeatenCount();
+                try { cosToast('LOCKED. BEAT ' + left + ' MORE MAP' + (left === 1 ? '' : 'S') + ' OFFLINE VS THE CPU', 3200); } catch (err) {}
+                return;
+            }
             if (NET.room) {
                 if (NET.role !== 'host') { netToast('ONLY THE HOST PICKS THE MAP'); return; }
                 if (NET.inMatch) return;
@@ -3578,7 +3621,7 @@
                 vx: 0, vy: 0,
                 facing,
                 damage: 0,
-                stocks: 3,
+                stocks: (stageId === 'colosseum') ? 5 : 3,     // the Colosseum arena gives 5 lives (the basement below it resets to TW_LIVES)
                 jumpsLeft: 2,
                 grounded: false,
                 ledgeGrabbed: false,
@@ -3622,7 +3665,7 @@
             if (DAILY.tab) { lobbyWipe(() => { dailyApply(); }, { emblem: '\u265B' }); return; }
             lobbyWipe(() => {
                 if (randomStage) {
-                    const sids = Object.keys(STAGES);
+                    const sids = Object.keys(STAGES).filter(i => !stageLocked(i));
                     const pool = lobbyStage ? sids.filter(i => i !== stageId) : sids;   // rematch: avoid repeating the last map
                     if (!lobbyStage) lobbyStage = stageId;
                     stageId = pool[Math.floor(Math.random() * pool.length)];
@@ -3630,6 +3673,7 @@
                     stageId = lobbyStage;
                     lobbyStage = null;
                 }
+                if (stageLocked(stageId)) stageId = 'checker';
                 const ids = Object.keys(FIGHTERS);
                 activeP2 = randomP2 ? ids[Math.floor(Math.random() * ids.length)] : p2Pick;
                 activeAllies = [p3Pick, ids[Math.floor(Math.random() * ids.length)]];   // your teammate is your pick; the other team's partner is random
@@ -3653,7 +3697,8 @@
             series.over = false;
             if (NET.room) tick = 0;          // online: every round starts from an identical clock
             stageClock = 0;
-            { if (STAGES.colosseum.twist) restoreColoTwist(STAGES.colosseum); const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.tele = null; hs.colo = null; hs.colHit = {}; (hs.portals || []).forEach(pt => { pt.charge = 0; pt.arrive = undefined; pt.depart = undefined; }); hs.plats.forEach(p => { p.off = false; }); }
+            colNewSeed();
+            { if (STAGES.colosseum.twist) restoreColoTwist(STAGES.colosseum); const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.tele = null; hs.colo = null; hs.colHit = {}; hs.trapHoles = false; if (hs.fx) hs.fx = hs.fx.filter(e => !e.trap); (hs.portals || []).forEach(pt => { pt.charge = 0; pt.arrive = undefined; pt.depart = undefined; }); hs.plats.forEach(p => { p.off = false; }); }
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -4230,8 +4275,8 @@
         function botColoZones(st) {
             const o = st.colo;
             if (!o || !o.cxs) return [];
-            if (!(o.state === 'fall' || o.state === 'fire' || (o.state === 'warn' && o.p >= botReact()))) return [];
-            const hw = (o.ev === 1 ? COL_COL_W : COL_FIRE_W) / 2 + 10;
+            if (!(o.state === 'fall' || o.state === 'fire' || (o.ev === 4 && o.state === 'run') || (o.ev === 5 && (o.state === 'drop' || o.state === 'regen')) || (o.state === 'warn' && o.p >= botReact()))) return [];
+            const hw = o.ev === 5 ? st.main.w / 16 + 6 : (o.ev === 4 ? 24 : (o.ev === 1 ? COL_COL_W : COL_FIRE_W) / 2 + 10);
             return o.cxs.map(cx => ({ a: cx - hw, b: cx + hw }));
         }
         // Columns the bot should not step into right now (dropped queen)
@@ -4250,7 +4295,7 @@
             const accel = Math.max(1.0, cfg.moveAccel);
 
             // Blunder Alley: get out from under the dropped queen
-            const zone = botAvoidZones(st).find(z => bot.x + bot.w > z.a && bot.x < z.b && !(st.theme === 'colosseum' && st.colo && st.colo.ev === 2 && feet < m.y - COL_FIRE_H - 8));
+            const zone = botAvoidZones(st).find(z => bot.x + bot.w > z.a && bot.x < z.b && !(st.theme === 'colosseum' && st.colo && ((st.colo.ev === 2 && feet < m.y - COL_FIRE_H - 8) || (st.colo.ev === 5 && feet < m.y - 20))));
             if (zone && bot.x + bot.w > zone.a && bot.x < zone.b) {
                 const leftX = zone.a - bot.w / 2 - 14, rightX = zone.b + bot.w / 2 + 14;
                 const okL = leftX >= m.x + bot.w / 2 + 6, okR = rightX <= m.x + m.w - bot.w / 2 - 6;
@@ -4720,28 +4765,70 @@
         // Chess Colosseum: every COL_CYCLE steps the Emperor decrees a random event (announced first).
         // 0 pawn stampede, 1 falling columns, 2 fire pits, 3 sandstorm. Everything is a pure function
         // of stageClock (online-safe): the event, direction and lanes all come from a hash of the cycle number.
-        const COL_START = 240, COL_CYCLE = 600, COL_WARNS = [90, 100, 80, 80];
-        const COL_NAMES = ['PAWN STAMPEDE', 'FALLING COLUMNS', 'FIRE PITS', 'SANDSTORM'];
+        const COL_START = 240, COL_CYCLE = 600, COL_WARNS = [90, 100, 80, 80, 85, 90];
+        const COL_NAMES = ['PAWN STAMPEDE', 'FALLING COLUMNS', 'FIRE PITS', 'SANDSTORM', 'ARROW VOLLEY', 'TRAPDOORS'];
+        const COL_ARROWS = 6, COL_ARROW_STEP = 8, COL_ARROW_FALL = 14, COL_ARROW_TOT = COL_ARROWS * COL_ARROW_STEP + COL_ARROW_FALL + 50, COL_TRAP_OPEN = 130, COL_TRAP_REGEN = 45;
         const COL_COL_W = 88, COL_COL_H = 130, COL_FIRE_H = 125, COL_FIRE_W = 70;
         const COL_EV = [];
+        // Per-round seed: random offline, and derived from the shared room code online so both players still see the same thing
+        let COL_SEED = 0;
+        function colNewSeed() {
+            if (NET.room) {
+                let h = 7; const str = String(NET.code) + ':' + (series ? series.round : 0);
+                for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 0x01000193);
+                COL_SEED = h >>> 0;
+            } else COL_SEED = (Math.random() * 0xFFFFFFFF) >>> 0;
+            COL_EV.length = 0;
+        }
         function colEvent(n) {
             while (COL_EV.length <= n) {
                 const k = COL_EV.length;
-                let e = (Math.imul(k + 11, 0x9E3779B1) >>> 16) % 4;
-                if (k > 0 && e === COL_EV[k - 1]) e = (e + 1 + ((k >> 1) % 3)) % 4;   // never the same event twice running
+                let e = (Math.imul((k + 11) ^ COL_SEED, 0x9E3779B1) >>> 16) % 6;
+                if (k > 0 && e === COL_EV[k - 1]) e = (e + 1 + ((k >> 1) % 5)) % 6;   // never the same event twice running
                 COL_EV.push(e);
             }
             return COL_EV[Math.max(0, n)];
         }
         function colLanes(st, ev, n) {
-            const m = st.main, h = Math.imul(n + 5, 0x9E3779B1) >>> 16;
+            const m = st.main, h = Math.imul((n + 5) ^ COL_SEED, 0x9E3779B1) >>> 16;
             if (ev === 1) {
-                const l1 = h % 6, l2 = (l1 + 2 + ((h >> 3) % 3)) % 6;
-                return [l1, l2].map(l => m.x + m.w * (0.14 + l * 0.144));
+                // two columns at free positions along the floor (not fixed lanes), always well apart
+                const h2 = Math.imul((n + 91) ^ COL_SEED, 0x85EBCA6B) >>> 16, h3 = Math.imul((n + 17) ^ COL_SEED, 0xC2B2AE35) >>> 16;
+                const u1 = 0.1 + 0.8 * ((h % 1000) / 999);
+                const gap = 0.28 + 0.3 * ((h2 % 1000) / 999);
+                let u2 = u1 + (u1 > 0.5 ? -gap : gap);
+                if (u2 < 0.1 || u2 > 0.9) u2 = u1 + (u1 > 0.5 ? gap : -gap);
+                u2 = Math.max(0.1, Math.min(0.9, u2));
+                const us = (h3 & 1) ? [u1, u2] : [u2, u1];
+                return us.map(u => m.x + m.w * u);
+            }
+            if (ev === 4) {                               // six arrows at free positions
+                const out = [];
+                for (let k = 0; k < COL_ARROWS; k++) {
+                    const hk = Math.imul((n * 7 + k + 29) ^ COL_SEED, 0x85EBCA6B) >>> 16;
+                    out.push(m.x + m.w * (0.05 + 0.9 * ((hk % 1000) / 999)));
+                }
+                return out;
+            }
+            if (ev === 5) {                               // three trapdoors on three different tiles, never touching
+                const picked = [];
+                for (let k = 0; k < 12 && picked.length < 3; k++) {
+                    const c0 = (Math.imul((n * 5 + k + 3) ^ COL_SEED, 0xC2B2AE35) >>> 16) % 8;
+                    if (picked.every(q => Math.abs(q - c0) > 1)) picked.push(c0);
+                }
+                for (let c0 = 0; picked.length < 3 && c0 < 8; c0 += 3) if (picked.every(q => Math.abs(q - c0) > 1)) picked.push(c0);
+                return picked.sort((a, b) => a - b).map(c0 => m.x + (c0 + 0.5) * m.w / 8);
             }
             const out = [];
             for (let k = h & 1; k < 8; k += 2) out.push(m.x + (k + 0.5) * m.w / 8);
             return out;
+        }
+        // Trapdoors: the chosen floor tiles shake, drop away and come back (same chunk animation as Zugzwang Ruins)
+        function coloTrap(st, o, state, t, p) {
+            const m = st.main, cw = m.w / 8;
+            o.cols = o.cxs.map((cx, i) => ({ x1: cx - cw / 2, x2: cx + cw / 2, c: o.n * 3 + i, state, t, p }));
+            st.fx = (st.fx || []).filter(e => !e.trap).concat(o.cols.map(cl => Object.assign({ trap: true }, cl)));
+            if (state !== 'warn') { st.holes = o.cols.map(cl => ({ x1: cl.x1, x2: cl.x2, age: t })); st.trapHoles = true; }
         }
         function colCrush(st, cx, y) {
             const top = y - COL_COL_H, l = cx - COL_COL_W / 2, r = cx + COL_COL_W / 2;
@@ -4930,19 +5017,23 @@
         function updateColosseumHazard(st) {
             st.colo = null;
             if (st.twist) { updateColoTwist(st); return; }
+            if (st.fx && st.fx.length) st.fx = st.fx.filter(e => !e.trap);          // trapdoor leftovers
+            if (st.trapHoles) { st.holes = []; st.trapHoles = false; }
             if (appState === 'lobby') return;
             const t = stageClock - COL_START;
             if (t < 0) return;
             const m = st.main, n = Math.floor(t / COL_CYCLE), ph = t % COL_CYCLE, live = appState === 'playing';
-            const ev = colEvent(n), dir = ((Math.imul(n + 3, 0x9E3779B1) >>> 17) & 1) ? 1 : -1;
+            const ev = colEvent(n), dir = ((Math.imul((n + 3) ^ COL_SEED, 0x9E3779B1) >>> 17) & 1) ? 1 : -1;
             const W = COL_WARNS[ev];
             if (ph === 0 || !st.colHit) st.colHit = {};
             const base = { ev, n, dir, ph, name: COL_NAMES[ev] };
-            const cxs = (ev === 1 || ev === 2) ? colLanes(st, ev, n) : null;
+            const cxs = (ev === 1 || ev === 2 || ev === 4 || ev === 5) ? colLanes(st, ev, n) : null;
             if (cxs) base.cxs = cxs;
             if (ph < W) {
                 st.colo = Object.assign(base, { state: 'warn', p: ph / W });
-                if (live && ph === 0) { playSfx('crowdRoar'); playSfx(ev === 0 ? 'rookWarn' : (ev === 3 ? 'sandWind' : 'check')); }
+                if (ev === 5) coloTrap(st, base, 'warn', ph, ph / W);
+                if (live && ph === 0) { playSfx('crowdRoar'); playSfx(ev === 0 ? 'rookWarn' : (ev === 3 ? 'sandWind' : (ev === 5 ? 'crack1' : 'check'))); }
+                if (live && ev === 5) { if (ph === 38) { playSfx('crack2'); shakeMag = Math.max(shakeMag, 3); } else if (ph === 66) { playSfx('crack3'); shakeMag = Math.max(shakeMag, 5); } }
                 return;
             }
             const a = ph - W;
@@ -5006,6 +5097,36 @@
                         }
                     });
                 });
+            } else if (ev === 4) {                            // ---- arrow volley: archers in the stands loose six arrows
+                if (a >= COL_ARROW_TOT) return;
+                st.colo = Object.assign(base, { state: 'run', p: a / COL_ARROW_TOT, a });
+                if (!live) return;
+                const m0 = m.y - 620;
+                cxs.forEach((cx, k) => {
+                    const ak = a - k * COL_ARROW_STEP;
+                    if (ak < 0) return;
+                    if (ak < COL_ARROW_FALL) {
+                        const tip = m0 + 620 * (ak + 1) / COL_ARROW_FALL;
+                        fighters.forEach((f, i) => {
+                            if (!f || f.respawnTimer > 0 || f.out || st.colHit[i]) return;
+                            if (Math.abs(f.x + f.w / 2 - cx) < 12 + f.w / 2 - 4 && tip > f.y - 4 && tip - 44 < f.y + f.h) {
+                                st.colHit[i] = true;
+                                applyHit(null, f, 9, 7, ((f.x + f.w / 2) > cx ? 1 : -1) * 0.3, -0.9, true);
+                                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#e2e8f0', 8);
+                            }
+                        });
+                    } else if (ak === COL_ARROW_FALL) {
+                        playSfx('crack1'); shakeMag = Math.max(shakeMag, 2);
+                        spawnDust(cx, m.y, 0, 3);
+                    }
+                });
+            } else if (ev === 5) {                            // ---- trapdoors: three floor tiles drop away (platforms are safe)
+                if (a >= COL_TRAP_OPEN + COL_TRAP_REGEN) return;
+                const regen = a >= COL_TRAP_OPEN;
+                st.colo = Object.assign(base, { state: regen ? 'regen' : 'drop', p: regen ? (a - COL_TRAP_OPEN) / COL_TRAP_REGEN : a / COL_TRAP_OPEN });
+                coloTrap(st, base, regen ? 'regen' : 'drop', regen ? a - COL_TRAP_OPEN : a, base.p);
+                if (live && a === 0) { playSfx('crumble'); shakeMag = Math.max(shakeMag, 12); cxs.forEach(cx => { spawnBurst(cx, m.y + 10, '#fbbf24', 14); spawnDust(cx, m.y, 0, 8); }); }
+                if (live && a === COL_TRAP_OPEN) playSfx('regen');
             } else {                                          // ---- sandstorm: a steady wind shoves everybody sideways
                 const RUN = 260;
                 if (a >= RUN) return;
@@ -7648,6 +7769,35 @@
         /* ===== Chess Colosseum twist: drawing (cracks, falling debris, the dark basement, lighting, title card) ===== */
         function twHash(n) { return ((Math.imul(n + 7, 0x9E3779B1) >>> 12) & 1023) / 1023; }
 
+        // Fixed jagged crack path: it heads along (ax, ay) with a sideways wobble, and looks the same every frame
+        function twCrackPts(seed, x0, y0, ax, ay, n, step, jit) {
+            const pts = [[x0, y0]], nx = -ay, ny = ax;
+            let x = x0, y = y0;
+            for (let k = 1; k <= n; k++) {
+                const w = (twHash(seed * 37 + k * 5) - 0.5) * 2 * jit;
+                x += ax * step + nx * w; y += ay * step + ny * w;
+                pts.push([x, y]);
+            }
+            return pts;
+        }
+        // Draws the first q (0..1) of a crack path: a glow, a bright flash near the collapse, and a dark core.
+        // Returns where the tip is.
+        function twStrokeCrack(c, pts, q, w, heat, flash) {
+            if (q <= 0) return null;
+            const segs = pts.length - 1, f = Math.min(1, q) * segs, full = Math.min(segs, Math.floor(f)), part = f - full;
+            let tip = pts[full];
+            if (full < segs) { const a = pts[full], b = pts[full + 1]; tip = [a[0] + (b[0] - a[0]) * part, a[1] + (b[1] - a[1]) * part]; }
+            const path = () => {
+                c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+                for (let k = 1; k <= full; k++) c.lineTo(pts[k][0], pts[k][1]);
+                if (full < segs) c.lineTo(tip[0], tip[1]);
+            };
+            c.strokeStyle = `rgba(251, 146, 60, ${heat * 0.8})`; c.lineWidth = w * 3; path(); c.stroke();
+            if (flash > 0) { c.strokeStyle = `rgba(255, 240, 200, ${flash * 0.9})`; c.lineWidth = w * 2.2; path(); c.stroke(); }
+            c.strokeStyle = flash > 0 ? `rgba(18, 10, 4, ${1 - flash * 0.7})` : '#120a04'; c.lineWidth = w; path(); c.stroke();
+            return tip;
+        }
+
         function drawBgBasement(c, st) {
             const vl = Math.min(0, VIEW.l) - 120, vr = Math.max(WORLD_W, VIEW.r) + 120, m = st.main;
             c.save();
@@ -7726,20 +7876,72 @@
             const tw = st.twist; if (!tw) return;
             const m = st.main, t = tw.t;
             if (!tw.base) {
-                if (t >= TW_A && t < TW_C) {                           // cracks spreading over the board
+                if (t >= TW_A && t < TW_C) {                           // cracks spreading over the board and the platforms
                     const p = Math.min(1, (t - TW_A) / TW_B);
+                    // the last moments before the collapse: light bursts out of every crack
+                    const flash = Math.max(0, Math.min(1, (t - (TW_C - 16)) / 16));
+                    const pulse = 0.5 + 0.5 * Math.sin(tick * 0.35);
+                    const heat = Math.min(0.85, 0.06 + 0.5 * p * p + 0.12 * p * pulse);
                     c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+                    const tips = [];
+                    // grow(): a crack starts at its own moment and races out along a FIXED jagged path
+                    // (the shape never changes, only how far it has travelled), fast at first and then slowing down
+                    const grow = (pts, s0, dur, w) => {
+                        const u = Math.max(0, Math.min(1, (p - s0) / dur));
+                        const q = 1 - (1 - u) * (1 - u);
+                        const tip = twStrokeCrack(c, pts, q, w * (0.7 + 0.3 * q), heat, flash);
+                        if (tip && q < 1) tips.push(tip);
+                        return q;
+                    };
+                    // main floor: seven fractures that break in from the top one after another
+                    const floorX = [];
                     for (let i = 0; i < 7; i++) {
-                        const x0 = m.x + m.w * (0.08 + 0.84 * twHash(i * 5 + 1)), n = 6, len = m.h * Math.min(1, p * 1.4);
-                        const pts = [[x0, m.y]];
-                        for (let k = 1; k <= n; k++) pts.push([x0 + (twHash(i * 31 + k) - 0.5) * 46 * k * p, m.y + len * k / n]);
-                        [['rgba(251, 146, 60, ' + (0.15 + p * 0.5) + ')', 7], ['#120a04', 3]].forEach(([col, lw]) => {
-                            c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
-                            pts.forEach(([px, py], k) => k ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke();
+                        const x0 = m.x + m.w * (0.08 + 0.84 * twHash(i * 5 + 1));
+                        const s0 = 0.04 + 0.5 * twHash(i * 11 + 3), dur = 0.32 + 0.2 * twHash(i * 7 + 2);
+                        floorX.push(x0);
+                        const down = twCrackPts(i + 1, x0, m.y + 1, 0, 1, 6, m.h / 6, 11);
+                        const q = grow(down, s0, dur, 3.2);
+                        // a side branch splits off the main fracture once it is deep enough
+                        const bs = down[3], dir = twHash(i * 13 + 9) < 0.5 ? -1 : 1;
+                        const br = twCrackPts(i + 40, bs[0], bs[1], dir * 0.8, 0.6, 3, 11, 6);
+                        if (q > 0.5) grow(br, s0 + dur * 0.5, dur * 0.8, 2.2);
+                        // and the surface splits open both ways along the top
+                        const sr = twCrackPts(i + 80, x0, m.y + 2, 1, 0, 6, 11, 3), sl = twCrackPts(i + 120, x0, m.y + 2, -1, 0, 6, 11, 3);
+                        grow(sr, s0 + dur * 0.15, dur * 1.1, 2.6); grow(sl, s0 + dur * 0.15, dur * 1.1, 2.6);
+                    }
+                    // the platforms get hit too: they are about to go
+                    st.plats.forEach((pl, k) => {
+                        if (pl.off) return;
+                        for (let j = 0; j < 2; j++) {
+                            const x0 = pl.x + pl.w * (0.28 + 0.44 * j + (twHash(k * 9 + j * 4 + 5) - 0.5) * 0.18);
+                            const s0 = 0.38 + 0.12 * j + 0.08 * k;
+                            grow(twCrackPts(k * 7 + j + 200, x0, pl.y + 1, 0, 1, 3, pl.h / 3, 5), s0, 0.28, 2.4);
+                            grow(twCrackPts(k * 7 + j + 230, x0, pl.y + 1, 1, 0, 3, 8, 2), s0 + 0.05, 0.3, 2);
+                            grow(twCrackPts(k * 7 + j + 260, x0, pl.y + 1, -1, 0, 3, 8, 2), s0 + 0.05, 0.3, 2);
+                        }
+                    });
+                    // a bright spark rides the tip of every crack that is still spreading
+                    tips.forEach(([tx, ty]) => {
+                        c.fillStyle = `rgba(255, 214, 140, ${0.55 + 0.35 * pulse})`;
+                        c.beginPath(); c.arc(tx, ty, 2.6, 0, Math.PI * 2); c.fill();
+                    });
+                    // grit trickling out of the floor and platform cracks once they are deep
+                    if (p > 0.25) {
+                        c.fillStyle = 'rgba(40, 24, 14, 0.8)';
+                        floorX.forEach((fx, i) => {
+                            const ph = (t * 0.7 + i * 9) % 20;
+                            c.globalAlpha = Math.max(0, 1 - ph / 20) * Math.min(1, (p - 0.25) * 3);
+                            c.fillRect(fx + Math.sin(i * 3 + ph * 0.5) * 4, m.y + m.h + ph * ph * 0.35, 2, 3);
                         });
-                        const gx = m.x + m.w * (0.08 + 0.84 * twHash(i * 5 + 1));
-                        c.strokeStyle = '#120a04'; c.lineWidth = 3; c.beginPath();      // surface crack along the top
-                        c.moveTo(gx - 60 * p, m.y + 2); c.lineTo(gx + 60 * p, m.y + 2); c.stroke();
+                        st.plats.forEach((pl, k) => {
+                            if (pl.off || p < 0.45) return;
+                            for (let j = 0; j < 2; j++) {
+                                const ph = (t * 0.8 + k * 7 + j * 11) % 18;
+                                c.globalAlpha = Math.max(0, 1 - ph / 18) * Math.min(1, (p - 0.45) * 3);
+                                c.fillRect(pl.x + pl.w * (0.3 + 0.4 * j), pl.y + pl.h + ph * ph * 0.35, 2, 3);
+                            }
+                        });
+                        c.globalAlpha = 1;
                     }
                     c.restore();
                 }
@@ -7868,7 +8070,7 @@
             // the cheering crowd: cached sprites, one drawImage each
             for (let r = 0; r < 5; r++) {
                 const ry = 232 + r * 50, sz = 30 + r * 3, gap = 40 + r * 2, S = sz * 1.5;
-                c.globalAlpha = 0.8 + r * 0.05;
+                c.globalAlpha = 0.4 + r * 0.03;      // the crowd stays dim so the fighters stand out in front of it
                 const j0 = Math.floor(vl / gap) - 1, j1 = Math.ceil(vr / gap) + 1;
                 for (let j = j0; j <= j1; j++) {
                     const id = r * 977 + j * 13 + 4001;
@@ -7895,6 +8097,13 @@
                     }
                 }
                 c.globalAlpha = 1;
+            }
+
+            // a dark veil over the stands: the crowd becomes a backdrop and the fighters read clearly against it
+            {
+                const vg = c.createLinearGradient(0, 200, 0, 480);
+                vg.addColorStop(0, 'rgba(22, 6, 34, 0.30)'); vg.addColorStop(1, 'rgba(22, 6, 34, 0.5)');
+                c.fillStyle = vg; c.fillRect(vl, 200, W, 280);
             }
 
             // the Emperor (a gold sprite with glow) bobs when the crowd is wild
@@ -7996,6 +8205,31 @@
                         c.fillStyle = gl; c.fillRect(cx - 120, m.y - h - 120, 240, h + 240);
                         coloFlame(c, cx, m.y, COL_FIRE_W * 1.05, h + Math.sin(tick * 0.5 + i) * 8, i * 2.1);
                     }
+                });
+            } else if (o.ev === 4) {
+                const lane = (cx, k) => {
+                    if (warn) {
+                        c.fillStyle = `rgba(239, 68, 68, ${0.10 + pulse * 0.2})`; c.fillRect(cx - 13, 40, 26, m.y - 40);
+                        c.fillStyle = '#fbbf24'; c.font = '16px "Press Start 2P", monospace'; c.fillText('!', cx, m.y - 18 - Math.abs(Math.sin(tick * 0.25 + k)) * 5);
+                        return;
+                    }
+                    const ak = o.a - k * COL_ARROW_STEP;
+                    if (ak < 0) return;
+                    const fade = Math.min(1, (COL_ARROW_TOT - o.a) / 14);
+                    const tip = ak < COL_ARROW_FALL ? (m.y - 620) + 620 * (ak + 1) / COL_ARROW_FALL : m.y + 2;
+                    c.save(); c.globalAlpha = ak < COL_ARROW_FALL ? 1 : fade;
+                    if (ak < COL_ARROW_FALL) { c.fillStyle = 'rgba(226, 232, 240, 0.25)'; c.fillRect(cx - 2, tip - 150, 4, 150); }   // motion streak
+                    c.strokeStyle = '#7c4a21'; c.lineWidth = 3; c.beginPath(); c.moveTo(cx, tip - 44); c.lineTo(cx, tip - 6); c.stroke();
+                    c.fillStyle = '#e2e8f0'; c.beginPath(); c.moveTo(cx, tip + 2); c.lineTo(cx + 6, tip - 10); c.lineTo(cx - 6, tip - 10); c.closePath(); c.fill();
+                    c.fillStyle = '#ef4444'; c.fillRect(cx - 6, tip - 46, 4, 10); c.fillRect(cx + 2, tip - 46, 4, 10);
+                    c.restore();
+                };
+                o.cxs.forEach(lane);
+            } else if (o.ev === 5) {
+                (o.cols || []).forEach(col => drawCrumbleColumn(c, st, col));
+                if (warn) o.cxs.forEach(cx => {
+                    c.fillStyle = '#fecaca'; c.font = '16px "Press Start 2P", monospace';
+                    c.fillText('!', cx, m.y - 12 - Math.abs(Math.sin(tick * 0.2)) * 6);
                 });
             } else {
                 const a = warn ? 0.05 + pulse * 0.05 : 0.18 * (o.ramp || 0);
@@ -11673,6 +11907,13 @@
             }, otbReduced() ? 500 : OTB_VS_MS);
         }
 
+        // OTB arena pick: the Chess Colosseum is only used when a king is in the fight, every other fight gets a different map
+        function otbPickArena(a, b, last) {
+            if (String(a).toLowerCase() === 'k' || String(b).toLowerCase() === 'k') return 'colosseum';
+            const ids = Object.keys(STAGES).filter(i => i !== 'colosseum' && i !== last);
+            return ids[Math.floor(Math.random() * ids.length)];
+        }
+
         function otbStartFight() {
             const fi = OTB.fightInfo;
             if (!fi || OTB.fight) return;
@@ -11680,10 +11921,9 @@
             const p1ch = attIsP1 ? fi.att : fi.def, p2ch = attIsP1 ? fi.def : fi.att;
             if (OTB.online) {
                 if (NET.role === 'host') {
-                    const ids = Object.keys(STAGES).filter(i => i !== NET.lastStage);
                     netHostGo('match', {
                         f0: OTB_FIGHTER[p1ch.toLowerCase()], f1: OTB_FIGHTER[p2ch.toLowerCase()],
-                        st: ids[Math.floor(Math.random() * ids.length)], bo: 1, otb: true
+                        st: otbPickArena(p1ch, p2ch, NET.lastStage), bo: 1, otb: true
                     });
                 }
                 return;                              // the guest waits for the host's 'go'
@@ -11697,8 +11937,7 @@
                 mode = OTB.cpu ? 'bot' : 'pvp';
                 p1Pick = OTB_FIGHTER[p1ch.toLowerCase()];
                 p2Pick = activeP2 = OTB_FIGHTER[p2ch.toLowerCase()];
-                const ids = Object.keys(STAGES).filter(i => i !== OTB.lastStage);
-                stageId = OTB.lastStage = ids[Math.floor(Math.random() * ids.length)];
+                stageId = OTB.lastStage = otbPickArena(p1ch, p2ch, OTB.lastStage);
                 lobbyStage = null; bestOf = 1; series = newSeries();
                 startRound();
                 fighters.forEach(f => { f.stocks = 1; });
@@ -12833,6 +13072,14 @@
                 if (tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable)) return;
                 if (e.ctrlKey || e.metaKey || e.altKey || !e.key || e.key.length !== 1) return;
                 cheatBuf = (cheatBuf + e.key.toLowerCase()).slice(-15);
+                if (cheatBuf.endsWith('i am lazy') || cheatBuf.endsWith('iamlazy')) {
+                    cheatBuf = '';
+                    if (!stageLocked(LOCKED_STAGE)) { cosToast('CHESS COLOSSEUM ALREADY UNLOCKED', 2600); return; }
+                    MAPS_WON._lazy = 1; mapsSave();
+                    try { renderLobby(); } catch (err) {}
+                    cosToast('UNLOCKED: CHESS COLOSSEUM', 5200);
+                    return;
+                }
                 if (cheatBuf.endsWith('chess.com theme') || cheatBuf.endsWith('chess.comtheme')) {
                     cheatBuf = '';
                     COS.tc.chesscom = 1;
