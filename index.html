@@ -931,8 +931,23 @@
         html[data-theme="chesscom"] .lobby, html[data-theme="chesscom"] .lobby *, html[data-theme="chesscom"] .otb, html[data-theme="chesscom"] .otb * { font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 0; font-weight: 600; }
         html[data-theme="chesscom"] .pc, html[data-theme="chesscom"] .fi-glyph, html[data-theme="chesscom"] .fcard .glyph, html[data-theme="chesscom"] .dglyph,
         html[data-theme="chesscom"] .otb-sq, html[data-theme="chesscom"] .otb-drag, html[data-theme="chesscom"] .otb-ghost, html[data-theme="chesscom"] .otb-lostrow,
-        html[data-theme="chesscom"] .otb-prbtn, html[data-theme="chesscom"] .oe-kings, html[data-theme="chesscom"] .otb-sq * { font-family: 'Silkscreen', 'Press Start 2P', monospace !important; font-weight: 400 !important; }
+        html[data-theme="chesscom"] .otb-prbtn, html[data-theme="chesscom"] .oe-kings, html[data-theme="chesscom"] .otb-sq *, html[data-theme="chesscom"] .osp i { font-family: 'Silkscreen', 'Press Start 2P', monospace !important; font-weight: 400 !important; }
         html[data-theme="chesscom"] .lb-title, html[data-theme="chesscom"] .fi-name { text-shadow: none; }
+        /* OTB side panel (turn, lost pieces, fights, quit): Chess.com green */
+        html[data-theme="chesscom"] .otb-side { background: #769656; --mute: #e4ecd3; --tan: #e4ecd3; border-left-color: #262421; }
+        html[data-theme="chesscom"] .otb-side .sec-title, html[data-theme="chesscom"] .otb-side .lab { color: #eeeed2; }
+        html[data-theme="chesscom"] .otb-turn.tb { color: #fff; }
+        html[data-theme="chesscom"] .otb-side #otb-quit { background: #eeeed2; color: #262421; border-color: #262421; }
+        /* main-menu OTB showcase: Chess.com green / cream board and a matching dark frame */
+        html[data-theme="chesscom"] .os-board { background: conic-gradient(#769656 25%, #eeeed2 0 50%, #769656 0 75%, #eeeed2 0) 0 0 / 25% 25%; box-shadow: 0 0 0 4px #1f1d1b; }
+        html[data-theme="chesscom"] .os-board::before { background: #312e2b; border-color: #1f1d1b; box-shadow: inset 0 0 0 3px #81b64c; }
+        html[data-theme="chesscom"] .os-hl { background: rgba(247, 198, 49, .55); }
+        /* main-menu OTB showcase: Sakura pink board */
+        html[data-theme="sakura"] .os-board { background: conic-gradient(#c4708f 25%, #f7d6e0 0 50%, #c4708f 0 75%, #f7d6e0 0) 0 0 / 25% 25%; box-shadow: 0 0 0 4px #3a1626; }
+        html[data-theme="sakura"] .os-board::before { background: #6b2f48; border-color: #3a1626; box-shadow: inset 0 0 0 3px #ffb3c7; }
+        html[data-theme="sakura"] .os-hl { background: rgba(255, 179, 199, .7); }
+        html[data-theme="sakura"] .os-burst { border-color: #e0587f; box-shadow: 0 0 16px rgba(224, 88, 127, .9); }
+        html[data-theme="chesscom"] .os-burst { border-color: #81b64c; box-shadow: 0 0 16px rgba(129, 182, 76, .9); }
         html[data-theme="chesscom"] .floor { background: repeating-conic-gradient(#769656 0% 25%, #eeeed2 0% 50%) 50% 0 / 110px 110px; opacity: .55; }
         html[data-theme="chesscom"] .fcard.lt { background: #eeeed2; color: #312e2b; }
         html[data-theme="chesscom"] .fcard.dk, html[data-theme="chesscom"] .otb-prbtn { background: #769656 !important; color: #fff; }
@@ -947,6 +962,9 @@
         html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-settings:hover,
         html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-controls:hover,
         html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #81b64c; color: #fff; box-shadow: none; }
+        /* the checkerboard wipe lives on <body>, so its emblem is themed here rather than under .lobby / .otb */
+        html[data-theme="sakura"] .otb-wipe b { color: #fff0f4; text-shadow: 6px 6px 0 #3a1626; }
+        html[data-theme="chesscom"] .otb-wipe b { color: #312e2b; text-shadow: 5px 5px 0 rgba(247, 247, 240, .85); }
         .lk-prev.lk-theme { font-size: 11px; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.6); background-size: 100% 100%; }
         /* locker button only exists on the main menu, never during a game */
         body:not(:has(#lobby-screen:not(.hidden))) #btn-locker { display: none; }
@@ -999,7 +1017,7 @@
         .lk-nm { color: #fff; }
         .lk-nm.lk-special { color: #4ade80; text-shadow: 0 0 8px rgba(74, 222, 128, .55); }
         .lk-card[data-k="r"] .lk-nm.lk-special { color: #60a5fa; text-shadow: 0 0 8px rgba(96, 165, 250, .6); }
-        .lk-prev.lk-gotham { position: relative; color: #3ad4cf; text-shadow: 0 0 12px #facc15; }
+        .lk-prev.lk-gotham { position: relative; color: #3ad4cf; text-shadow: 0 0 12px #38bdf8; }
         .lk-prev.lk-gotham b { position: absolute; top: 11px; left: calc(50% + 14px); font: 700 11px 'Press Start 2P', monospace; color: #ef4444; text-shadow: 2px 2px 0 #000; animation: gothamBob 1.4s ease-in-out infinite; }
         @keyframes gothamBob { 50% { transform: translateY(-3px) rotate(6deg); } }
         .pc.gotham { color: #3ad4cf !important; position: relative; }
@@ -1063,6 +1081,37 @@
         @keyframes lkNewTag { from { opacity: 0; transform: translateY(-6px) scale(.5); } to { opacity: 1; transform: none; } }
         @media (prefers-reduced-motion: reduce) { #cos-toast, #cos-toast.out, .lk-card.lk-new-anim, .lk-card.lk-new-anim::after { animation: none; } }
         #locker-popup.hidden, #emote-dock.hidden, #emote-pal-wrap.hidden, #cos-toast.hidden, #otb-emo-wrap.hidden { display: none; }
+
+        /* =====================================================================
+           VICTORY CINEMATIC (#vfx-stage) - purely visual overlay
+           ===================================================================== */
+        .ui-layer { transition: opacity .3s ease; }
+        body.vfx-hud-off .ui-layer { opacity: 0; }
+        #vfx-stage { position: fixed; inset: 0; z-index: 58; display: none; overflow: hidden; cursor: pointer; --vfx-a: #fbbf24; }
+        #vfx-stage.on { display: block; }
+        #vfx-stage .vfx-vig { position: absolute; inset: 0; opacity: 0; pointer-events: none;
+            background: radial-gradient(ellipse at 50% 47%, rgba(0, 0, 0, 0) 0%, rgba(2, 3, 10, .38) 36%, rgba(2, 3, 10, .92) 100%); }
+        #vfx-stage.mb .vfx-vig { background: radial-gradient(ellipse at 50% 47%, rgba(10, 6, 3, .4) 0%, rgba(10, 6, 3, .66) 40%, rgba(6, 4, 2, .96) 100%); }
+        #vfx-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+        #vfx-stage:not(.mb) canvas { display: none; }
+        #vfx-hero { position: absolute; left: 0; top: 0; line-height: 1; pointer-events: none; transform-origin: 50% 100%; will-change: transform; }
+        #vfx-hero .vfx-glyph { display: block; width: 1em; height: 1em; line-height: 1; text-align: center; transform-origin: 50% 100%; font-variant-emoji: text; will-change: transform; }
+        .vfx-bar { position: absolute; left: 0; right: 0; height: 11vh; background: #000; pointer-events: none; will-change: transform; }
+        .vfx-bar.t { top: 0; transform: translateY(-100%); }
+        .vfx-bar.b { bottom: 0; transform: translateY(100%); }
+        .vfx-title { position: absolute; left: 0; right: 0; bottom: 13vh; text-align: center; pointer-events: none; padding: 0 4vw; }
+        .vfx-kick, .vfx-main, .vfx-line { font-family: 'Press Start 2P', 'Silkscreen', monospace; opacity: 0; }
+        #vfx-stage.mb .vfx-kick, #vfx-stage.mb .vfx-main, #vfx-stage.mb .vfx-line { font-family: 'Silkscreen', 'Press Start 2P', monospace; text-transform: uppercase; }
+        .vfx-kick { font-size: clamp(9px, 1.5vw, 16px); letter-spacing: .25em; color: var(--vfx-a); text-shadow: 2px 2px 0 #000; transform: translateY(14px);
+            transition: opacity .35s ease, transform .45s cubic-bezier(.2, 1, .3, 1); }
+        .vfx-main { font-size: clamp(26px, 7vw, 78px); line-height: 1.05; margin: 8px 0; color: #fff; transform: scale(.55);
+            text-shadow: 4px 4px 0 #000, 0 0 28px var(--vfx-a), 0 0 60px var(--vfx-a);
+            transition: opacity .25s ease .08s, transform .55s cubic-bezier(.2, 1.5, .35, 1) .08s; }
+        .vfx-line { font-size: clamp(8px, 1.3vw, 14px); letter-spacing: .18em; color: #f8fafc; text-shadow: 2px 2px 0 #000; transform: translateY(10px);
+            transition: opacity .4s ease .3s, transform .45s ease .3s; }
+        #vfx-stage.show .vfx-kick, #vfx-stage.show .vfx-main, #vfx-stage.show .vfx-line { opacity: 1; transform: none; }
+        .vfx-skip { position: absolute; right: 14px; bottom: calc(11vh + 8px); font-family: 'Press Start 2P', monospace; font-size: 8px; color: #fff; opacity: .45; pointer-events: none; text-shadow: 1px 1px 0 #000; }
+        @media (prefers-reduced-motion: reduce) { #vfx-stage { display: none !important; } }
     </style>
 </head>
 <body>
@@ -1552,6 +1601,22 @@
 
     </div>
 
+    <!-- ==================== VICTORY CINEMATIC STAGE (#vfx-stage) ==================== -->
+    <div id="vfx-stage" aria-hidden="true">
+        <div class="vfx-vig"></div>
+        <canvas id="vfx-cv-b"></canvas>
+        <div id="vfx-hero"><span class="vfx-glyph"></span></div>
+        <canvas id="vfx-cv-f"></canvas>
+        <div class="vfx-bar t"></div>
+        <div class="vfx-bar b"></div>
+        <div class="vfx-title">
+            <div id="vfx-kick" class="vfx-kick"></div>
+            <div id="vfx-main" class="vfx-main"></div>
+            <div id="vfx-line" class="vfx-line"></div>
+        </div>
+        <div class="vfx-skip">CLICK TO SKIP</div>
+    </div>
+
     <script>
         /* =====================================================================
            WEB AUDIO SYNTHESIZER (No external sound URLs)
@@ -1616,6 +1681,30 @@
             }
         }
         const STAGE_SFX = {
+            // Chess Colosseum: the crowd roars, fire jets, sandstorm wind
+            crowdRoar: (ac, t) => {
+                const src = ac.createBufferSource(); src.buffer = noiseBuffer(ac);
+                const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.7;
+                f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(1400, t + 0.9);
+                const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.2, t + 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.9);
+                src.connect(f); f.connect(g); g.connect(ac.destination);
+                src.start(t, Math.random() * 1.5); src.stop(t + 2);
+                toneHit(ac, t + 0.05, 0.9, 0.03, 'triangle', 260, 420);
+            },
+            fireJet: (ac, t) => {
+                noiseHit(ac, t, 0.7, 0.24, 'lowpass', 2600, 300, 0.8);
+                toneHit(ac, t, 0.5, 0.18, 'sawtooth', 110, 50);
+            },
+            sandWind: (ac, t) => {
+                const src = ac.createBufferSource(); src.buffer = noiseBuffer(ac);
+                const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 0.9;
+                f.frequency.setValueAtTime(400, t); f.frequency.linearRampToValueAtTime(1800, t + 1.4);
+                const g = ac.createGain(); g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(0.16, t + 0.9); g.gain.exponentialRampToValueAtTime(0.0001, t + 2.2);
+                src.connect(f); f.connect(g); g.connect(ac.destination);
+                src.start(t, Math.random() * 1.5); src.stop(t + 2.3);
+            },
             // warning: the board starts to creak (three escalating stages)
             crack1: (ac, t) => { stoneCracks(ac, t, 2, 0.16, 0.10); noiseHit(ac, t, 0.5, 0.05, 'lowpass', 220, 90, 1); },
             crack2: (ac, t) => { stoneCracks(ac, t, 3, 0.1, 0.14); noiseHit(ac, t, 0.5, 0.07, 'lowpass', 260, 100, 1); },
@@ -2043,6 +2132,104 @@
                 if (s === 0 || s === 8) clock(t, (((bar * 2) + (s >> 3)) % 2) === 0, 0.02);
             }
 
+            /* ---- Chess Colosseum: war-drum march in D minor, brass fanfare, oom-pah tuba, crowd swells ---- */
+            const COLO_PROG = [
+                { r: 38, t: [50, 53, 57, 62] }, { r: 38, t: [50, 53, 57, 62] },   // Dm Dm
+                { r: 34, t: [46, 50, 53, 58] }, { r: 33, t: [45, 49, 52, 57] },   // Bb A
+                { r: 38, t: [50, 53, 57, 62] }, { r: 31, t: [43, 46, 50, 55] },   // Dm Gm
+                { r: 33, t: [45, 49, 52, 57] }, { r: 38, t: [50, 53, 57, 62] }    // A  Dm
+            ];
+            // [step, midi, length in steps] per bar
+            const COLO_MEL = [
+                [[0, 69, 3], [4, 69, 1], [6, 72, 2], [8, 74, 6]],
+                [[0, 77, 3], [4, 76, 1], [6, 74, 2], [8, 72, 4], [12, 69, 4]],
+                [[0, 70, 3], [4, 70, 1], [6, 74, 2], [8, 77, 6]],
+                [[0, 76, 3], [4, 73, 1], [6, 76, 2], [8, 81, 6]],
+                [[0, 81, 3], [4, 81, 1], [6, 84, 2], [8, 86, 6]],
+                [[0, 82, 3], [4, 79, 1], [6, 82, 2], [8, 86, 4], [12, 84, 2], [14, 82, 2]],
+                [[0, 81, 2], [2, 79, 2], [4, 77, 2], [6, 76, 2], [8, 73, 4], [12, 76, 4]],
+                [[0, 74, 6], [8, 69, 2], [10, 74, 6]]
+            ];
+            function brass(t, midi, dur, vol, pan) {
+                const f = hz(midi);
+                const lp = audioCtx.createBiquadFilter();
+                lp.type = 'lowpass'; lp.Q.value = 1.2;
+                lp.frequency.setValueAtTime(700, t);
+                lp.frequency.exponentialRampToValueAtTime(2600, t + 0.07);
+                lp.frequency.exponentialRampToValueAtTime(1200, t + dur);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(vol, t + 0.03);
+                g.gain.setValueAtTime(vol, t + Math.max(0.03, dur * 0.7));
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                [-7, 0, 7].forEach(det => {
+                    const o = audioCtx.createOscillator();
+                    o.type = 'sawtooth';
+                    o.frequency.setValueAtTime(f, t);
+                    o.detune.value = det;
+                    o.connect(lp);
+                    o.start(t);
+                    o.stop(t + dur + 0.05);
+                });
+                lp.connect(g);
+                route(g, pan);
+            }
+            function taiko(t, vol, p) {
+                const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+                o.type = 'sine';
+                o.frequency.setValueAtTime(130 * p, t);
+                o.frequency.exponentialRampToValueAtTime(52 * p, t + 0.18);
+                g.gain.setValueAtTime(vol, t);
+                g.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+                o.connect(g); route(g, 0);
+                o.start(t); o.stop(t + 0.36);
+                noiseHit(t, 700, vol * 0.18, 0.05, 0);
+            }
+            function crowd(t, dur, vol) {
+                const src = audioCtx.createBufferSource();
+                src.buffer = noiseBuf; src.loop = true;
+                const f = audioCtx.createBiquadFilter();
+                f.type = 'bandpass'; f.frequency.value = 1000; f.Q.value = 0.7;
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.linearRampToValueAtTime(vol, t + dur * 0.6);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+                src.connect(f); f.connect(g); route(g, 0);
+                src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05);
+            }
+            function coloStep(t, bar, s, sd, tense) {
+                const ch = COLO_PROG[bar], side = (bar % 2 === 0) ? -0.3 : 0.3;
+                // war drums: heavy downbeats with a galloping fill
+                if (s === 0) taiko(t, bar % 4 === 0 ? 0.42 : 0.34, 1);
+                if (s === 8) taiko(t, 0.3, 1.1);
+                if (s === 3 || s === 6 || s === 11 || s === 14) taiko(t, (s === 6 || s === 14) ? 0.2 : 0.15, 1.45);
+                if (tense && (s === 4 || s === 12)) taiko(t, 0.22, 0.9);
+                // snare backbeat; a roll into every fourth bar line
+                if (bar % 4 === 3 && s >= 8) { if (s % 2 === 0 || s >= 12) snare(t); }
+                else if (s === 4 || s === 12) snare(t);
+                if (s === 0 && (bar === 0 || bar === 4)) noiseHit(t, 3500, 0.07, 0.9, 0);    // cymbal crash
+                if (tense && s % 2 === 0) noiseHit(t, 7500, 0.03, 0.03, 0);
+                // tuba oom-pah with off-beat chord stabs
+                if (s === 0 || s === 8) sustain(t, ch.r, sd * 3.2, 0.15, 0, 'triangle', 0.006);
+                if (s === 4 || s === 12) {
+                    sustain(t, ch.r + 7, sd * 1.8, 0.09, 0, 'triangle', 0.006);
+                    [1, 2, 3].forEach((q, n) => pluck(t, ch.t[q], sd * 2, 0.03, (n - 1) * 0.45, 'sawtooth', 1700));
+                }
+                // string pad
+                if (s === 0) [0, 1, 2].forEach((q, n) => sustain(t, ch.t[q] + 12, sd * 16, 0.017, (n - 1) * 0.5, 'triangle', 0.3));
+                // the crowd swells into each new phrase
+                if (s === 8 && bar % 4 === 3) crowd(t, sd * 8, 0.05);
+                if (s === 0 && bar % 4 === 0) crowd(t, sd * 5, 0.03);
+                // brass fanfare, doubled an octave down (and up when tense)
+                COLO_MEL[bar].forEach(([a, m, len]) => {
+                    if (a !== s) return;
+                    const dur = sd * len * 0.94;
+                    brass(t, m, dur, tense ? 0.04 : 0.034, side);
+                    brass(t, m - 12, dur, 0.02, -side);
+                    if (tense) brass(t, m + 12, dur, 0.012, side);
+                });
+            }
+
             function scheduleStep(i, t) {
                 if (mode === 'otb') { otbStep(i, t); return; }
                 const bar = (i >> 4) & 7, s = i & 15;
@@ -2066,6 +2253,7 @@
                 }
 
                 const tense = mode === 'check';
+                if (P.colo) { coloStep(t, bar, s, sd, tense); return; }
 
                 // dark arenas: a long low drone under the two-bar phrase
                 if (P.drone && s === 0 && (bar & 1) === 0) {
@@ -2597,7 +2785,7 @@
             let m;
             if (appState === 'playing') m = fighters.some(f => f.stocks === 1) ? 'check' : 'match';
             else if (appState === 'countdown') m = 'countdown';
-            else if (appState === 'victory') m = 'victory';
+            else if (appState === 'victory' || appState === 'twist') m = 'victory';
             else m = otbOnBoard() ? 'otb' : 'lobby';
             Music.setStage(appState === 'lobby' ? null : STAGES[stageId].music);
             Music.setMode(m);
@@ -2859,6 +3047,25 @@
                 tip: 'FOUR ORANGE PORTAL SQUARES. A DASHED ARROW SHOWS WHERE EACH ONE SENDS YOU, WITH A GHOST PIECE ON THE LANDING SQUARE. STAND STILL ON ONE FOR A MOMENT TO TELEPORT. MOVING RESETS THE CHARGE. THE PORTAL YOU LAND ON IS LOCKED FOR YOU UNTIL YOU TELEPORT THROUGH A DIFFERENT ONE. EVERY FEW SECONDS THE QUEUE IS RE-PLANNED: THE ARROWS TURN YELLOW AND THE PORTALS SWITCH OFF FIRST.',
                 music: { semi: 4, tempo: 1.06, wave: 'triangle', cut: 3200 },
                 theme: 'premove'
+            },
+            colosseum: {
+                id: 'colosseum', name: 'Chess Colosseum',
+                skyTop: '#3b1458', skyBot: '#c2410c',
+                tileA: '#ecd9ae', tileB: '#9a7345',
+                // Mechanic: the crowd wants a show. Every ten seconds the Emperor decrees a random event:
+                // pawn stampede, falling columns, fire pits or a sandstorm. Each one is announced first.
+                main: { x: 190, y: 490, w: 900, h: 66 },
+                plats: [
+                    { x: 265, y: 345, w: 190, h: 22 },
+                    { x: 825, y: 345, w: 190, h: 22 },
+                    { x: 545, y: 245, w: 190, h: 22 }
+                ],
+                spawns: [{ x: 360, y: 215 }, { x: 640, y: 130 }, { x: 920, y: 215 }],
+                accent: '#f59e0b',
+                hint: 'random arena events, roaring crowd',
+                tip: 'THE CROWD WANTS A SHOW. EVERY TEN SECONDS THE EMPEROR DECREES A RANDOM EVENT: A PAWN STAMPEDE ALONG THE FLOOR, FALLING COLUMNS, FIRE PITS, OR A SANDSTORM THAT SHOVES EVERYONE SIDEWAYS. EVERY EVENT IS ANNOUNCED FIRST. THE LOW PLATFORMS ARE SAFE FROM THE STAMPEDE AND THE FIRE, BUT COLUMNS HIT PLATFORMS TOO.',
+                music: { colo: true, semi: 0, tempo: 0.92, wave: 'sawtooth', cut: 3000 },
+                theme: 'colosseum'
             }
         };
 
@@ -3177,6 +3384,18 @@
                     c.beginPath(); c.moveTo(x1, y1); c.quadraticCurveTo((x1 + x2) / 2, Math.min(y1, y2) - 90, x2, y2); c.stroke();
                 });
                 c.setLineDash([]);
+            } else if (st.theme === 'colosseum') {
+                c.strokeStyle = '#fde68a'; c.lineWidth = 7;
+                for (let k = 0; k < 7; k++) {
+                    const ax = 165 + k * 135;
+                    c.beginPath(); c.moveTo(ax, 190); c.lineTo(ax, 150); c.arc(ax + 40, 150, 40, Math.PI, 0); c.lineTo(ax + 80, 190); c.stroke();
+                }
+                c.font = '46px serif'; c.textAlign = 'center';
+                ['\u265F', '\u265E', '\u265C', '\u265D', '\u265B', '\u265A'].forEach((g, k) => {
+                    for (let q = 0; q < 2; q++) { c.fillStyle = q ? '#fca5a5' : '#f8fafc'; c.fillText(g, 190 + k * 170 + q * 80, 232 - q * 6); }
+                });
+                c.fillStyle = '#ef4444'; c.fillRect(m.x + m.w * 0.5 - 8, m.y - 110, 16, 108);
+                c.fillStyle = '#fb923c'; c.beginPath(); c.moveTo(m.x + m.w * 0.5 - 30, m.y); c.lineTo(m.x + m.w * 0.5, m.y - 80); c.lineTo(m.x + m.w * 0.5 + 30, m.y); c.fill();
             } else if (st.theme === 'clock') {
                 c.strokeStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
                 c.beginPath(); c.arc(640, 330, 70, 0, Math.PI * 2); c.stroke();
@@ -3434,7 +3653,7 @@
             series.over = false;
             if (NET.room) tick = 0;          // online: every round starts from an identical clock
             stageClock = 0;
-            { const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.tele = null; (hs.portals || []).forEach(pt => { pt.charge = 0; pt.arrive = undefined; pt.depart = undefined; }); hs.plats.forEach(p => { p.off = false; }); }
+            { if (STAGES.colosseum.twist) restoreColoTwist(STAGES.colosseum); const hs = STAGES[stageId]; hs.holes = []; hs.warnCols = []; hs.cap = null; hs.rook = null; hs.castle = null; hs.tele = null; hs.colo = null; hs.colHit = {}; (hs.portals || []).forEach(pt => { pt.charge = 0; pt.arrive = undefined; pt.depart = undefined; }); hs.plats.forEach(p => { p.off = false; }); }
             setPaused(false, true);
             updateSeriesBadge();
             document.getElementById('controls-popup').classList.add('hidden');
@@ -3501,6 +3720,7 @@
                 netSend({ t: 'quit' });
             }
             const swap = () => {
+                if (STAGES.colosseum.twist) restoreColoTwist(STAGES.colosseum);
                 if (online) netBackToRoomLobby();
                 dailyRestore();
                 if (lobbyStage) { stageId = lobbyStage; lobbyStage = null; renderLobby(); }
@@ -3721,7 +3941,7 @@
                 y: f.y + f.h,
                 h: f.h,
                 icon: f.def.icon,
-                color: f.def.color,
+                color: cosGotham(f) ? '#38bdf8' : f.def.color,
                 facing: f.facing,
                 scaleX: f.scaleX,
                 scaleY: f.scaleY,
@@ -3777,7 +3997,7 @@
                 f.invuln = Math.max(f.invuln, 18);
                 f.scaleX = 1.36;
                 f.scaleY = 0.72;
-                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#fb923c', 22);
+                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, cosGotham(f) ? '#38bdf8' : '#fb923c', 22);
                 spawnDashAfterimage(f);
             } else if (f.id === 'bishop') {
                 const cx = f.x + f.w / 2;
@@ -3830,7 +4050,7 @@
            COMBAT, PAWN PROMOTION, MOVE RATINGS & CHECK / CHECKMATE
            ===================================================================== */
         // Global damage tuning: 1.0 = original values. Lower = percent climbs slower for every attack.
-        const DAMAGE_SCALE = 0.4;
+        const DAMAGE_SCALE = 0.28;
 
         const ALIEN_BLOCK_TXT = ['MY GAMBIT!', 'MY LEGACY!', 'MY PRECIOUS!'];
         const MAGNUS_BLOCK_TXT = ['EASY.', 'ZZZ...', '2882', 'TOO EASY', 'WINNING'];
@@ -3894,7 +4114,7 @@
             hitstop = isHeavy ? 6 : 3;
             shakeMag = isHeavy ? 14 : 6;
             playSfx(isHeavy ? 'smash' : 'hit');
-            spawnBurst(target.x + target.w / 2, target.y + target.h / 2, isHeavy ? '#fb923c' : '#fff', isHeavy ? 20 : 10);
+            spawnBurst(target.x + target.w / 2, target.y + target.h / 2, isHeavy ? (attacker && cosGotham(attacker) ? '#38bdf8' : '#fb923c') : '#fff', isHeavy ? 20 : 10);
             spawnFloatingText(
                 target.x + target.w / 2,
                 target.y - 10,
@@ -4006,8 +4226,17 @@
             if (st.theme === 'bishop' && st.pads) return st.pads.filter(pd => botPadIsBad(st, pd)).map(pd => ({ a: pd.x, b: pd.x + pd.w, hard: true }));
             return [];
         }
+        // Chess Colosseum: lanes the bot should keep out of (falling columns, fire pits)
+        function botColoZones(st) {
+            const o = st.colo;
+            if (!o || !o.cxs) return [];
+            if (!(o.state === 'fall' || o.state === 'fire' || (o.state === 'warn' && o.p >= botReact()))) return [];
+            const hw = (o.ev === 1 ? COL_COL_W : COL_FIRE_W) / 2 + 10;
+            return o.cxs.map(cx => ({ a: cx - hw, b: cx + hw }));
+        }
         // Columns the bot should not step into right now (dropped queen)
         function botAvoidZones(st) {
+            if (st.theme === 'colosseum') return botColoZones(st);
             const b = st.blun;
             if (st.theme !== 'blunder' || !b || (b.state !== 'warn' && b.state !== 'fall')) return [];
             if (b.state === 'warn' && b.p < botReact()) return [];
@@ -4021,7 +4250,7 @@
             const accel = Math.max(1.0, cfg.moveAccel);
 
             // Blunder Alley: get out from under the dropped queen
-            const zone = botAvoidZones(st)[0];
+            const zone = botAvoidZones(st).find(z => bot.x + bot.w > z.a && bot.x < z.b && !(st.theme === 'colosseum' && st.colo && st.colo.ev === 2 && feet < m.y - COL_FIRE_H - 8));
             if (zone && bot.x + bot.w > zone.a && bot.x < zone.b) {
                 const leftX = zone.a - bot.w / 2 - 14, rightX = zone.b + bot.w / 2 + 14;
                 const okL = leftX >= m.x + bot.w / 2 + 6, okR = rightX <= m.x + m.w - bot.w / 2 - 6;
@@ -4032,6 +4261,23 @@
                 bot.vx += d * accel * 1.3;
                 bot.facing = d;
                 return true;
+            }
+
+            // Chess Colosseum: a pawn stampede sweeps the floor, so take cover on a low platform
+            if (st.theme === 'colosseum' && st.colo && st.colo.ev === 0 && (st.colo.state === 'run' || st.colo.p >= botReact()) && feet > m.y - 74) {
+                const cands = st.plats.filter(q => !q.off && m.y - q.y <= 200);
+                if (cands.length) {
+                    const pl = cands.reduce((a, q) => Math.abs(cx - (a.x + a.w / 2)) <= Math.abs(cx - (q.x + q.w / 2)) ? a : q);
+                    const dxp = pl.x + pl.w / 2 - cx;
+                    if (Math.abs(dxp) > pl.w / 2 - 34) {
+                        const d = Math.sign(dxp);
+                        bot.vx += d * accel;
+                        bot.facing = d;
+                    } else if (bot.grounded || (bot.vy > 0 && bot.jumpsLeft > 0 && feet > pl.y + 4)) {
+                        tryJump(bot);
+                    }
+                    return true;
+                }
             }
 
             // Rook's Rampage: the charging rook sweeps the floor. Take cover on a low platform, or jump over it.
@@ -4471,7 +4717,310 @@
             });
         }
 
+        // Chess Colosseum: every COL_CYCLE steps the Emperor decrees a random event (announced first).
+        // 0 pawn stampede, 1 falling columns, 2 fire pits, 3 sandstorm. Everything is a pure function
+        // of stageClock (online-safe): the event, direction and lanes all come from a hash of the cycle number.
+        const COL_START = 240, COL_CYCLE = 600, COL_WARNS = [90, 100, 80, 80];
+        const COL_NAMES = ['PAWN STAMPEDE', 'FALLING COLUMNS', 'FIRE PITS', 'SANDSTORM'];
+        const COL_COL_W = 88, COL_COL_H = 130, COL_FIRE_H = 125, COL_FIRE_W = 70;
+        const COL_EV = [];
+        function colEvent(n) {
+            while (COL_EV.length <= n) {
+                const k = COL_EV.length;
+                let e = (Math.imul(k + 11, 0x9E3779B1) >>> 16) % 4;
+                if (k > 0 && e === COL_EV[k - 1]) e = (e + 1 + ((k >> 1) % 3)) % 4;   // never the same event twice running
+                COL_EV.push(e);
+            }
+            return COL_EV[Math.max(0, n)];
+        }
+        function colLanes(st, ev, n) {
+            const m = st.main, h = Math.imul(n + 5, 0x9E3779B1) >>> 16;
+            if (ev === 1) {
+                const l1 = h % 6, l2 = (l1 + 2 + ((h >> 3) % 3)) % 6;
+                return [l1, l2].map(l => m.x + m.w * (0.14 + l * 0.144));
+            }
+            const out = [];
+            for (let k = h & 1; k < 8; k += 2) out.push(m.x + (k + 0.5) * m.w / 8);
+            return out;
+        }
+        function colCrush(st, cx, y) {
+            const top = y - COL_COL_H, l = cx - COL_COL_W / 2, r = cx + COL_COL_W / 2;
+            fighters.forEach((f, i) => {
+                if (!f || f.respawnTimer > 0 || f.out || st.colHit[i]) return;
+                if (f.x + f.w > l && f.x < r && f.y + f.h > top && f.y < y) {
+                    st.colHit[i] = true;
+                    const fx = f.x + f.w / 2, side = fx === cx ? (i % 2 ? 1 : -1) : (fx > cx ? 1 : -1);
+                    applyHit(null, f, 18, 10, side * 0.7, -0.9, true);
+                }
+            });
+        }
+        /* ===== Chess Colosseum TWIST: a fake victory, the floor gives way, and the fighters wake up in THE BASEMENT =====
+           When the last life of a fighter is lost the game plays a normal "CHECKMATE" victory. Then the arena shakes, the loser
+           stands back up, every platform collapses, both fighters fall into the dark and both get all their lives back.
+           Everything is driven by the step counter st.twist.t (online-safe, no real randomness in the simulation). */
+        const TW_A = 200;               // fake victory
+        const TW_B = 100;               // the rumbling
+        const TW_C = TW_A + TW_B;       // the floor gives way
+        const TW_FALL = TW_C + 28;      // fighters start dropping
+        const TW_BLK0 = TW_C + 72;      // fade to black begins
+        const TW_BASE = TW_C + 104;     // fully black: swap to the basement
+        const TW_SHOW = TW_BASE + 74;   // title card done, fade in
+        const TW_GO = TW_BASE + 128;    // the fight resumes
+        const TW_LIVES = 3, TW_COLS = 8;
+
+        function coloTwistReady(st) {
+            return st.theme === 'colosseum' && !st.twist && !DAILY.on && !OTB.active && !OTB.fight;
+        }
+        // put a fighter on solid ground and stop everything they were doing
+        function twClearFx(f) {
+            const fxs = getAtkFx(f);
+            fxs.fx.length = 0; fxs.trail.length = 0; fxs.trailKind = ''; fxs.lastTimer = 0;
+            Object.assign(fxs.pose, { ox: 0, oy: 0, rot: 0, sx: 1, sy: 1 });
+        }
+        function twSnap(st, f) {
+            const m = st.main;
+            twClearFx(f);
+            f.vx = 0; f.vy = 0; f.hitstun = 0; f.attackTimer = 0; f.attackType = ''; f.dashTimer = 0;
+            f.shielding = false; f.ledgeGrabbed = false; f.dropTimer = 0; f.knightSlamPhase = 0;
+            f.scaleX = 1; f.scaleY = 1; f.lean = 0;
+            if (!f.grounded || f.x < m.x - 20 || f.x + f.w > m.x + m.w + 20 || f.y > WORLD_H) {
+                f.x = Math.max(m.x + 60, Math.min(m.x + m.w - 60 - f.w, f.x));
+                f.y = m.y - f.h; f.grounded = true;
+                spawnBurst(f.x + f.w / 2, f.y + f.h, '#fde68a', 10);
+            }
+            f.twY = f.y;
+        }
+        function startColoTwist(st, winner, loser) {
+            const cp = o => Object.assign({}, o);
+            st.twistOrig = {
+                main: cp(st.main), plats: st.plats.map(cp), spawns: st.spawns.map(cp),
+                tileA: st.tileA, tileB: st.tileB, skyTop: st.skyTop, skyBot: st.skyBot, accent: st.accent, music: st.music
+            };
+            st.twist = { t: 0, base: false, deb: [], cols: [], winner, losers: [] };
+            st.colo = null; st.holes = []; st.fx = [];
+            appState = 'twist';
+            projectiles = [];
+            fighters.forEach(f => {
+                if (f.stocks <= 0) { f.out = true; f.respawnTimer = 1e9; st.twist.losers.push(f); }
+                else twSnap(st, f);
+            });
+            spawnBanner('CHECKMATE!', `${fighters.length > 2 ? 'TEAM ' + winner.team : winner.def.name} WINS THE MATCH`, '#ef4444');
+            const b = banners[banners.length - 1];
+            if (b) b.life = b.maxLife = 170;
+            playSfx('checkmate'); playSfx('crowdRoar');
+        }
+        function restoreColoTwist(st) {
+            const o = st.twistOrig;
+            if (o) {
+                st.main = o.main; st.plats = o.plats; st.spawns = o.spawns;
+                st.tileA = o.tileA; st.tileB = o.tileB; st.skyTop = o.skyTop; st.skyBot = o.skyBot; st.accent = o.accent; st.music = o.music;
+            }
+            st.twist = null; st.twistOrig = null; st.holes = []; st.fx = [];
+        }
+        function twDebris(tw, r, tile, dir) {
+            tw.deb.push({
+                x: r.x, y: r.y, w: r.w, h: r.h, tile, rot: 0,
+                vx: dir * (0.3 + Math.random() * 0.9), vy: -1 - Math.random() * 2, vr: dir * (0.008 + Math.random() * 0.03)
+            });
+        }
+        function twReviveLosers(st) {
+            const tw = st.twist, m = st.main, w = tw.winner;
+            const winnerLeft = (w.x + w.w / 2) < m.x + m.w / 2;
+            tw.losers.forEach((f, i) => {
+                f.out = false; f.respawnTimer = 0; f.invuln = 0;
+                f.x = winnerLeft ? m.x + m.w - 200 - i * 70 : m.x + 150 + i * 70;
+                f.y = m.y - f.h; f.twY = f.y; f.vx = 0; f.vy = 0; f.grounded = true;
+                f.facing = winnerLeft ? -1 : 1;
+                f.scaleX = 1; f.scaleY = 1; f.lean = 0;
+                f.attackTimer = 0; f.attackType = ''; f.hitstun = 0; twClearFx(f);
+                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#94a3b8', 12);
+            });
+        }
+        function twEnterBasement(st) {
+            const tw = st.twist;
+            tw.base = true; tw.deb = [];
+            st.holes = []; st.fx = []; st.colo = null;
+            st.main = { x: 260, y: 500, w: 760, h: 62 };
+            st.plats = [{ x: 305, y: 372, w: 150, h: 20 }, { x: 825, y: 372, w: 150, h: 20 }, { x: 565, y: 262, w: 150, h: 20 }];
+            st.spawns = [{ x: 390, y: 230 }, { x: 640, y: 130 }, { x: 890, y: 230 }];
+            st.skyTop = '#050208'; st.skyBot = '#1c0b10';
+            st.tileA = '#5a5149'; st.tileB = '#2f2a26'; st.accent = '#b91c1c';
+            st.music = { semi: -3, tempo: 0.8, wave: 'sawtooth', cut: 1500, drone: true };
+            projectiles = []; particles = []; afterimages = []; floatingTexts = []; banners = [];
+            hitstop = 0; shakeMag = 0; koFlash = 0;
+            const m = st.main;
+            const slots = [m.x + 130, m.x + m.w - 174, m.x + 250, m.x + m.w - 294];
+            fighters.forEach((f, i) => {
+                f.stocks = TW_LIVES; f.damage = 0; f.out = false; f.respawnTimer = 0; f.invuln = 70; f.hitstun = 0;
+                f.x = slots[i % 4]; f.y = m.y - f.h; f.vx = 0; f.vy = 0; f.grounded = true; f.jumpsLeft = 2;
+                f.facing = (f.team === 1) ? 1 : -1;
+                f.shieldEnergy = 100; f.specialCd = 0; f.promoted = false; f.hitsLanded = 0;
+                f.checkmateAnnounced = false; f.checkAnnounced = false; f.lastHitBy = null;
+                f.attackTimer = 0; f.attackType = ''; f.attackHit = false; f.shielding = false; f.ledgeGrabbed = false;
+                f.dropTimer = 0; f.dashTimer = 0; f.knightSlamPhase = 0; f.lean = 0; f.scaleX = 1; f.scaleY = 1;
+                const fxs = getAtkFx(f);
+                fxs.fx.length = 0; fxs.trail.length = 0; fxs.trailKind = ''; fxs.lastTimer = 0;
+            });
+            updateHudDynamic();
+        }
+        function updateColoTwist(st) {
+            const tw = st.twist;
+            if (appState === 'lobby') return;
+            const t = ++tw.t, m = st.main;
+            tw.deb = tw.deb.filter(d => { d.vy += 0.5; d.y += d.vy; d.x += d.vx; d.rot += d.vr; return d.y < WORLD_H + 300; });
+            if (appState !== 'twist') return;
+            floatingTexts = floatingTexts.filter(ft => { ft.y += ft.vy; ft.vy *= 0.94; ft.life--; return ft.life > 0; });
+            particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life--; return pt.life > 0; });
+            afterimages = afterimages.filter(img => --img.life > 0);
+            const alive = fighters.filter(f => f && !f.out);
+
+            if (t < TW_A) {                                        // ---- 1. the fake victory: the winner celebrates
+                if (t > 16) alive.forEach(f => { f.y = f.twY - Math.abs(Math.sin(t * 0.16 + f.player)) * 14; });
+                if (t % 22 === 1 && t < 150) alive.forEach((f, i) => spawnBurst(f.x + f.w / 2, f.y - 6, i % 2 ? '#facc15' : '#38bdf8', 9));
+            } else if (t < TW_C) {                                 // ---- 2. something is wrong with the floor
+                if (t === TW_A) {
+                    alive.forEach(f => { f.y = f.twY; });
+                    twReviveLosers(st);
+                    spawnBanner('SILENCE', 'THE CROWD STOPPED CHEERING', '#f59e0b');
+                    playSfx('crack3');
+                    try { Music.hold(true, 0.3); } catch (e) {}
+                }
+                const p = (t - TW_A) / TW_B;
+                shakeMag = Math.max(shakeMag, 2 + p * 9);
+                if (t % 6 === 0) spawnDust(m.x + 40 + Math.random() * (m.w - 80), m.y, 0, 1 + ((p * 3) | 0));
+                if ((t - TW_A) % 28 === 10) playSfx('rookStomp');
+                if (t === TW_C - 14) playSfx('crack3');
+            } else if (t < TW_BASE) {                              // ---- 3. everything collapses, everybody falls
+                if (t === TW_C) { playSfx('smash'); shakeMag = Math.max(shakeMag, 24); }
+                st.plats.forEach((p, i) => {
+                    if (!p.off && t >= TW_C + 6 + i * 9) {
+                        p.off = true; twDebris(tw, p, 22, i % 2 ? 1 : -1);
+                        spawnBurst(p.x + p.w / 2, p.y + 10, '#fde68a', 14); spawnDust(p.x + p.w / 2, p.y, 0, 6);
+                    }
+                });
+                const cw = m.w / TW_COLS;
+                for (let i = 0; i < TW_COLS; i++) {
+                    if (!tw.cols[i] && t >= TW_C + Math.round(Math.abs(i - 3.5) * 5)) {
+                        tw.cols[i] = true;
+                        const x1 = m.x + i * cw;
+                        st.holes.push({ x1, x2: x1 + cw });
+                        st.fx = st.holes.map(h => ({ x1: h.x1, x2: h.x2 }));
+                        twDebris(tw, { x: x1, y: m.y, w: cw, h: m.h }, 34, i < 4 ? -1 : 1);
+                        spawnDust(x1 + cw / 2, m.y, 0, 6);
+                        if (i === 1 || i === 6) playSfx('crack3');
+                    }
+                }
+                if (t >= TW_C + 6 && t % 5 === 0) shakeMag = Math.max(shakeMag, 12);
+                if (t === TW_FALL) alive.forEach(f => { f.vy = -3; spawnFloatingText(f.x + f.w / 2, f.y - 10, '!!', '#fde68a'); });
+                if (t >= TW_FALL) alive.forEach((f, i) => {
+                    f.vy = Math.min(24, f.vy + 0.6); f.y += f.vy; f.grounded = false;
+                    f.lean += (i % 2 ? 0.05 : -0.05); f.x += (i % 2 ? 0.6 : -0.6);
+                });
+            } else {                                               // ---- 4. THE BASEMENT
+                if (t === TW_BASE) { twEnterBasement(st); playSfx('sandWind'); }
+                if (t === TW_BASE + 22 || t === TW_BASE + 52) playSfx('rookStomp');
+                if (t === TW_GO) {
+                    appState = 'playing';
+                    playSfx('go');
+                    spawnBanner('FIGHT!', 'ALL LIVES RESTORED', '#ef4444');
+                }
+            }
+        }
+
+        function updateColosseumHazard(st) {
+            st.colo = null;
+            if (st.twist) { updateColoTwist(st); return; }
+            if (appState === 'lobby') return;
+            const t = stageClock - COL_START;
+            if (t < 0) return;
+            const m = st.main, n = Math.floor(t / COL_CYCLE), ph = t % COL_CYCLE, live = appState === 'playing';
+            const ev = colEvent(n), dir = ((Math.imul(n + 3, 0x9E3779B1) >>> 17) & 1) ? 1 : -1;
+            const W = COL_WARNS[ev];
+            if (ph === 0 || !st.colHit) st.colHit = {};
+            const base = { ev, n, dir, ph, name: COL_NAMES[ev] };
+            const cxs = (ev === 1 || ev === 2) ? colLanes(st, ev, n) : null;
+            if (cxs) base.cxs = cxs;
+            if (ph < W) {
+                st.colo = Object.assign(base, { state: 'warn', p: ph / W });
+                if (live && ph === 0) { playSfx('crowdRoar'); playSfx(ev === 0 ? 'rookWarn' : (ev === 3 ? 'sandWind' : 'check')); }
+                return;
+            }
+            const a = ph - W;
+            if (ev === 0) {                                   // ---- pawn stampede: five pawns charge the whole floor
+                const RUN = 110;
+                if (a >= RUN) return;
+                const p = a / RUN, x0 = dir > 0 ? m.x - 380 : m.x + m.w + 380, x1 = dir > 0 ? WORLD_W + 700 : -700;
+                const x = x0 + (x1 - x0) * p;
+                st.colo = Object.assign(base, { state: 'run', p, x });
+                if (!live) return;
+                if (a === 0) { playSfx('rookCharge'); shakeMag = Math.max(shakeMag, 7); }
+                else if (a % 12 === 0) { playSfx('rookStomp'); shakeMag = Math.max(shakeMag, 3); }
+                if (a % 3 === 0) spawnDust(x - dir * 30, m.y, 0, 3);
+                fighters.forEach((f, i) => {
+                    if (!f || f.respawnTimer > 0 || f.out || st.colHit[i]) return;
+                    for (let k = 0; k < 5; k++) {
+                        const px = x - dir * k * 72;
+                        if (f.x + f.w > px - 28 && f.x < px + 28 && f.y + f.h > m.y - 64 && f.y < m.y + 10) {
+                            st.colHit[i] = true;
+                            applyHit(null, f, 9, 9, dir * 0.9, -0.55, true);
+                            spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#fde68a', 14);
+                            break;
+                        }
+                    }
+                });
+            } else if (ev === 1) {                            // ---- falling columns: two lanes, no platform is safe
+                const FALL = 16, REST = 70;
+                if (a < FALL) {
+                    const p = (a + 1) / FALL, y0 = m.y - 560, y = y0 + (m.y - y0) * p * p;
+                    st.colo = Object.assign(base, { state: 'fall', p, y });
+                    if (live) cxs.forEach(cx => colCrush(st, cx, y));
+                } else if (a < FALL + REST) {
+                    const p = (a - FALL) / REST;
+                    st.colo = Object.assign(base, { state: 'rest', p, y: m.y });
+                    if (live && a === FALL) {
+                        playSfx('smash'); shakeMag = Math.max(shakeMag, 14);
+                        cxs.forEach(cx => {
+                            spawnBurst(cx, m.y - 20, st.accent, 22); spawnBurst(cx, m.y - 20, '#ffffff', 8); spawnDust(cx, m.y, 0, 12);
+                            colCrush(st, cx, m.y);
+                        });
+                    }
+                }
+            } else if (ev === 2) {                            // ---- fire pits: four vents erupt (low platforms are safe)
+                const FIRE = 70;
+                if (a >= FIRE) return;
+                const h = Math.min(1, a / 8) * Math.min(1, (FIRE - a) / 14);
+                st.colo = Object.assign(base, { state: 'fire', p: a / FIRE, h });
+                if (!live) return;
+                if (a === 0) { playSfx('fireJet'); shakeMag = Math.max(shakeMag, 8); cxs.forEach(cx => spawnBurst(cx, m.y - 10, '#fb923c', 16)); }
+                if (a % 4 === 0) cxs.forEach(cx => spawnBurst(cx + (Math.random() - 0.5) * 50, m.y - 30 - Math.random() * 80 * h, Math.random() < 0.5 ? '#fb923c' : '#fde047', 1));
+                if (h < 0.35) return;
+                fighters.forEach((f, i) => {
+                    if (!f || f.respawnTimer > 0 || f.out || st.colHit[i]) return;
+                    const fx = f.x + f.w / 2;
+                    cxs.forEach(cx => {
+                        if (st.colHit[i]) return;
+                        if (Math.abs(fx - cx) < COL_FIRE_W / 2 + f.w / 2 - 6 && f.y + f.h > m.y - COL_FIRE_H * h && f.y < m.y + 10) {
+                            st.colHit[i] = true;
+                            applyHit(null, f, 14, 10, (fx > cx ? 1 : -1) * 0.18, -1, true);
+                            spawnBurst(fx, f.y + f.h, '#fde047', 14);
+                        }
+                    });
+                });
+            } else {                                          // ---- sandstorm: a steady wind shoves everybody sideways
+                const RUN = 260;
+                if (a >= RUN) return;
+                const ramp = Math.min(1, a / 30) * Math.min(1, (RUN - a) / 40);
+                st.colo = Object.assign(base, { state: 'run', p: a / RUN, ramp });
+                if (!live) return;
+                fighters.forEach(f => {
+                    if (!f || f.respawnTimer > 0 || f.out || f.ledgeGrabbed) return;
+                    f.vx += dir * 0.32 * ramp;
+                });
+            }
+        }
+
         function updateStageHazards(st) {
+            if (st.theme === 'colosseum') { updateColosseumHazard(st); return; }
             if (st.theme === 'premove') { updatePremoveHazard(st); return; }
             if (st.theme === 'blunder') { updateBlunderHazard(st); return; }
             if (st.theme === 'castle') { updateCastleHazard(st); return; }
@@ -4714,7 +5263,7 @@
                         y: f.y + Math.random() * f.h,
                         vx: -f.facing * (8 + Math.random() * 6),
                         vy: (Math.random() - 0.5) * 1.5,
-                        color: '#fb923c',
+                        color: cosGotham(f) ? '#38bdf8' : '#fb923c',
                         life: 10,
                         size: 16 + Math.random() * 14
                     });
@@ -4890,6 +5439,15 @@
                         const fxo = getAtkFx(f);
                         fxo.fx.length = 0; fxo.trail.length = 0; fxo.trailKind = ''; fxo.lastTimer = 0;
                         spawnBanner('OUT!', `${tagOf(f)} ${f.def.name} IS ELIMINATED`, '#fb7185');
+                    } else if (f.stocks <= 0 && ((st.twist && appState === 'twist') || coloTwistReady(st))) {
+                        // Chess Colosseum twist: this looks like a win, but it is not over
+                        if (!st.twist) {
+                            startColoTwist(st, foes.find(o => !o.out) || killer || fighters[idx === 0 ? 1 : 0], f);
+                        } else if (f === st.twist.winner) {        // double KO: the "winner" survives with a sliver
+                            f.stocks = 1; twSnap(st, f);
+                        } else if (st.twist.losers.indexOf(f) < 0) {
+                            f.out = true; f.respawnTimer = 1e9; st.twist.losers.push(f);
+                        }
                     } else if (f.stocks <= 0) {
                         appState = 'victory';
                         const winner = foes.find(o => !o.out) || killer || fighters[idx === 0 ? 1 : 0];
@@ -4901,13 +5459,16 @@
                             playSfx('checkmate');
                             OTB.sndEnd = performance.now() + OTB_RESULT_MS;   // win sound must be fully done before we leave
                             otbFightOver(winner.player);
+                            // every capture fight (king captures included) plays the winner's victory cinematic here in the arena
+                            vfxStartFight(winner, null);
                         } else {
                             spawnBanner('CHECKMATE!', `${fighters.length > 2 ? 'TEAM ' + winner.team : winner.def.name} WINS THE ${(series && series.bestOf > 1) ? 'ROUND' : 'MATCH'}`, '#ef4444');
                             playSfx('checkmate');
                             window.__winSndEnd = performance.now() + 3400;   // checkmate stab + fanfare (~3.25 s)
                             document.getElementById('victory-icon').textContent = winner.def.icon;
                             finishRound(winner, f);
-                            openVictoryOverlay();
+                            // a won game plays the winning piece's victory cinematic first; the normal GAME! card opens when it ends
+                            if (!vfxStartFight(winner, openVictoryOverlay)) openVictoryOverlay();
                         }
                     } else {
                         if (f.stocks === 1 && !f.checkmateAnnounced) {
@@ -6951,6 +7512,523 @@
             bgMotes(c, '251, 146, 60');
         }
 
+        /* ===== Chess Colosseum: background (arcade, sun, emperor's box, cheering crowd) and event props ===== */
+        const COLO_GLYPHS = ['\u265F', '\u265F', '\u265E', '\u265C', '\u265D', '\u265B', '\u265A'];
+        const COLO_TINTS = ['#f8fafc', '#fde68a', '#fca5a5', '#93c5fd', '#86efac', '#f0abfc', '#fdba74', '#e2e8f0'];
+        function coloRand(i) { return ((Math.imul(i + 1, 0x9E3779B1) >>> 11) % 1000) / 1000; }
+
+        function coloFlame(c, x, y, w, h, t0) {
+            const sway = Math.sin(tick * 0.31 + t0) * w * 0.12;
+            [['#dc2626', 1, 1], ['#f97316', 0.78, 0.8], ['#fde047', 0.5, 0.55]].forEach(([col, sw, sh]) => {
+                const ww = w * sw * 0.5, hh = h * sh;
+                c.fillStyle = col;
+                c.beginPath();
+                c.moveTo(x - ww, y);
+                c.quadraticCurveTo(x - ww * 1.15 + sway, y - hh * 0.6, x + sway, y - hh);
+                c.quadraticCurveTo(x + ww * 1.15 + sway, y - hh * 0.6, x + ww, y);
+                c.closePath();
+                c.fill();
+            });
+        }
+
+        // Static scenery (sun, arcade, stands, emperor's box, podium wall, vaults) is drawn once into an
+        // offscreen canvas and re-used; crowd pieces are pre-rendered sprites. Rebuilt only if the view or zoom changes.
+        let coloStatic = null;
+        const coloSprites = {};
+        const coloGlow = {};
+        function coloSprite(gi, ci, sz, sc) {
+            const key = gi + '|' + ci + '|' + sz + '|' + sc;
+            let sp = coloSprites[key];
+            if (sp) return sp;
+            const S = Math.ceil(sz * 1.5 * sc);
+            sp = document.createElement('canvas'); sp.width = S; sp.height = S;
+            const g = sp.getContext('2d');
+            g.font = `${sz * sc}px "Press Start 2P", serif`;
+            g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+            g.fillStyle = COLO_TINTS[ci];
+            g.fillText(COLO_GLYPHS[gi], S / 2, S * 0.82);
+            if (document.fonts && document.fonts.check('12px "Press Start 2P"')) coloSprites[key] = sp;   // don't keep fallback-font sprites
+            return sp;
+        }
+        function coloGlowSprite(sc) {
+            if (coloGlow[sc]) return coloGlow[sc];
+            const S = Math.ceil(160 * sc), cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+            const g = cv.getContext('2d'), gr = g.createRadialGradient(S / 2, S / 2, 2, S / 2, S / 2, S / 2);
+            gr.addColorStop(0, 'rgba(251, 146, 60, 0.5)'); gr.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            g.fillStyle = gr; g.fillRect(0, 0, S, S);
+            return (coloGlow[sc] = cv);
+        }
+        function coloBuildStatic(vl, vr, sc, st) {
+            const W = vr - vl, m = st.main;
+            const cv = document.createElement('canvas');
+            cv.width = Math.ceil(W * sc); cv.height = Math.ceil(WORLD_H * sc);
+            const c = cv.getContext('2d');
+            c.setTransform(sc, 0, 0, sc, -vl * sc, 0);
+            c.textBaseline = 'alphabetic'; c.textAlign = 'center';
+            const sg = c.createRadialGradient(640, 150, 20, 640, 150, 540);
+            sg.addColorStop(0, 'rgba(254, 215, 130, 0.9)'); sg.addColorStop(0.25, 'rgba(251, 146, 60, 0.4)'); sg.addColorStop(1, 'rgba(251, 146, 60, 0)');
+            c.fillStyle = sg; c.fillRect(vl, 0, W, WORLD_H);
+            c.fillStyle = '#fef3c7'; c.beginPath(); c.arc(640, 140, 52, 0, Math.PI * 2); c.fill();
+            c.fillStyle = '#d6b27a'; c.fillRect(vl, 24, W, 6);
+            c.fillStyle = '#8f6d3f'; c.fillRect(vl, 30, W, 34);
+            c.fillStyle = '#4a3320';
+            for (let x = Math.floor(vl / 60) * 60; x < vr; x += 60) c.fillRect(x + 22, 38, 16, 18);
+            const AW = 74, AS = 110, ay0 = 64, ay1 = 176, acy = ay0 + 14 + AW / 2;
+            const a0 = Math.floor(vl / AS) * AS + 18;
+            c.fillStyle = '#b8935f';
+            c.beginPath();
+            c.rect(vl, ay0, W, ay1 - ay0);
+            for (let ax = a0; ax < vr; ax += AS) { c.moveTo(ax, ay1); c.lineTo(ax, acy); c.arc(ax + AW / 2, acy, AW / 2, Math.PI, 0); c.lineTo(ax + AW, ay1); c.closePath(); }
+            c.fill('evenodd');
+            c.strokeStyle = '#e2c791'; c.lineWidth = 4;
+            c.beginPath();
+            for (let ax = a0; ax < vr; ax += AS) { c.moveTo(ax, ay1); c.lineTo(ax, acy); c.arc(ax + AW / 2, acy, AW / 2, Math.PI, 0); c.lineTo(ax + AW, ay1); }
+            c.stroke();
+            c.fillStyle = '#8f6d3f'; c.fillRect(vl, ay1 - 2, W, 8);
+            c.fillStyle = '#3a2616'; c.fillRect(vl, ay1 + 6, W, 232 - ay1 - 4);
+            for (let ax = a0; ax < vr; ax += AS) {
+                const idx = Math.round(ax / AS);
+                if (((idx % 4) + 4) % 4 !== 0) continue;
+                const px = ax + AW + (AS - AW) / 2;
+                c.fillStyle = '#9f1239';
+                c.beginPath(); c.moveTo(px - 17, 176); c.lineTo(px + 17, 176); c.lineTo(px + 17, 240); c.lineTo(px, 226); c.lineTo(px - 17, 240); c.closePath(); c.fill();
+                c.strokeStyle = '#fbbf24'; c.lineWidth = 2; c.stroke();
+                c.fillStyle = '#fbbf24'; c.font = '22px "Press Start 2P", serif';
+                c.fillText(COLO_GLYPHS[((idx % 7) + 7) % 7], px, 212);
+            }
+            const TREAD = ['#c9a36a', '#c19a60', '#b99158', '#b08850', '#a77f48'];
+            const RISER = ['#6f4f2d', '#6a4a29', '#644526', '#5e4023', '#583b20'];
+            for (let r = 0; r < 5; r++) {
+                const ry = 232 + r * 50;
+                c.fillStyle = TREAD[r]; c.fillRect(vl, ry, W, 12);
+                c.fillStyle = RISER[r]; c.fillRect(vl, ry + 12, W, 38);
+                c.fillStyle = 'rgba(0, 0, 0, 0.18)'; c.fillRect(vl, ry + 12, W, 5);
+            }
+            // the Emperor's box (the king itself is drawn live so he can bob)
+            const bx = 640, canopyTop = 158;
+            c.fillStyle = '#3b0764'; c.fillRect(bx - 112, 196, 224, 50);
+            c.fillStyle = '#fbbf24'; c.fillRect(bx - 124, 244, 248, 12); c.fillRect(bx - 120, 196, 8, 50); c.fillRect(bx + 112, 196, 8, 50);
+            for (let b = -100; b <= 100; b += 20) c.fillRect(bx + b - 2, 232, 4, 12);
+            c.font = '30px "Press Start 2P", serif'; c.fillStyle = '#e2e8f0';
+            c.fillText('\u265C', bx - 74, 238); c.fillText('\u265C', bx + 74, 238);
+            for (let i = 0; i < 9; i++) {
+                const tx0 = bx - 110 + i * (220 / 9), tx1 = tx0 + 220 / 9, bx0 = bx - 130 + i * (260 / 9), bx1 = bx0 + 260 / 9;
+                c.fillStyle = i % 2 ? '#fbbf24' : '#b91c1c';
+                c.beginPath(); c.moveTo(tx0, canopyTop); c.lineTo(tx1, canopyTop); c.lineTo(bx1, 196); c.lineTo(bx0, 196); c.closePath(); c.fill();
+                c.beginPath(); c.arc((bx0 + bx1) / 2, 196, 14.4, 0, Math.PI); c.fill();
+            }
+            c.fillStyle = '#fbbf24'; c.fillRect(bx - 112, canopyTop - 6, 224, 8);
+            // podium wall, niches, brazier stands
+            c.fillStyle = '#7a5a35'; c.fillRect(vl, 438, W, 134);
+            c.fillStyle = '#c9a36a'; c.fillRect(vl, 432, W, 8);
+            c.strokeStyle = 'rgba(0, 0, 0, 0.2)'; c.lineWidth = 1.5;
+            c.beginPath(); for (let y = 456; y < 572; y += 18) { c.moveTo(vl, y); c.lineTo(vr, y); } c.stroke();
+            const n0 = Math.floor(vl / 130) * 130 + 40;
+            for (let x = n0; x < vr; x += 130) {
+                c.fillStyle = '#1f130b';
+                c.beginPath(); c.moveTo(x, 492); c.lineTo(x, 474); c.arc(x + 26, 474, 26, Math.PI, 0); c.lineTo(x + 52, 492); c.closePath(); c.fill();
+                c.strokeStyle = 'rgba(148, 163, 184, 0.45)'; c.lineWidth = 2;
+                c.beginPath(); for (let b = 1; b < 4; b++) { c.moveTo(x + b * 13, 450); c.lineTo(x + b * 13, 492); } c.stroke();
+            }
+            [180, 400, 880, 1100].forEach(tx => {
+                c.fillStyle = '#6b7280'; c.fillRect(tx - 9, 410, 18, 24);
+                c.fillStyle = '#b45309'; c.fillRect(tx - 16, 402, 32, 10);
+            });
+            const fade = c.createLinearGradient(0, m.y + m.h, 0, 720);
+            fade.addColorStop(0, 'rgba(20, 10, 5, 0.55)'); fade.addColorStop(1, 'rgba(20, 10, 5, 0.95)');
+            c.fillStyle = fade; c.fillRect(vl, m.y + m.h, W, 720 - (m.y + m.h) + 200);
+            c.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            for (let k = 0; k < 8; k++) {
+                const x = m.x + k * (m.w / 8) + 22;
+                c.beginPath(); c.moveTo(x, 660); c.lineTo(x, 606); c.arc(x + 34, 606, 34, Math.PI, 0); c.lineTo(x + 68, 660); c.closePath(); c.fill();
+            }
+            return cv;
+        }
+
+        /* ===== Chess Colosseum twist: drawing (cracks, falling debris, the dark basement, lighting, title card) ===== */
+        function twHash(n) { return ((Math.imul(n + 7, 0x9E3779B1) >>> 12) & 1023) / 1023; }
+
+        function drawBgBasement(c, st) {
+            const vl = Math.min(0, VIEW.l) - 120, vr = Math.max(WORLD_W, VIEW.r) + 120, m = st.main;
+            c.save();
+            c.textBaseline = 'alphabetic';
+            // brick wall
+            const bw = 72, bh = 30;
+            for (let r = 0, y = -30; y < WORLD_H + 30; r++, y += bh) {
+                const off = (r % 2) * (bw / 2);
+                for (let x = Math.floor(vl / bw) * bw - off - bw; x < vr; x += bw) {
+                    const h = twHash(Math.floor((x + off) / bw) * 131 + r * 17), l = 11 + h * 7;
+                    c.fillStyle = `rgb(${(l * 2.3) | 0}, ${(l * 1.5) | 0}, ${(l * 1.35) | 0})`;
+                    c.fillRect(x + 1, y + 1, bw - 2, bh - 2);
+                }
+            }
+            // stone pillars
+            [150, 1130].forEach(px => {
+                c.fillStyle = '#120c0c'; c.fillRect(px - 42, 60, 84, WORLD_H);
+                c.fillStyle = '#1d1514'; c.fillRect(px - 42, 60, 10, WORLD_H);
+                c.fillStyle = '#0a0606'; c.fillRect(px - 54, 60, 108, 22);
+            });
+            // ceiling beams, rusty pipes
+            c.fillStyle = '#0b0709'; c.fillRect(vl, 0, vr - vl, 64);
+            c.fillStyle = '#1a1214';
+            for (let x = Math.floor(vl / 210) * 210; x < vr; x += 210) c.fillRect(x, 0, 26, 64);
+            [[86, 22], [122, 12]].forEach(([y, h]) => {
+                c.fillStyle = '#3a2418'; c.fillRect(vl, y, vr - vl, h);
+                c.fillStyle = '#5a3a24'; c.fillRect(vl, y + 3, vr - vl, 3);
+                c.fillStyle = '#1b0f0a'; c.fillRect(vl, y + h - 4, vr - vl, 4);
+            });
+            [230, 520, 790, 1060].forEach((jx, i) => {
+                c.fillStyle = '#2a1a10'; c.fillRect(jx - 9, 80, 18, 58);
+                c.fillStyle = '#7c4a26'; c.fillRect(jx - 9, 80, 18, 4);
+                const ph = (tick * 1.6 + i * 53) % 130, dy = 138 + ph * ph / 16;      // drips fall faster and faster
+                if (dy < m.y - 6) { c.fillStyle = 'rgba(147, 197, 253, 0.75)'; c.fillRect(jx - 1, dy, 3, 8); }
+                else if (dy < m.y + 6) { c.fillStyle = 'rgba(147, 197, 253, 0.4)'; c.fillRect(jx - 9, m.y - 3, 18, 2); }
+            });
+            // hanging chains with shackles
+            [450, 835].forEach((cx0, i) => {
+                const sw = Math.sin(tick * 0.02 + i * 1.7);
+                c.fillStyle = '#44444c';
+                for (let k = 0; k < 10; k++) c.fillRect(cx0 + sw * k * 1.5 - 3, 64 + k * 16, 6, 11);
+                c.strokeStyle = '#44444c'; c.lineWidth = 4;
+                c.beginPath(); c.arc(cx0 + sw * 15, 64 + 10 * 16 + 8, 11, 0, Math.PI * 2); c.stroke();
+            });
+            // the floor below the arena: dark stone, with the old colosseum lying in pieces on it
+            c.fillStyle = '#0a0607'; c.fillRect(vl, m.y + m.h, vr - vl, WORLD_H);
+            [[330, 640, 120, 46, 0.4, 34], [520, 662, 150, 40, -0.25, 34], [770, 646, 110, 44, 0.55, 34], [940, 668, 90, 38, -0.5, 22], [170, 660, 130, 42, 0.2, 34], [1090, 640, 120, 46, -0.3, 34]].forEach(([x, y, w, h, rot, tile]) => {
+                c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = 0.55;
+                drawCheckeredRect(c, -w / 2, -h / 2, w, h, tile, '#3d352f', '#1f1a17', '#2a1212');
+                c.restore();
+            });
+            c.save(); c.translate(860, 676); c.rotate(1.35); c.globalAlpha = 0.3;
+            c.textAlign = 'center'; c.font = '70px "Press Start 2P", serif'; c.fillStyle = '#6b5d52'; c.fillText('\u265E', 0, 0);
+            c.restore();
+            // crates and barrels in the gloom
+            [[300, 52], [362, 40], [900, 48], [960, 56]].forEach(([x, w], i) => {
+                const y = m.y - w;
+                c.fillStyle = '#1b110b'; c.fillRect(x, y, w, w);
+                c.strokeStyle = '#2d1c11'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, w - 3, w - 3);
+                c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + w); c.moveTo(x + w, y); c.lineTo(x, y + w); c.stroke();
+            });
+            // scratched into the wall
+            c.textAlign = 'center';
+            c.font = '30px "Press Start 2P", monospace'; c.fillStyle = 'rgba(127, 29, 29, 0.3)';
+            c.fillText('ONE MORE ROUND', 640, 318);
+            c.strokeStyle = 'rgba(127, 29, 29, 0.38)'; c.lineWidth = 3;
+            for (let g = 0; g < 4; g++) {
+                const gx = 360 + g * 40;
+                for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(gx + k * 6, 200); c.lineTo(gx + k * 6, 232); c.stroke(); }
+                c.beginPath(); c.moveTo(gx - 4, 228); c.lineTo(gx + 22, 204); c.stroke();
+            }
+            c.restore();
+        }
+
+        function drawColoTwistFront(c, st) {
+            const tw = st.twist; if (!tw) return;
+            const m = st.main, t = tw.t;
+            if (!tw.base) {
+                if (t >= TW_A && t < TW_C) {                           // cracks spreading over the board
+                    const p = Math.min(1, (t - TW_A) / TW_B);
+                    c.save(); c.lineCap = 'round'; c.lineJoin = 'round';
+                    for (let i = 0; i < 7; i++) {
+                        const x0 = m.x + m.w * (0.08 + 0.84 * twHash(i * 5 + 1)), n = 6, len = m.h * Math.min(1, p * 1.4);
+                        const pts = [[x0, m.y]];
+                        for (let k = 1; k <= n; k++) pts.push([x0 + (twHash(i * 31 + k) - 0.5) * 46 * k * p, m.y + len * k / n]);
+                        [['rgba(251, 146, 60, ' + (0.15 + p * 0.5) + ')', 7], ['#120a04', 3]].forEach(([col, lw]) => {
+                            c.strokeStyle = col; c.lineWidth = lw; c.beginPath();
+                            pts.forEach(([px, py], k) => k ? c.lineTo(px, py) : c.moveTo(px, py)); c.stroke();
+                        });
+                        const gx = m.x + m.w * (0.08 + 0.84 * twHash(i * 5 + 1));
+                        c.strokeStyle = '#120a04'; c.lineWidth = 3; c.beginPath();      // surface crack along the top
+                        c.moveTo(gx - 60 * p, m.y + 2); c.lineTo(gx + 60 * p, m.y + 2); c.stroke();
+                    }
+                    c.restore();
+                }
+                tw.deb.forEach(d => {
+                    c.save(); c.translate(d.x + d.w / 2, d.y + d.h / 2); c.rotate(d.rot);
+                    drawCheckeredRect(c, -d.w / 2, -d.h / 2, d.w, d.h, d.tile, st.tileA, st.tileB, st.accent);
+                    c.restore();
+                });
+            }
+        }
+
+        // darkness over the arena, swinging bulbs, glowing eyes in the corners, light around the fighters
+        function drawColoTwistDark(c, st) {
+            const tw = st.twist; if (!tw) return;
+            const t = tw.t, m = st.main;
+            const x0 = VIEW.l - 40, y0 = VIEW.t - 40, W = VIEW.r - VIEW.l + 80, H = VIEW.b - VIEW.t + 80;
+            const out = tw.base && (tick % 373 < 10) && (((tick >> 1) & 1) === 0);     // the lights die for a moment
+            let dark = 0, red = 0;
+            if (tw.base) dark = out ? 0.8 : 0.52;
+            else if (t >= TW_A) {
+                dark = 0.5 * Math.min(1, (t - TW_A) / (TW_B + 50));
+                red = 0.12 * Math.min(1, (t - TW_A) / TW_B) * (0.6 + 0.4 * Math.sin(tick * 0.3));
+            }
+            c.save();
+            if (dark > 0) { c.fillStyle = `rgba(3, 0, 8, ${dark})`; c.fillRect(x0, y0, W, H); }
+            if (red > 0) { c.fillStyle = `rgba(150, 10, 10, ${red})`; c.fillRect(x0, y0, W, H); }
+            if (tw.base) {
+                const vg = c.createRadialGradient(640, 330, 230, 640, 330, 780);
+                vg.addColorStop(0, 'rgba(0, 0, 0, 0)'); vg.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
+                c.fillStyle = vg; c.fillRect(x0, y0, W, H);
+                // bulbs on cords
+                const xs = [310, 640, 970];
+                xs.forEach((bx0, i) => {
+                    const sw = Math.sin(tick * 0.018 + i * 2) * 16, bx = bx0 + sw, by = 150;
+                    c.strokeStyle = '#0c0808'; c.lineWidth = 3; c.beginPath(); c.moveTo(bx0, 64); c.lineTo(bx, by - 8); c.stroke();
+                    const flick = ((Math.sin(tick * 0.31 + i * 5) + Math.sin(tick * 0.77 + i * 2.3)) > 1.6) ? 0.2 : 1, k = flick * (out ? 0.12 : 1);
+                    c.fillStyle = `rgba(255, 226, 170, ${0.25 + 0.75 * k})`; c.beginPath(); c.arc(bx, by, 9, 0, Math.PI * 2); c.fill();
+                    c.globalCompositeOperation = 'lighter';
+                    const cone = c.createLinearGradient(0, by, 0, m.y + 10);
+                    cone.addColorStop(0, `rgba(255, 170, 80, ${0.3 * k})`); cone.addColorStop(1, 'rgba(255, 170, 80, 0)');
+                    c.fillStyle = cone; c.beginPath();
+                    c.moveTo(bx - 7, by); c.lineTo(bx + 7, by); c.lineTo(bx + 170, m.y + 10); c.lineTo(bx - 170, m.y + 10); c.fill();
+                    const gl = c.createRadialGradient(bx, by, 0, bx, by, 80);
+                    gl.addColorStop(0, `rgba(255, 200, 120, ${0.55 * k})`); gl.addColorStop(1, 'rgba(255, 200, 120, 0)');
+                    c.fillStyle = gl; c.fillRect(bx - 80, by - 80, 160, 160);
+                    c.globalCompositeOperation = 'source-over';
+                });
+                // eyes watching from the pit under the arena
+                [[150, 612], [330, 668], [505, 628], [700, 684], [880, 622], [1060, 662], [1180, 606]].forEach(([ex, ey], i) => {
+                    if (Math.sin(tick * 0.03 + i * 2.1) < -0.88) return;                 // blink
+                    c.fillStyle = '#ef4444'; c.shadowColor = '#ef4444'; c.shadowBlur = 10;
+                    c.beginPath(); c.ellipse(ex - 9, ey, 4, 2.4, 0, 0, Math.PI * 2); c.ellipse(ex + 9, ey, 4, 2.4, 0, 0, Math.PI * 2); c.fill();
+                    c.shadowBlur = 0;
+                });
+            }
+            // a soft aura around each fighter: gold for the "winner" at first, team colours later
+            if (t >= 0) {
+                c.globalCompositeOperation = 'lighter';
+                fighters.forEach(f => {
+                    if (!f || f.out) return;
+                    const fake = !tw.base && t < TW_A, cx = f.x + f.w / 2, cy = f.y + f.h / 2;
+                    const col = fake ? '250, 204, 21' : (f.team === 1 ? '56, 189, 248' : '251, 113, 133');
+                    const r = fake ? 150 : 115, a = fake ? 0.22 : (dark > 0 ? 0.13 : 0);
+                    if (a <= 0) return;
+                    const g = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+                    g.addColorStop(0, `rgba(${col}, ${a})`); g.addColorStop(1, `rgba(${col}, 0)`);
+                    c.fillStyle = g; c.fillRect(cx - r, cy - r, r * 2, r * 2);
+                });
+                c.globalCompositeOperation = 'source-over';
+            }
+            c.restore();
+        }
+
+        // fade to black and the title card (drawn on top of everything)
+        function drawColoTwistTop(c, st) {
+            const tw = st.twist; if (!tw) return;
+            const t = tw.t;
+            let a = 0;
+            if (!tw.base) { if (t >= TW_BLK0) a = Math.min(1, (t - TW_BLK0) / (TW_BASE - TW_BLK0)); }
+            else if (t < TW_SHOW) a = 1;
+            else if (t < TW_GO) a = 1 - (t - TW_SHOW) / (TW_GO - TW_SHOW);
+            if (a <= 0) return;
+            c.save();
+            c.fillStyle = `rgba(0, 0, 0, ${a})`;
+            c.fillRect(VIEW.l - 40, VIEW.t - 40, VIEW.r - VIEW.l + 80, VIEW.b - VIEW.t + 80);
+            if (tw.base && t < TW_GO) {
+                const u = t - TW_BASE;
+                const ta = Math.min(1, u / 18) * (t < TW_SHOW ? 1 : Math.max(0, 1 - (t - TW_SHOW) / ((TW_GO - TW_SHOW) * 0.6)));
+                const glitch = (tick % 47 < 4) ? (Math.random() - 0.5) * 14 : 0;
+                c.globalAlpha = ta;
+                c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+                c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#9ca3af';
+                c.fillText('BELOW THE ARENA', 640, 300);
+                c.font = '54px "Press Start 2P", monospace';
+                c.fillStyle = '#7f1d1d'; c.fillText('THE BASEMENT', 640 + 4 + glitch, 372 + 3);
+                c.fillStyle = '#ef4444'; c.fillText('THE BASEMENT', 640 + glitch, 372);
+                c.font = '14px "Press Start 2P", monospace'; c.fillStyle = '#d1d5db';
+                c.fillText('NO ONE LEAVES UNTIL THE SHOW IS OVER', 640, 424);
+                c.fillStyle = '#facc15';
+                c.fillText('\u2605\u2605\u2605     LIVES RESTORED     \u2605\u2605\u2605', 640, 462);
+            }
+            c.restore();
+        }
+
+        function drawBgColosseum(c, st) {
+            const vl = Math.min(0, VIEW.l) - 120, vr = Math.max(WORLD_W, VIEW.r) + 120, W = vr - vl;
+            const o = st.colo;
+            const sc = Math.min(2, Math.max(1, Math.ceil(c.getTransform().a - 0.01)));
+            const vlk = Math.floor(vl / 40) * 40, vrk = Math.ceil(vr / 40) * 40;
+            if (!coloStatic || coloStatic.vl > vl || coloStatic.vr < vr || coloStatic.sc !== sc || coloStatic.mx !== st.main.x) {
+                const cv = coloBuildStatic(vlk, vrk, sc, st);
+                coloStatic = { cv, vl: vlk, vr: vrk, sc, mx: st.main.x };
+            }
+            c.drawImage(coloStatic.cv, coloStatic.vl, 0, coloStatic.vr - coloStatic.vl, WORLD_H);
+
+            // crowd excitement 0..1: rises while an event is on and when big hits shake the screen
+            let en = 0.32 + Math.sin(tick * 0.011) * 0.08;
+            if (o) en += o.state === 'warn' ? 0.25 : 0.42;
+            en += Math.min(0.2, shakeMag / 40);
+            en = Math.max(0, Math.min(1, en));
+            st._en = st._en == null ? en : st._en + (en - st._en) * 0.05;
+            en = st._en;
+            st._ph = (st._ph || 0) + 0.07 + en * 0.09;     // accumulated phase: changing the speed never makes the crowd jump
+            const ph = st._ph;
+
+            // the cheering crowd: cached sprites, one drawImage each
+            for (let r = 0; r < 5; r++) {
+                const ry = 232 + r * 50, sz = 30 + r * 3, gap = 40 + r * 2, S = sz * 1.5;
+                c.globalAlpha = 0.8 + r * 0.05;
+                const j0 = Math.floor(vl / gap) - 1, j1 = Math.ceil(vr / gap) + 1;
+                for (let j = j0; j <= j1; j++) {
+                    const id = r * 977 + j * 13 + 4001;
+                    const r1 = coloRand(id), r2 = coloRand(id + 31);
+                    if (r1 < 0.07) continue;
+                    const x = j * gap + ((r % 2) ? gap / 2 : 0) + (r2 - 0.5) * 8;
+                    if (r === 0 && x > 515 && x < 765) continue;                  // hidden behind the Emperor's box
+                    const hop = Math.abs(Math.sin(ph + r2 * 6.283)) * (1.5 + en * 17 * (0.35 + r1 * 0.65));
+                    const wv = Math.max(0, Math.sin(x * 0.011 - tick * 0.085 + r));
+                    const y = ry + 4 - hop - wv * wv * (3 + en * 12);
+                    const ci = (r1 * 977 | 0) % COLO_TINTS.length, gi = Math.min(COLO_GLYPHS.length - 1, (r2 * COLO_GLYPHS.length) | 0);
+                    c.drawImage(coloSprite(gi, ci, sz, sc), x - S / 2, y - S * 0.82, S, S);
+                    if (en > 0.4 && r1 > 0.4) {                                   // raised arms
+                        const ah = 8 + hop * 0.25;
+                        c.fillStyle = COLO_TINTS[ci];
+                        c.fillRect(x - sz * 0.5, y - sz * 0.8 - ah * 0.5, 3, ah);
+                        c.fillRect(x + sz * 0.5 - 3, y - sz * 0.8 - ah * 0.5, 3, ah);
+                    }
+                    if ((j + r * 3) % 8 === 0) {                                  // somebody waves a flag
+                        const fx = x + sz * 0.45, fy = y - sz * 0.5, wob = Math.sin(tick * 0.2 + j) * 5;
+                        c.fillStyle = '#e2e8f0'; c.fillRect(fx, fy - 36, 2, 38);
+                        c.fillStyle = COLO_TINTS[(j + r + 2 + 80) % COLO_TINTS.length];
+                        c.beginPath(); c.moveTo(fx + 2, fy - 36); c.lineTo(fx + 24 + wob, fy - 28); c.lineTo(fx + 2, fy - 20); c.closePath(); c.fill();
+                    }
+                }
+                c.globalAlpha = 1;
+            }
+
+            // the Emperor (a gold sprite with glow) bobs when the crowd is wild
+            {
+                const key = 'king' + sc;
+                let kg = coloSprites[key];
+                if (!kg) {
+                    const S = Math.ceil(110 * sc);
+                    kg = document.createElement('canvas'); kg.width = S; kg.height = S;
+                    const g = kg.getContext('2d');
+                    g.shadowColor = '#fbbf24'; g.shadowBlur = 18 * sc;
+                    g.font = `${52 * sc}px "Press Start 2P", serif`; g.textAlign = 'center'; g.fillStyle = '#fbbf24';
+                    g.fillText('\u265A', S / 2, S * 0.75);
+                    if (document.fonts && document.fonts.check('12px "Press Start 2P"')) coloSprites[key] = kg;
+                }
+                const bob = en > 0.55 ? Math.abs(Math.sin(tick * 0.12)) * 8 : 0;
+                c.drawImage(kg, 640 - 55, 240 - 82.5 - bob, 110, 110);
+            }
+
+            // confetti and flower petals once the crowd goes wild
+            if (en > 0.5) {
+                const amt = Math.min(1, (en - 0.5) * 2.4), cols = ['#fde047', '#f472b6', '#fff', '#fb923c', '#f87171'];
+                for (let i = 0; i < 34; i++) {
+                    const px = vl + (((i * 97 + Math.sin(tick * 0.03 + i) * 40 + tick * (0.2 + (i % 4) * 0.1)) % W) + W) % W;
+                    const py = 40 + ((i * 61 + tick * (0.9 + (i % 5) * 0.35)) % 420);
+                    c.globalAlpha = 0.85 * amt;
+                    c.fillStyle = cols[i % cols.length];
+                    c.fillRect(px, py, 4, 6);
+                }
+                c.globalAlpha = 1;
+            }
+
+            // braziers: cached glow sprite plus three flame shapes
+            const fl = 1 + en * 0.6 + (o && o.ev === 2 && o.state !== 'warn' ? 1.2 : 0), gs = coloGlowSprite(sc);
+            [180, 400, 880, 1100].forEach((tx, i) => {
+                const R = 80 * fl;
+                c.drawImage(gs, tx - R, 392 - R, R * 2, R * 2);
+                coloFlame(c, tx, 402, 26, 30 * fl + Math.sin(tick * 0.4 + i) * 4, i * 1.7);
+            });
+        }
+
+        function drawColoColumn(c, cx, y, a) {
+            c.save();
+            c.globalAlpha = a;
+            const w = 64, h = COL_COL_H;
+            c.fillStyle = '#e8d8b4'; c.fillRect(cx - w / 2, y - h + 16, w, h - 30);
+            c.fillStyle = '#b79c6a';
+            for (let i = 1; i < 5; i++) c.fillRect(cx - w / 2 + i * (w / 5) - 1, y - h + 16, 3, h - 30);
+            c.fillStyle = '#f3e6c8'; c.fillRect(cx - COL_COL_W / 2, y - h, COL_COL_W, 16); c.fillRect(cx - COL_COL_W / 2, y - 14, COL_COL_W, 14);
+            c.strokeStyle = '#6b4f2c'; c.lineWidth = 2;
+            c.strokeRect(cx - COL_COL_W / 2, y - h, COL_COL_W, 16); c.strokeRect(cx - COL_COL_W / 2, y - 14, COL_COL_W, 14);
+            c.restore();
+        }
+
+        // Event telegraphs, props and the Emperor's announcement
+        function drawColosseumFront(c, st) {
+            const o = st.colo, m = st.main;
+            if (!o) return;
+            c.save();
+            c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+            const pulse = 0.5 + Math.sin(tick * 0.4) * 0.5, warn = o.state === 'warn', dir = o.dir;
+            const vl = Math.min(0, VIEW.l) - 120, vr = Math.max(WORLD_W, VIEW.r) + 120, W = vr - vl;
+            if (o.ev === 0) {
+                if (warn) {
+                    c.fillStyle = `rgba(251, 191, 36, ${0.12 + pulse * 0.16})`; c.fillRect(m.x, m.y - 70, m.w, 70);
+                    c.fillStyle = `rgba(253, 230, 138, ${0.35 + pulse * 0.4})`; c.font = '30px "Press Start 2P", monospace';
+                    for (let k = 0; k < 6; k++) c.fillText(dir > 0 ? '>' : '<', m.x + ((((k * 150 + tick * 3 * dir) % 900) + 900) % 900), m.y - 22);
+                } else {
+                    for (let k = 4; k >= 0; k--) {
+                        const px = o.x - dir * k * 72, hop = Math.abs(Math.sin(tick * 0.45 + k)) * 6;
+                        c.save();
+                        c.shadowColor = '#f59e0b'; c.shadowBlur = 14;
+                        c.font = '84px "Press Start 2P", serif';
+                        c.lineWidth = 4; c.strokeStyle = '#7c2d12'; c.strokeText('\u265F', px, m.y - hop + 6);
+                        c.fillStyle = '#fde68a'; c.fillText('\u265F', px, m.y - hop + 6);
+                        c.restore();
+                    }
+                }
+            } else if (o.ev === 1) {
+                o.cxs.forEach(cx => {
+                    if (warn) {
+                        c.fillStyle = `rgba(239, 68, 68, ${0.10 + pulse * 0.18})`; c.fillRect(cx - COL_COL_W / 2 - 6, 60, COL_COL_W + 12, m.y - 60);
+                        c.fillStyle = '#fbbf24'; c.beginPath(); c.moveTo(cx, m.y - 62); c.lineTo(cx + 22, m.y - 24); c.lineTo(cx - 22, m.y - 24); c.closePath(); c.fill();
+                        c.fillStyle = '#7f1d1d'; c.font = '20px "Press Start 2P", monospace'; c.fillText('!', cx, m.y - 30);
+                    } else {
+                        drawColoColumn(c, cx, o.y, o.state === 'rest' ? Math.max(0, 1 - Math.max(0, o.p - 0.7) / 0.3) : 1);
+                    }
+                });
+            } else if (o.ev === 2) {
+                o.cxs.forEach((cx, i) => {
+                    c.fillStyle = '#1c1008'; c.fillRect(cx - 36, m.y - 4, 72, 6);
+                    if (warn) {
+                        c.fillStyle = `rgba(239, 68, 68, ${0.18 + pulse * 0.4})`; c.fillRect(cx - COL_FIRE_W / 2, m.y - 16, COL_FIRE_W, 14);
+                        if (tick % 5 === 0) spawnBurst(cx + (Math.random() - 0.5) * 50, m.y - 6, '#fb923c', 1);
+                    } else {
+                        const h = COL_FIRE_H * o.h;
+                        const gl = c.createRadialGradient(cx, m.y - h * 0.5, 4, cx, m.y - h * 0.5, 120);
+                        gl.addColorStop(0, 'rgba(251, 146, 60, 0.45)'); gl.addColorStop(1, 'rgba(251, 146, 60, 0)');
+                        c.fillStyle = gl; c.fillRect(cx - 120, m.y - h - 120, 240, h + 240);
+                        coloFlame(c, cx, m.y, COL_FIRE_W * 1.05, h + Math.sin(tick * 0.5 + i) * 8, i * 2.1);
+                    }
+                });
+            } else {
+                const a = warn ? 0.05 + pulse * 0.05 : 0.18 * (o.ramp || 0);
+                const top = Math.min(0, VIEW.t) - 60, hgt = Math.max(WORLD_H, VIEW.b) - top + 60;
+                c.fillStyle = `rgba(214, 170, 90, ${a})`; c.fillRect(vl, top, W, hgt);
+                const cnt = warn ? 10 : 36;
+                for (let i = 0; i < cnt; i++) {
+                    const len = 60 + (i % 5) * 24, spd = (16 + (i % 4) * 5) * dir;
+                    const sx = vl + ((((i * 173 + tick * spd) % W) + W) % W), sy = 40 + (i * 53) % 600;
+                    c.fillStyle = `rgba(254, 243, 199, ${warn ? 0.2 : 0.3 * (o.ramp || 0)})`;
+                    c.fillRect(sx, sy, len, 2);
+                }
+                if (warn) {
+                    c.fillStyle = `rgba(253, 230, 138, ${0.35 + pulse * 0.4})`; c.font = '34px "Press Start 2P", monospace';
+                    for (let k = 0; k < 4; k++) c.fillText(dir > 0 ? '>>' : '<<', 240 + k * 270, 300);
+                }
+            }
+            // the Emperor's announcement
+            if (o.ph < COL_WARNS[o.ev] + 30) {
+                const alpha = o.ph < 8 ? o.ph / 8 : 1;
+                c.globalAlpha = alpha;
+                c.fillStyle = 'rgba(28, 15, 5, 0.82)'; c.fillRect(380, 262, 520, 74);
+                c.strokeStyle = st.accent; c.lineWidth = 3; c.strokeRect(380, 262, 520, 74);
+                c.fillStyle = '#fbbf24'; c.font = '10px "Press Start 2P", monospace';
+                c.fillText('THE EMPEROR DECREES', 640, 284);
+                c.fillStyle = warn && Math.sin(tick * 0.5) > 0 ? '#ffffff' : '#fde68a'; c.font = '22px "Press Start 2P", monospace';
+                c.fillText(o.name, 640, 314);
+                if (warn) { c.fillStyle = st.accent; c.fillRect(400, 324, 480 * (1 - o.p), 5); }
+                c.globalAlpha = 1;
+            }
+            c.restore();
+        }
+
         function drawStageBackground(c, st) {
             // Canvas text state leaks between frames (the lobby leaves 'middle' set, and only a canvas
             // resize like going fullscreen resets it), so pin it here or background glyphs sit lower
@@ -7083,6 +8161,7 @@
                     c.fillText(g, 160 + i * 190, 200 + (i % 2) * 90 + Math.sin(tick * 0.015 + i) * 12);
                 });
                 c.globalAlpha = 1;
+            } else if (st.theme === 'colosseum') { if (st.twist && st.twist.base) drawBgBasement(c, st); else drawBgColosseum(c, st);
             } else if (st.theme === 'castle') { drawBgCastle(c, st);
             } else if (st.theme === 'bishop') { drawBgBishop(c, st);
             } else if (st.theme === 'rook') { drawBgRook(c, st);
@@ -7440,12 +8519,14 @@
                     drawRookSprite(c, r.x, m.y + 2, o);
                 }
             }
+            if (st.theme === 'colosseum') drawColosseumFront(c, st);
             c.restore();
         }
 
         // Stage-specific things drawn in front of the board (hazard telegraphs, pads, rook marks)
         function drawStageFront(c, st) {
             drawNewStageFront(c, st);
+            if (st.twist) drawColoTwistFront(c, st);
             const m = st.main;
             if (st.theme === 'crumble') {
                 (st.fx || []).forEach(col => drawCrumbleColumn(c, st, col));
@@ -7522,6 +8603,735 @@
             }
         }
 
+        /* =====================================================================
+           VICTORY CINEMATIC
+           A short (~3.6 s) cinematic starring the piece that actually won the game:
+             - fight mode : the fighter that scored the final KO (camera zooms the canvas world)
+             - OTB mode   : the piece that took the king / defended it (camera zooms the board)
+           It is 100% visual. It never writes to the simulation, never uses the sim RNG,
+           never sends anything over the network and never changes chess rules. If anything
+           throws, it aborts and the normal end screen appears exactly as before.
+           ===================================================================== */
+        const VFX = {
+            on: false, mode: '', token: 0, t0: 0, dur: 3600, IN: 650, OUT: 600,
+            id: '', pal: null, done: null, k: 0, tp: 0, e: 0, shake: 0, pose: null, x: null, cues: [],
+            f: null, vp: null, P: null, cx: 0, feet0: 0, groundFeet: 0, gx: 0, gy: 0, face: 1, S: 60,
+            st0: null, sq: -1, ch: '', pend: 0, pendTimer: 0, failTimer: 0, shown: false, hudOff: false,
+            P0: null, C: null, F: 0, hidEl: null
+        };
+        const VFX_PAL = {
+            pawn:   { a: '#34d399', b: '#fde68a', c: '#ecfdf5', line: 'SMALL BUT MIGHTY' },
+            knight: { a: '#a78bfa', b: '#f5f3ff', c: '#fbbf24', line: 'AN UNSTOPPABLE CHARGE' },
+            bishop: { a: '#facc15', b: '#fef9c3', c: '#67e8f9', line: 'BLESSED BY THE DIAGONALS' },
+            rook:   { a: '#fb923c', b: '#d6d3d1', c: '#fde68a', line: 'THE FORTRESS HOLDS' },
+            queen:  { a: '#f472b6', b: '#fde68a', c: '#ffffff', line: 'ALL BOW TO THE QUEEN' },
+            king:   { a: '#fbbf24', b: '#dc2626', c: '#fff7ed', line: 'LONG LIVE THE KING' }
+        };
+        // GothamChess rook skin: same choreography, blue glow instead of the stock orange
+        const VFX_PAL_GOTHAM = { a: '#38bdf8', b: '#e0f2fe', c: '#7dd3fc', line: 'THE FORTRESS HOLDS' };
+        const VFX_ZOOM = { pawn: 4.5, knight: 3.8, bishop: 3.9, rook: 3.8, queen: 3.5, king: 3.8 };
+        // impact sounds reuse existing synth sfx; [time in performance seconds, sfx name]
+        const VFX_CUES = {
+            pawn: [], bishop: [], king: [],
+            knight: [[1.2, 'smash']],
+            rook: [[0.75, 'rookStomp'], [1.7, 'smash']],
+            queen: [[1.55, 'crack3']]
+        };
+        // camera shake events: [time, amplitude in px]
+        const VFX_SHAKE = {
+            pawn: [[0.58, 4], [1.22, 6]], knight: [[1.2, 18], [2.05, 9]], bishop: [],
+            rook: [[0.75, 22], [1.7, 34], [2.2, 8]], queen: [[1.55, 28]], king: [[1.9, 9]]
+        };
+
+        const vfxC = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+        const vfxMix = (a, b, t) => a + (b - a) * t;
+        const vfxOut = t => 1 - Math.pow(1 - vfxC(t), 3);
+        const vfxIO = t => { t = vfxC(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+        const vfxBackE = t => { t = vfxC(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+        const vfxR = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };   // stateless noise 0..1
+        const vfxSeg = (t, a, b) => vfxC((t - a) / (b - a));
+        const vfxDamp = (t, t0, amp, k, w) => t < t0 ? 0 : amp * Math.exp(-(t - t0) * k) * Math.cos((t - t0) * w);
+        const vfxHop = (t, a, b, h) => { if (t < a || t > b) return 0; const u = (t - a) / (b - a); return 4 * h * u * (1 - u); };
+        const vfxReduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const VFX_RGB = {};
+        function vfxRgba(hex, a) {
+            let v = VFX_RGB[hex];
+            if (!v) { const n = parseInt(hex.slice(1), 16); v = VFX_RGB[hex] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+            return 'rgba(' + v[0] + ',' + v[1] + ',' + v[2] + ',' + vfxC(a).toFixed(3) + ')';
+        }
+
+        /* ---------------------------------------------------------------
+           Per-piece choreography. t = seconds since the performance began.
+           Returns the pose in piece-heights (S): dx forward, dy (negative = up),
+           rot (positive = leaning forward), sx / sy squash & stretch. Pivot = feet.
+           --------------------------------------------------------------- */
+        const VFX_POSE = {
+            // PAWN: two confident hops, then a proud chest-out stance
+            pawn(t) {
+                const hop = vfxHop(t, 0.18, 0.58, 0.30) + vfxHop(t, 0.72, 1.22, 0.46);
+                let sq = vfxDamp(t, 0.58, 0.16, 10, 22) + vfxDamp(t, 1.22, 0.22, 9, 20);
+                if (t < 0.18) sq += vfxOut(t / 0.18) * 0.14;
+                if (t > 0.58 && t < 0.72) sq += Math.sin(vfxSeg(t, 0.58, 0.72) * Math.PI) * 0.1;
+                const air = hop > 0.001 ? 0.08 : 0;
+                const proud = vfxOut(vfxSeg(t, 1.3, 1.7));
+                const pump = (t > 0.72 && t < 1.22) ? Math.sin(t * 16) * 0.09 : 0;
+                return { dx: 0, dy: -hop, rot: -0.13 * proud + pump,
+                    sx: 1 + sq * 0.8 - air * 0.6 + 0.04 * proud, sy: 1 - sq + air + 0.12 * proud };
+            },
+            // KNIGHT: crouch, rear up, slam into a charge, then rear again and hold
+            knight(t) {
+                let rot = 0, dx = 0, dy = 0, sq = 0;
+                if (t < 0.28) { sq = vfxOut(t / 0.28) * 0.16; }
+                else if (t < 1.05) {
+                    const s = vfxSeg(t, 0.28, 0.8);
+                    rot = -0.9 * vfxBackE(s); dy = -0.1 * vfxOut(s);
+                    if (t > 0.8) rot += 0.05 * Math.sin((t - 0.8) * 38);
+                } else if (t < 1.2) {
+                    const q = Math.pow(vfxSeg(t, 1.05, 1.2), 2);
+                    rot = vfxMix(-0.9, 0.14, q); dx = 0.35 * q; dy = -0.1 * (1 - q);
+                } else if (t < 1.62) {
+                    const p = vfxOut(vfxSeg(t, 1.2, 1.62));
+                    rot = vfxMix(0.14, 0, p); dx = vfxMix(0.35, 0.12, p); sq = vfxDamp(t, 1.2, 0.2, 10, 24);
+                } else {
+                    const s = vfxSeg(t, 1.62, 2.1), p = vfxBackE(s);
+                    rot = -1.05 * p; dx = vfxMix(0.12, -0.05, vfxC(p)); dy = -0.14 * vfxOut(s);
+                    if (t > 2.1) rot += 0.04 * Math.sin((t - 2.1) * 30);
+                }
+                return { dx, dy, rot, sx: 1 + sq * 0.8, sy: 1 - sq };
+            },
+            // BISHOP: graceful levitation and a slow pirouette
+            bishop(t) {
+                const up = vfxOut(vfxSeg(t, 0, 0.9));
+                const spin = vfxIO(vfxSeg(t, 0.55, 2.0)) * Math.PI * 2;
+                let sx = Math.cos(spin);
+                if (Math.abs(sx) < 0.05) sx = sx < 0 ? -0.05 : 0.05;
+                return { dx: 0, dy: -0.5 * up + Math.sin(t * 3.1) * 0.035 * up, rot: Math.sin(t * 2.2) * 0.05 * up,
+                    sx, sy: 1 + 0.04 * Math.sin(t * 3.1 + 1) * up };
+            },
+            // ROOK: slow heavy lifts and crushing slams, ends bigger and immovable
+            rook(t) {
+                const lift = (a, b, c) => t < a ? 0 : t < b ? vfxOut((t - a) / (b - a)) : t < c ? 1 : t < c + 0.1 ? 1 - Math.pow((t - c) / 0.1, 2) : 0;
+                const l1 = lift(0, 0.45, 0.65), l2 = lift(1.05, 1.5, 1.6);
+                const sq = vfxDamp(t, 0.75, 0.26, 9, 22) + vfxDamp(t, 1.7, 0.34, 8, 20);
+                const grow = 1 + 0.12 * vfxOut(vfxSeg(t, 1.95, 2.3));
+                const trem = ((l1 === 1 && t > 0.5) || (l2 === 1 && t > 1.5)) ? Math.sin(t * 70) * 0.012 : 0;
+                const st = 0.1 * l1 + 0.14 * l2;
+                return { dx: trem, dy: -(0.28 * l1 + 0.4 * l2), rot: 0,
+                    sx: (1 - st * 0.6 + sq * 0.8) * grow, sy: (1 + st - sq) * grow };
+            },
+            // QUEEN: rises, spins twice like a whirlwind, crashes down into a dominant pose
+            queen(t) {
+                const rise = vfxOut(vfxSeg(t, 0, 0.6));
+                const spin = vfxIO(vfxSeg(t, 0.6, 1.45)) * Math.PI * 4;
+                let dy = -0.32 * rise, cs = 1, rot = 0.1 * Math.sin(spin);
+                if (t >= 1.45) {
+                    const p = vfxSeg(t, 1.45, 1.55);
+                    dy = t < 1.55 ? -0.32 * (1 - p * p) : -0.08 + Math.sin((t - 1.55) * 2.6) * 0.02;
+                    rot = t < 1.55 ? 0 : -0.05 + Math.sin(t * 2) * 0.02;
+                } else { cs = Math.cos(spin); if (Math.abs(cs) < 0.05) cs = cs < 0 ? -0.05 : 0.05; }
+                const sq = vfxDamp(t, 1.55, 0.3, 8, 20);
+                const sc = 1 + 0.28 * vfxBackE(vfxSeg(t, 1.55, 2.0));
+                return { dx: 0, dy, rot, sx: cs * sc * (1 + sq * 0.8), sy: sc * (1 - sq) };
+            },
+            // KING: slow rise, a deep royal bow, then a regal lift
+            king(t) {
+                const rise = vfxOut(vfxSeg(t, 0, 0.7));
+                const bow = Math.sin(vfxSeg(t, 0.8, 1.5) * Math.PI);
+                const lift = vfxBackE(vfxSeg(t, 1.5, 1.9));
+                const breathe = t > 1.9 ? Math.sin((t - 1.9) * 3) * 0.015 : 0;
+                return { dx: 0, dy: -0.08 * rise + 0.03 * bow - 0.12 * lift + breathe, rot: 0.3 * bow,
+                    sx: 1 + 0.02 * rise, sy: 1 + 0.06 * rise + 0.08 * lift - 0.04 * bow };
+            }
+        };
+
+        /* ---------------------------------------------------------------
+           FX helpers. All draw with the origin at the piece's feet (ground
+           contact point), +y down, units scaled by S (= piece height).
+           --------------------------------------------------------------- */
+        function vfxGlow(c, x, y, r, col, a) {
+            const g = c.createRadialGradient(x, y, 0, x, y, r);
+            g.addColorStop(0, vfxRgba(col, a)); g.addColorStop(1, vfxRgba(col, 0));
+            c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+        }
+        function vfxPool(c, x, y, rx, ry, col, a) {      // flat glow on the floor
+            c.save(); c.translate(x, y); c.scale(1, ry / rx);
+            vfxGlow(c, 0, 0, rx, col, a); c.restore();
+        }
+        function vfxStar(c, x, y, r, col, a, rot) {      // 4-point sparkle
+            if (a <= 0.01 || r <= 0) return;
+            c.save(); c.translate(x, y); c.rotate(rot || 0); c.fillStyle = vfxRgba(col, a);
+            const q = r * 0.13;
+            c.beginPath(); c.moveTo(0, -r); c.quadraticCurveTo(q, -q, r, 0); c.quadraticCurveTo(q, q, 0, r);
+            c.quadraticCurveTo(-q, q, -r, 0); c.quadraticCurveTo(-q, -q, 0, -r); c.fill(); c.restore();
+        }
+        function vfxCrown(c, x, y, w, col, gem) {        // pixel crown, base centred on (x, y)
+            c.save(); c.translate(x, y);
+            c.fillStyle = col;
+            c.fillRect(-w / 2, -w * 0.28, w, w * 0.28);
+            c.fillRect(-w / 2, -w * 0.62, w * 0.22, w * 0.36);
+            c.fillRect(-w * 0.11, -w * 0.82, w * 0.22, w * 0.56);
+            c.fillRect(w * 0.28, -w * 0.62, w * 0.22, w * 0.36);
+            c.fillStyle = 'rgba(0,0,0,0.25)'; c.fillRect(-w / 2, -w * 0.07, w, w * 0.07);
+            c.fillStyle = gem; c.fillRect(-w * 0.07, -w * 0.22, w * 0.14, w * 0.14);
+            c.restore();
+        }
+        function vfxBolt(c, x0, y0, ang, len, seed, lw, col) {
+            const pts = [];
+            for (let i = 0; i <= 7; i++) {
+                const along = len * i / 7, perp = (i > 0 && i < 7) ? (vfxR(seed + i * 1.7) - 0.5) * len * 0.26 : 0;
+                pts.push([x0 + Math.cos(ang) * along - Math.sin(ang) * perp, y0 + Math.sin(ang) * along + Math.cos(ang) * perp]);
+            }
+            [[lw * 3.2, vfxRgba(col, 0.35)], [lw, 'rgba(255,255,255,0.95)']].forEach(s => {
+                c.lineWidth = s[0]; c.strokeStyle = s[1]; c.lineJoin = 'round'; c.beginPath();
+                pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+            });
+        }
+        function vfxCrack(c, S, seed, n, len, p, col) {       // ground cracks radiating from the feet
+            for (let i = 0; i < n; i++) {
+                const a = (i / n) * Math.PI * 2 + vfxR(seed + i) * 0.5, L = len * (0.6 + vfxR(seed + i * 3) * 0.6) * p;
+                const pts = [[0, S * 0.02]];
+                for (let j = 1; j <= 5; j++) {
+                    const d = L * j / 5, jit = (vfxR(seed + i * 7 + j) - 0.5) * S * 0.16;
+                    pts.push([Math.cos(a) * d + jit * 0.3, S * 0.02 + Math.sin(a) * d * 0.22 + jit * 0.12]);
+                }
+                [['#1c1917', S * 0.045], [col || '#fb923c', S * 0.014]].forEach(s => {
+                    c.strokeStyle = s[0]; c.lineWidth = s[1]; c.lineJoin = 'round'; c.beginPath();
+                    pts.forEach((q, k) => k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.stroke();
+                });
+            }
+        }
+
+        const VFX_BACK = {
+            pawn(c, t, S, x) {
+                const puff = t0 => {
+                    const u = t - t0; if (u < 0 || u > 0.7) return; const p = u / 0.7;
+                    for (let i = 0; i < 6; i++) {
+                        const dir = i < 3 ? -1 : 1, j = i % 3;
+                        c.fillStyle = vfxRgba('#ecfdf5', 0.5 * (1 - p));
+                        c.beginPath(); c.arc(dir * (S * 0.25 + p * S * (0.35 + j * 0.18)), -S * 0.05 - p * S * (0.12 + 0.06 * j), S * (0.06 + 0.07 * p + 0.02 * j), 0, 7); c.fill();
+                    }
+                };
+                puff(0.58); puff(1.22);
+            },
+            knight(c, t, S, x) {
+                const f = x.face, pal = x.pal;
+                const a = vfxSeg(t, 0.3, 0.8) * (1 - vfxSeg(t, 1.0, 1.2)) + vfxSeg(t, 1.65, 2.1) * 0.9;
+                if (a > 0) { c.globalCompositeOperation = 'lighter'; vfxGlow(c, -f * S * 0.1, -S * 0.55, S * 1.5, pal.a, 0.4 * a); }
+                const u = vfxSeg(t, 1.0, 1.55);
+                if (u > 0 && u < 1) {                      // speed streaks trailing the charge
+                    c.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < 8; i++) {
+                        const y = -S * (0.08 + i * 0.115), len = S * (0.7 + vfxR(i + 3) * 1.4), off = S * (0.3 + vfxR(i) * 0.3);
+                        const x0 = -f * off, x1 = -f * (off + len * Math.min(1, u * 3));
+                        const g = c.createLinearGradient(x0, 0, x1, 0);
+                        g.addColorStop(0, vfxRgba('#ffffff', (1 - u) * 0.7)); g.addColorStop(1, vfxRgba(pal.a, 0));
+                        c.strokeStyle = g; c.lineWidth = S * 0.025; c.beginPath(); c.moveTo(x0, y); c.lineTo(x1, y); c.stroke();
+                    }
+                }
+            },
+            bishop(c, t, S, x) {
+                const pal = x.pal, k = vfxOut(vfxSeg(t, 0, 0.7)); if (k <= 0) return;
+                c.save(); c.translate(0, S * 0.03); c.globalCompositeOperation = 'lighter';
+                const rx = S * 1.35 * k, ry = rx * 0.26, rot = t * 0.9;
+                // beam of light
+                const g = c.createLinearGradient(0, -S * 4, 0, 0);
+                g.addColorStop(0, vfxRgba(pal.b, 0)); g.addColorStop(1, vfxRgba(pal.b, 0.28 * k * (0.85 + 0.15 * Math.sin(t * 5))));
+                c.fillStyle = g; c.fillRect(-S * 0.42 * k, -S * 4, S * 0.84 * k, S * 4);
+                c.lineWidth = S * 0.025;
+                c.strokeStyle = vfxRgba(pal.a, 0.9 * k); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.stroke();
+                c.strokeStyle = vfxRgba(pal.c, 0.7 * k); c.beginPath(); c.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, 7); c.stroke();
+                c.strokeStyle = vfxRgba(pal.b, 0.85 * k);
+                for (let i = 0; i < 16; i++) {
+                    const a = rot + i * Math.PI / 8, r2 = i % 2 ? 0.94 : 1.0;
+                    c.beginPath(); c.moveTo(Math.cos(a) * rx * 0.84, Math.sin(a) * ry * 0.84); c.lineTo(Math.cos(a) * rx * r2, Math.sin(a) * ry * r2); c.stroke();
+                }
+                c.strokeStyle = vfxRgba(pal.a, 0.65 * k);    // the bishop's diagonals as a rotating X
+                [1, -1].forEach(s => {
+                    const a = rot * 0.5 + s * Math.PI / 4;
+                    c.beginPath(); c.moveTo(Math.cos(a) * rx * 0.78, Math.sin(a) * ry * 0.78); c.lineTo(-Math.cos(a) * rx * 0.78, -Math.sin(a) * ry * 0.78); c.stroke();
+                });
+                vfxPool(c, 0, 0, rx, ry, pal.a, 0.3 * k);
+                c.restore();
+            },
+            rook(c, t, S, x) {
+                const pal = x.pal, g = vfxSeg(t, 0.5, 0.9);
+                if (g > 0) { c.save(); c.globalCompositeOperation = 'lighter'; vfxPool(c, 0, 0, S * 1.8, S * 0.36, pal.a, 0.28 * g); c.restore(); }
+                for (let i = -4; i <= 4; i++) {            // castle wall rises behind the rook, one slam at a time
+                    const ai = Math.abs(i), t0 = ai <= 2 ? 0.75 + ai * 0.04 : 1.7 + (ai - 3) * 0.04;
+                    const grow = vfxBackE(vfxSeg(t, t0, t0 + 0.28)); if (grow <= 0) continue;
+                    const w = S * 0.4, h = (i % 2 === 0 ? S * 0.78 : S * 0.5) * grow, bx = i * S * 0.42 - w / 2, by = -S * 0.06 - h;
+                    c.fillStyle = '#57534e'; c.fillRect(bx, by, w, h);
+                    c.fillStyle = '#a8a29e'; c.fillRect(bx, by, w, S * 0.05);
+                    c.fillStyle = '#292524'; c.fillRect(bx, by + h * 0.5, w, S * 0.018); c.fillRect(bx + w * 0.5, by, S * 0.018, h * 0.5);
+                    c.strokeStyle = vfxRgba(pal.a, 0.5); c.lineWidth = S * 0.02; c.strokeRect(bx, by, w, h);
+                }
+                // ground cracks live on this back layer so they sit behind the rook, never over it
+                const cr1 = vfxOut(vfxSeg(t, 0.75, 0.93)), cr2 = vfxOut(vfxSeg(t, 1.7, 1.88));
+                if (cr1 > 0) vfxCrack(c, S, 11, 6, S * 1.2, cr1, pal.a);
+                if (cr2 > 0) vfxCrack(c, S, 53, 11, S * 2.3, cr2, pal.a);
+            },
+            queen(c, t, S, x) {
+                const pal = x.pal, k = vfxSeg(t, 0.2, 1.0), boost = t > 1.55 ? 1.5 : 1; if (k <= 0) return;
+                const cy = -S * 0.5 + x.py, R = S * 7;
+                c.save(); c.globalCompositeOperation = 'lighter';
+                vfxGlow(c, 0, cy, S * 2.4, pal.a, (0.45 + 0.1 * Math.sin(t * 6)) * k * boost);
+                c.translate(0, cy); c.rotate(t * 0.35);
+                const n = 18;
+                for (let i = 0; i < n; i++) {
+                    const a = i * Math.PI * 2 / n, wdt = (i % 2 ? 0.05 : 0.085);
+                    const g = c.createLinearGradient(0, 0, Math.cos(a) * R, Math.sin(a) * R);
+                    g.addColorStop(0, vfxRgba(i % 2 ? pal.b : pal.a, 0.42 * k * boost)); g.addColorStop(1, vfxRgba(pal.a, 0));
+                    c.fillStyle = g; c.beginPath(); c.moveTo(0, 0);
+                    c.lineTo(Math.cos(a - wdt) * R, Math.sin(a - wdt) * R); c.lineTo(Math.cos(a + wdt) * R, Math.sin(a + wdt) * R); c.fill();
+                }
+                c.restore();
+            },
+            king(c, t, S, x) {
+                const pal = x.pal, k = vfxOut(vfxSeg(t, 0.1, 0.8));
+                if (k > 0) {                               // royal dais: red velvet with a gold rim
+                    c.save(); c.translate(0, S * 0.03);
+                    c.fillStyle = vfxRgba('#7f1d1d', 0.92 * k); c.beginPath(); c.ellipse(0, 0, S * 1.5 * k, S * 0.3 * k, 0, 0, 7); c.fill();
+                    c.fillStyle = vfxRgba('#991b1b', 0.95 * k); c.beginPath(); c.ellipse(0, 0, S * 1.12 * k, S * 0.22 * k, 0, 0, 7); c.fill();
+                    c.lineWidth = S * 0.04; c.strokeStyle = vfxRgba(pal.a, k); c.beginPath(); c.ellipse(0, 0, S * 1.5 * k, S * 0.3 * k, 0, 0, 7); c.stroke();
+                    c.lineWidth = S * 0.02; c.strokeStyle = vfxRgba(pal.a, 0.7 * k); c.beginPath(); c.ellipse(0, 0, S * 1.12 * k, S * 0.22 * k, 0, 0, 7); c.stroke();
+                    c.restore();
+                }
+                const bk = vfxBackE(vfxSeg(t, 0.4, 1.0));
+                if (bk > 0) {                              // two royal banners
+                    [-1, 1].forEach(s => {
+                        const bx = s * S * 1.2, top = -S * 1.75 * bk, sw = Math.sin(t * 2.4 + s) * S * 0.04;
+                        c.fillStyle = '#78716c'; c.fillRect(bx - S * 0.02, top, S * 0.04, -top);
+                        c.fillStyle = '#b91c1c'; c.beginPath();
+                        c.moveTo(bx + S * 0.02, top); c.lineTo(bx + s * S * 0.5 + sw, top + S * 0.06); c.lineTo(bx + s * S * 0.5 + sw, top + S * 0.62);
+                        c.lineTo(bx + s * S * 0.26, top + S * 0.52); c.lineTo(bx + S * 0.02, top + S * 0.62); c.closePath(); c.fill();
+                        c.strokeStyle = vfxRgba(pal.a, 0.9); c.lineWidth = S * 0.025; c.stroke();
+                        vfxCrown(c, bx + s * S * 0.26 + sw * 0.5, top + S * 0.4, S * 0.2, pal.a, '#ef4444');
+                    });
+                }
+                const r = vfxSeg(t, 0.3, 1.0);
+                if (r > 0) {                               // slow fan of golden light
+                    c.save(); c.globalCompositeOperation = 'lighter'; c.translate(0, -S * 0.5 + x.py); const R = S * 7;
+                    for (let i = -3; i <= 3; i++) {
+                        const a = -Math.PI / 2 + i * 0.27 + Math.sin(t * 0.8) * 0.05, wd = 0.07;
+                        const g = c.createLinearGradient(0, 0, Math.cos(a) * R, Math.sin(a) * R);
+                        g.addColorStop(0, vfxRgba(pal.a, 0.34 * r)); g.addColorStop(1, vfxRgba(pal.a, 0));
+                        c.fillStyle = g; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a - wd) * R, Math.sin(a - wd) * R); c.lineTo(Math.cos(a + wd) * R, Math.sin(a + wd) * R); c.fill();
+                    }
+                    c.restore();
+                }
+            }
+        };
+
+        const VFX_FRONT = {
+            pawn(c, t, S, x) {
+                const pal = x.pal;
+                const conf = (t0, n) => {
+                    const u = t - t0; if (u < 0 || u > 1.1) return;
+                    for (let i = 0; i < n; i++) {
+                        const a = -Math.PI / 2 + (vfxR(i + t0 * 10) - 0.5) * 1.7, v = S * (1.3 + vfxR(i * 3 + 1) * 1.4);
+                        c.save(); c.translate(Math.cos(a) * v * u + (vfxR(i + 9) - 0.5) * S * 0.2, -S * 0.3 + Math.sin(a) * v * u + S * 2.4 * u * u);
+                        c.rotate(u * 8 + i); c.globalAlpha *= 1 - vfxC((u - 0.7) / 0.4);
+                        c.fillStyle = [pal.a, pal.b, '#ffffff', '#fbbf24'][i % 4]; c.fillRect(-S * 0.03, -S * 0.015, S * 0.06, S * 0.03); c.restore();
+                    }
+                };
+                conf(0.58, 12); conf(1.22, 18);
+                const gl = vfxSeg(t, 1.3, 1.8);
+                if (gl > 0) {
+                    c.save(); c.globalCompositeOperation = 'lighter';
+                    for (let i = 0; i < 5; i++) vfxStar(c, (vfxR(i * 5) - 0.5) * S * 1.1, -S * (0.2 + vfxR(i * 5 + 2) * 0.8) + x.py * 0.3, S * 0.09, i % 2 ? pal.b : '#ffffff', gl * (0.5 + 0.5 * Math.sin(t * 7 + i * 2)), t * 2 + i);
+                    c.restore();
+                }
+                const cp = vfxBackE(vfxSeg(t, 1.5, 1.85));          // pawn promotion crown, tying into the game's own mechanic
+                if (cp > 0) vfxCrown(c, 0, -S * (1.02 + 0.8 * (1 - cp)) + x.py * 0.3, S * 0.5, '#fbbf24', '#ef4444');
+            },
+            knight(c, t, S, x) {
+                const f = x.face, pal = x.pal;
+                const slam = t0 => {
+                    const u = t - t0; if (u < 0 || u > 0.85) return; const p = u / 0.85, e = vfxOut(p);
+                    c.save(); c.globalCompositeOperation = 'lighter';
+                    const rx = S * (0.3 + 2.8 * e);
+                    c.strokeStyle = vfxRgba('#ffffff', 0.85 * (1 - p)); c.lineWidth = S * 0.07 * (1 - p) + 1;
+                    c.beginPath(); c.ellipse(f * S * 0.3, 0, rx, rx * 0.2, 0, 0, 7); c.stroke();
+                    c.strokeStyle = vfxRgba(pal.a, 0.7 * (1 - p)); c.lineWidth = S * 0.04 * (1 - p) + 1;
+                    c.beginPath(); c.ellipse(f * S * 0.3, 0, rx * 0.7, rx * 0.14, 0, 0, 7); c.stroke();
+                    c.restore();
+                    for (let i = 0; i < 12; i++) {                   // dust flung outward
+                        const dir = i % 2 ? 1 : -1, r = vfxR(i + 4);
+                        c.fillStyle = vfxRgba('#ddd6fe', 0.55 * (1 - p));
+                        c.beginPath(); c.arc(f * S * 0.3 + dir * S * (0.3 + (0.4 + r * 1.3) * e), -S * (0.05 + r * 0.35 * Math.sin(p * Math.PI)), S * (0.05 + 0.07 * p), 0, 7); c.fill();
+                    }
+                    c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = S * 0.02;   // hoof sparks
+                    for (let i = 0; i < 10; i++) {
+                        const a = -Math.PI * (0.15 + 0.7 * vfxR(i + 20)), v = S * (1.2 + vfxR(i + 30) * 1.4);
+                        const px = f * S * 0.35 + Math.cos(a) * v * u, py = Math.sin(a) * v * u + S * 2.6 * u * u;
+                        c.strokeStyle = vfxRgba(i % 2 ? pal.c : '#fff7ed', 1 - p); c.beginPath(); c.moveTo(px, py); c.lineTo(px - Math.cos(a) * S * 0.12, py - Math.sin(a) * S * 0.12); c.stroke();
+                    }
+                    c.restore();
+                };
+                slam(1.2);
+                const neigh = t0 => {                                // sound-wave arcs by the head
+                    const u = t - t0; if (u < 0 || u > 0.6) return; const p = u / 0.6;
+                    const hx = -f * S * 0.38, hy = -S * 0.95, ang = Math.atan2(-0.8, -f * 0.6);
+                    c.save(); c.strokeStyle = vfxRgba(pal.b, 0.85 * (1 - p)); c.lineWidth = S * 0.03; c.lineCap = 'round';
+                    for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(hx, hy, S * (0.25 + i * 0.18 + p * 0.5), ang - 0.55, ang + 0.55); c.stroke(); }
+                    c.restore();
+                };
+                neigh(0.85); neigh(1.95);
+                const fl = vfxSeg(t, 2.05, 2.5);                      // final burst as the knight rears again
+                if (fl > 0 && fl < 1) {
+                    c.save(); c.globalCompositeOperation = 'lighter'; c.lineWidth = S * 0.03; c.lineCap = 'round';
+                    for (let i = 0; i < 12; i++) {
+                        const a = i * Math.PI / 6, r1 = S * (0.5 + fl * 1.2), r2 = r1 + S * 0.35 * (1 - fl);
+                        c.strokeStyle = vfxRgba(i % 2 ? pal.a : '#ffffff', 0.8 * (1 - fl));
+                        c.beginPath(); c.moveTo(-f * S * 0.15 + Math.cos(a) * r1, -S * 0.7 + Math.sin(a) * r1); c.lineTo(-f * S * 0.15 + Math.cos(a) * r2, -S * 0.7 + Math.sin(a) * r2); c.stroke();
+                    }
+                    c.restore();
+                }
+            },
+            bishop(c, t, S, x) {
+                const pal = x.pal, k = vfxOut(vfxSeg(t, 0.2, 0.9)); if (k <= 0) return;
+                c.save(); c.globalCompositeOperation = 'lighter';
+                c.lineWidth = S * 0.03; c.strokeStyle = vfxRgba(pal.a, 0.9 * k);     // halo
+                c.beginPath(); c.ellipse(0, -S * 1.08 + x.py, S * 0.3, S * 0.075, 0, 0, 7); c.stroke();
+                for (let i = 0; i < 12; i++) {                                         // rising helix of sparkles
+                    const ph = i / 12, a = t * 1.7 + ph * Math.PI * 2, rad = S * (0.55 + 0.15 * Math.sin(t * 2 + i));
+                    const yy = -S * 0.12 - ((t * 0.32 + ph) % 1) * S * 1.25 + x.py * 0.3, depth = Math.sin(a);
+                    vfxStar(c, Math.cos(a) * rad, yy, S * (0.08 + 0.05 * (1 + depth)), i % 3 ? pal.b : pal.c, k * (0.55 + 0.45 * Math.sin(t * 6 + i * 2)), t + i);
+                }
+                const edge = 1 - Math.abs(x.pose.sx) / 0.3;                            // lens flare when the pirouette goes edge-on
+                if (edge > 0) vfxStar(c, 0, -S * 0.5 + x.py, S * 0.9 * edge, '#ffffff', 0.9 * edge, 0);
+                c.restore();
+            },
+            rook(c, t, S, x) {
+                const pal = x.pal;
+                [[0.75, 1], [1.7, 1.7]].forEach(sl => {
+                    const u = t - sl[0]; if (u < 0 || u > 0.8) return; const p = u / 0.8, e = vfxOut(p), m = sl[1];
+                    c.save(); c.globalCompositeOperation = 'lighter';
+                    c.strokeStyle = vfxRgba('#ffffff', 0.8 * (1 - p)); c.lineWidth = S * 0.09 * (1 - p) * m + 1;
+                    c.beginPath(); c.ellipse(0, S * 0.02, S * (0.3 + 3 * m * e), S * (0.3 + 3 * m * e) * 0.22, 0, 0, 7); c.stroke();
+                    c.strokeStyle = vfxRgba(pal.a, 0.7 * (1 - p)); c.lineWidth = S * 0.05 * (1 - p) * m + 1;
+                    c.beginPath(); c.ellipse(0, S * 0.02, S * (0.2 + 2 * m * e), S * (0.2 + 2 * m * e) * 0.22, 0, 0, 7); c.stroke();
+                    c.restore();
+                    for (let i = 0; i < 6 + Math.round(6 * m); i++) {      // flying stone chunks
+                        const a = -Math.PI * (0.1 + 0.8 * vfxR(i + sl[0] * 9)), v = S * (1.3 + vfxR(i + 40) * 1.7) * (0.8 + 0.4 * m), sz = S * (0.045 + vfxR(i + 60) * 0.06);
+                        c.save(); c.translate(Math.cos(a) * v * u, Math.sin(a) * v * u + S * 3.4 * u * u);
+                        c.rotate(u * 9 + i); c.globalAlpha *= 1 - vfxC((u - 0.55) / 0.25);
+                        c.fillStyle = i % 3 ? '#78716c' : pal.a; c.fillRect(-sz / 2, -sz / 2, sz, sz); c.restore();
+                    }
+                    const fl = Math.exp(-u * 9);                            // impact flash
+                    if (fl > 0.05) { c.save(); c.globalCompositeOperation = 'lighter'; vfxGlow(c, 0, -S * 0.1, S * (1 + m), '#ffffff', 0.55 * fl * m); c.restore(); }
+                });
+            },
+            queen(c, t, S, x) {
+                const pal = x.pal, cy = -S * 0.5 + x.py, R = S * 7;
+                c.save(); c.globalCompositeOperation = 'lighter';
+                const hit = t - 1.55;
+                if (hit >= 0 && hit < 1.1) {                                         // triple shockwave
+                    [['#ffffff', 0], [pal.b, 0.12], [pal.a, 0.24]].forEach(r => {
+                        const u = hit - r[1]; if (u < 0) return; const p = u / 0.9; if (p > 1) return;
+                        c.strokeStyle = vfxRgba(r[0], 0.85 * (1 - p)); c.lineWidth = S * 0.1 * (1 - p) + 1;
+                        c.beginPath(); c.arc(0, cy, S * (0.3 + 4.2 * vfxOut(p)), 0, 7); c.stroke();
+                    });
+                }
+                if (hit >= 0) {                                                       // crackling lightning
+                    const seed = Math.floor(t * 11) * 13.7, amp = 0.55 + 0.45 * Math.min(1, hit * 2);
+                    c.lineCap = 'round';
+                    for (let i = 0; i < 7; i++) {
+                        const a = (i / 7) * Math.PI * 2 + vfxR(seed + i) * 0.6;
+                        vfxBolt(c, Math.cos(a) * S * 0.45, cy + Math.sin(a) * S * 0.45, a, S * (1.1 + vfxR(seed + i * 2) * 1.3), seed + i * 5, S * 0.022, pal.a);
+                    }
+                    for (let i = 0; i < 6; i++) {                                     // orbiting crown jewels
+                        const a = t * 1.5 + i * Math.PI / 3, rx = S * 1.05, depth = Math.sin(a);
+                        const jx = Math.cos(a) * rx, jy = cy + depth * S * 0.22 - S * 0.1;
+                        c.save(); c.translate(jx, jy); c.rotate(Math.PI / 4);
+                        c.fillStyle = vfxRgba(i % 2 ? pal.a : pal.b, amp * (0.7 + 0.3 * depth)); const d = S * (0.075 + 0.02 * depth);
+                        c.fillRect(-d, -d, d * 2, d * 2); c.restore();
+                    }
+                }
+                c.restore();
+                if (t > 1.0) {                                                        // drifting petals
+                    for (let i = 0; i < 14; i++) {
+                        const ph = (t * 0.28 + vfxR(i) ) % 1, px = (vfxR(i + 7) - 0.5) * S * 3.2 + Math.sin(t * 2 + i) * S * 0.2, py = -S * 2.4 + ph * S * 2.9;
+                        c.save(); c.translate(px, py); c.rotate(t * 2 + i); c.globalAlpha *= vfxC((t - 1.0) / 0.4) * Math.sin(ph * Math.PI);
+                        c.fillStyle = i % 2 ? pal.a : pal.b; c.beginPath(); c.ellipse(0, 0, S * 0.05, S * 0.025, 0, 0, 7); c.fill(); c.restore();
+                    }
+                }
+                if (hit >= 0 && hit < 0.5) {                                           // white impact flash
+                    c.fillStyle = 'rgba(255,255,255,' + (0.6 * Math.exp(-hit * 9)).toFixed(3) + ')';
+                    c.fillRect(-R * 2, -R * 2, R * 4, R * 4);
+                }
+            },
+            king(c, t, S, x) {
+                const pal = x.pal;
+                if (t > 1.0) {                                                        // golden streamers falling
+                    for (let i = 0; i < 26; i++) {
+                        const sp = 0.18 + vfxR(i) * 0.12, ph = (t * sp + vfxR(i + 3)) % 1;
+                        const px = (vfxR(i + 11) - 0.5) * S * 4.2 + Math.sin(t * 1.6 + i) * S * 0.18, py = -S * 3.2 + ph * S * 3.3;
+                        c.save(); c.translate(px, py); c.rotate(Math.sin(t * 3 + i) * 0.8); c.scale(1, Math.cos(t * 5 + i * 2));
+                        c.globalAlpha *= vfxC((t - 1.0) / 0.4) * (1 - vfxSeg(ph, 0.85, 1));
+                        c.fillStyle = i % 3 === 0 ? pal.b : i % 3 === 1 ? pal.a : '#fff7ed'; c.fillRect(-S * 0.035, -S * 0.012, S * 0.07, S * 0.024); c.restore();
+                    }
+                }
+                const cp = vfxBackE(vfxSeg(t, 1.3, 1.9));                             // coronation
+                if (cp > 0) {
+                    const y = -S * (1.05 + 1.6 * (1 - cp)) + x.py;
+                    if (t < 1.9) { c.save(); c.globalCompositeOperation = 'lighter'; vfxGlow(c, 0, y - S * 0.2, S * 0.9, pal.a, 0.5 * cp); c.restore(); }
+                    vfxCrown(c, 0, y, S * 0.5, pal.a, '#ef4444');
+                    if (t >= 1.9) {
+                        c.save(); c.globalCompositeOperation = 'lighter';
+                        const u = (t - 1.9);
+                        [0, 0.4].forEach(d => {
+                            const p = (u - d) / 0.9; if (p < 0 || p > 1) return;
+                            c.strokeStyle = vfxRgba(pal.a, 0.85 * (1 - p)); c.lineWidth = S * 0.05 * (1 - p) + 1;
+                            c.beginPath(); c.arc(0, -S * 0.6 + x.py, S * (0.4 + 2.6 * vfxOut(p)), 0, 7); c.stroke();
+                        });
+                        for (let i = 0; i < 6; i++) vfxStar(c, (vfxR(i * 4) - 0.5) * S * 0.9, y - S * (0.1 + vfxR(i * 4 + 1) * 0.45), S * 0.1, i % 2 ? pal.b : '#ffffff', 0.5 + 0.5 * Math.sin(t * 8 + i * 2), t + i);
+                        c.restore();
+                    }
+                }
+            }
+        };
+
+        function vfxFxBack(c, id, t, S, x) {
+            const pal = x.pal, k = vfxC(t / 0.5);
+            c.save();
+            c.fillStyle = 'rgba(0,0,0,' + (0.32 * k).toFixed(3) + ')';                       // floor shadow shrinks when the piece lifts
+            c.beginPath(); c.ellipse(0, S * 0.02, Math.max(S * 0.1, S * 0.42 + x.py * 0.15), S * 0.09, 0, 0, 7); c.fill();
+            c.globalCompositeOperation = 'lighter';
+            const w = S * 1.25, top = -S * 5.5, g = c.createLinearGradient(0, top, 0, 0);     // spotlight column
+            g.addColorStop(0, vfxRgba(pal.a, 0)); g.addColorStop(1, vfxRgba(pal.a, 0.3 * k));
+            c.fillStyle = g; c.beginPath(); c.moveTo(-w * 0.28, top); c.lineTo(w * 0.28, top); c.lineTo(w, 0); c.lineTo(-w, 0); c.closePath(); c.fill();
+            vfxPool(c, 0, 0, S * 1.5, S * 0.3, pal.a, 0.35 * k);
+            c.restore();
+            c.save(); (VFX_BACK[id] || (() => {}))(c, t, S, x); c.restore();
+        }
+        function vfxFxFront(c, id, t, S, x) { c.save(); (VFX_FRONT[id] || (() => {}))(c, t, S, x); c.restore(); }
+
+        /* ---------------------------------------------------------------
+           Orchestration
+           --------------------------------------------------------------- */
+        const vfxEl = id => document.getElementById(id);
+        function vfxGuard() {
+            if (VFX.mode === 'fight') return appState === 'victory' && fighters.indexOf(VFX.f) >= 0;
+            if (VFX.mode === 'otb') return !!(OTB.active && OTB.over && OTB.st === VFX.st0);
+            return false;
+        }
+        function vfxSetupStage(mode, kick, tag) {
+            const st = vfxEl('vfx-stage'), pal = VFX.pal;
+            st.classList.toggle('mb', mode === 'otb');
+            st.style.setProperty('--vfx-a', pal.a);
+            vfxEl('vfx-kick').textContent = kick;
+            vfxEl('vfx-main').textContent = 'VICTORY!';
+            vfxEl('vfx-line').textContent = pal.line;
+            st.classList.remove('show');
+            st.querySelector('.vfx-vig').style.opacity = 0;
+            vfxEl('vfx-hero').style.display = mode === 'otb' ? 'block' : 'none';
+            st.classList.add('on');
+        }
+        function vfxArm(tok) {
+            VFX.on = true; VFX.shown = false; VFX.t0 = performance.now(); VFX.k = 0; VFX.tp = 0; VFX.e = 0; VFX.shake = 0;
+            VFX.cues = (VFX_CUES[VFX.id] || []).slice();
+            VFX.failTimer = setTimeout(() => { if (VFX.on && VFX.token === tok) vfxEnd(vfxGuard()); }, VFX.dur + 600);   // background-tab safety net
+        }
+        // callDone: run the normal "end screen" continuation (true on finish / error, false when the game was left)
+        function vfxEnd(callDone) {
+            const done = VFX.done;
+            clearTimeout(VFX.failTimer); clearTimeout(VFX.pendTimer);
+            VFX.on = false; VFX.pend = 0; VFX.done = null; VFX.vp = null; VFX.P = null; VFX.f = null; VFX.st0 = null;
+            try {
+                const st = vfxEl('vfx-stage'); st.classList.remove('on', 'show');
+                document.body.classList.remove('vfx-hud-off');
+                const scr = vfxEl('otb-screen');
+                if (scr) { scr.style.transform = ''; scr.style.transformOrigin = ''; }
+                if (VFX.hidEl) { VFX.hidEl.style.visibility = ''; VFX.hidEl = null; }
+                ['vfx-cv-b', 'vfx-cv-f'].forEach(id => { const cv = vfxEl(id), g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); });
+            } catch (e) { console.error(e); }
+            if (callDone && typeof done === 'function') { try { done(); } catch (e) { console.error(e); } }
+        }
+        function vfxFinish() { vfxEnd(vfxGuard()); }
+
+        // click / tap anywhere skips straight to the "return to the game" phase
+        function vfxSkip() {
+            if (!VFX.on) return;
+            const e = performance.now() - VFX.t0, hold = VFX.dur - VFX.OUT;
+            if (e < hold) VFX.t0 = performance.now() - hold;
+        }
+
+        function vfxGround(f) {                    // where the winner would stand if it was mid-air when the final KO landed
+            const feet = f.y + f.h, cxm = f.x + f.w / 2, st = STAGES[stageId];
+            if (f.grounded || f.ledgeGrabbed) return feet;
+            let best = Infinity;
+            [st.main].concat(st.plats || []).forEach(p => {
+                if (!p || p.off) return;
+                if (cxm >= p.x && cxm <= p.x + p.w && p.y >= feet - 8 && p.y < best) best = p.y;
+            });
+            return (best < Infinity && best - feet < 420) ? best : feet;
+        }
+
+        // ---- fight mode entry: returns true when the cinematic took over (it will call done() itself)
+        function vfxStartFight(w, done) {
+            try {
+                if (VFX.on) return true;                                   // same-frame double KO: keep the running one
+                if (vfxReduced() || !VFX_POSE[w.id]) return false;
+                if (!OTB.fight && (!series || !series.over)) return false;   // only a won game, not each round of a best-of series (OTB capture fights always qualify)
+                const tok = ++VFX.token;
+                VFX.mode = 'fight'; VFX.id = w.id; VFX.pal = cosGotham(w) ? VFX_PAL_GOTHAM : VFX_PAL[w.id]; VFX.f = w; VFX.done = done;
+                VFX.S = w.h; VFX.face = w.facing || 1;
+                VFX.cx = w.x + w.w / 2; VFX.feet0 = w.y + w.h; VFX.groundFeet = vfxGround(w);
+                VFX.gx = VFX.cx; VFX.gy = VFX.feet0; VFX.vp = null;
+                VFX.P = { x: VFX.cx, y: VFX.feet0 - w.h / 2 };
+                vfxSetupStage('fight', tagOf(w) + ' ' + w.def.name);
+                document.body.classList.add('vfx-hud-off'); VFX.hudOff = true;
+                vfxArm(tok);
+                return true;
+            } catch (err) { console.error(err); vfxEnd(false); return false; }
+        }
+
+        // ---- OTB entry: called from otbShowEnd. Returns true when it will reveal the end screen itself (via done)
+        function vfxStartOtb(end, done) {
+            try {
+                if (true) return false;   // the winning piece's cinematic now plays in the arena (vfxStartFight), not back on the board
+                if (VFX.on || VFX.pend || vfxReduced() || !end || end.w < 0 || !OTB.last) return false;
+                const sq = OTB.last.t, ch = OTB.st.b[sq];                   // the piece standing on the deciding square won the last fight
+                if (!ch || otbCol(ch) !== end.w) return false;
+                const id = OTB_FIGHTER[ch.toLowerCase()];
+                if (!id || !VFX_POSE[id]) return false;
+                const tok = ++VFX.token;
+                VFX.mode = 'otb'; VFX.id = id; VFX.pal = VFX_PAL[id]; VFX.st0 = OTB.st; VFX.sq = sq; VFX.ch = ch; VFX.done = done; VFX.win = end.w;
+                VFX.pend = tok;
+                VFX.pendTimer = setTimeout(() => vfxBeginOtb(tok), 1100);   // let the capture animation and board return settle first
+                return true;
+            } catch (err) { console.error(err); return false; }
+        }
+        function vfxBeginOtb(tok) {
+            try {
+                if (VFX.pend !== tok) return;
+                VFX.pend = 0;
+                if (!vfxGuard()) { vfxEnd(false); return; }
+                const board = vfxEl('otb-board');
+                if (!board || !board.clientWidth || vfxEl('otb-screen').classList.contains('hidden')) { vfxEnd(true); return; }
+                const br = board.getBoundingClientRect(), cc = otbCenter(VFX.sq);
+                const vw = window.innerWidth, vh = window.innerHeight;
+                VFX.F = Math.min(vh * 0.4, vw * 0.5); VFX.S = VFX.F * 1.07; VFX.face = 1;
+                VFX.P0 = { x: br.left + board.clientLeft + cc.x, y: br.top + board.clientTop + cc.y, s: (cc.s * 0.72) / VFX.F };
+                VFX.C = { x: vw / 2, y: vh * 0.47 };
+                // dress the hero like the real piece (colours come from the live board theme)
+                const pe = otbPieceEl(VFX.sq), white = otbCol(VFX.ch) === 0;
+                const cs = pe ? getComputedStyle(pe) : null, F = VFX.F;
+                const edge = (cs && cs.getPropertyValue(white ? '--pc-w-edge' : '--pc-b-edge').trim()) || (white ? '#15100b' : '#d8c9a6');
+                const o = (F * 0.022).toFixed(1);
+                const hero = vfxEl('vfx-hero'), glyph = hero.firstElementChild;
+                hero.style.width = F + 'px'; hero.style.height = F + 'px'; hero.style.fontSize = F + 'px';
+                hero.style.fontFamily = cs ? cs.fontFamily : "'Silkscreen','Press Start 2P',serif";
+                glyph.textContent = OTB_GLYPH[VFX.ch.toLowerCase()] + '\uFE0E';
+                glyph.style.color = (cs && cs.color) || (white ? '#fff4d6' : '#15100b');
+                glyph.style.textShadow = [[o, o], [-o, -o], [o, -o], [-o, o]].map(p => p[0] + 'px ' + p[1] + 'px 0 ' + edge).join(',') + ',0 ' + (F * 0.05).toFixed(1) + 'px 0 rgba(0,0,0,.35)';
+                hero.style.filter = 'drop-shadow(0 0 ' + (F * 0.1).toFixed(1) + 'px ' + vfxRgba(VFX.pal.a, 0.75) + ')';
+                if (pe) { pe.style.visibility = 'hidden'; VFX.hidEl = pe; }
+                vfxSetupStage('otb', (white ? 'WHITE ' : 'BLACK ') + OTB_FIGHTER[VFX.ch.toLowerCase()].toUpperCase());
+                vfxArm(tok);
+            } catch (err) { console.error(err); vfxEnd(vfxGuard()); }
+        }
+
+        // ---- per-frame driver (called from the main loop just before render)
+        function vfxFrame() {
+            if (!VFX.on) return;
+            try {
+                if (!vfxGuard()) { vfxEnd(false); return; }
+                const now = performance.now(), e = now - VFX.t0;
+                if (e >= VFX.dur) { vfxFinish(); return; }
+                const hold = VFX.dur - VFX.OUT;
+                VFX.e = e;
+                VFX.k = e < hold ? vfxIO(e / VFX.IN) : 1 - vfxIO((e - hold) / VFX.OUT);
+                VFX.tp = Math.max(0, (e - VFX.IN * 0.55) / 1000);
+                const t = VFX.tp, id = VFX.id, S = VFX.S, pose = VFX_POSE[id](t);
+                VFX.pose = pose;
+                while (VFX.cues.length && VFX.cues[0][0] <= t) { const q = VFX.cues.shift(); if (e < hold) playSfx(q[1]); }
+                let sh = 0; (VFX_SHAKE[id] || []).forEach(s => { if (t > s[0]) sh += s[1] * Math.exp(-(t - s[0]) * 7); });
+                VFX.shake = sh * VFX.k;
+
+                const st = vfxEl('vfx-stage');
+                st.querySelector('.vfx-vig').style.opacity = VFX.k.toFixed(3);
+                st.querySelector('.vfx-bar.t').style.transform = 'translateY(' + (-(1 - VFX.k) * 100).toFixed(1) + '%)';
+                st.querySelector('.vfx-bar.b').style.transform = 'translateY(' + ((1 - VFX.k) * 100).toFixed(1) + '%)';
+                if (e > VFX.IN * 0.7 && e < hold && !VFX.shown) { VFX.shown = true; st.classList.add('show'); }
+                if (e >= hold && VFX.shown) { VFX.shown = false; st.classList.remove('show'); }
+                if (e >= hold && VFX.hudOff) { VFX.hudOff = false; document.body.classList.remove('vfx-hud-off'); }
+
+                if (VFX.mode === 'fight') vfxFrameFight(e, pose, S);
+                else vfxFrameOtb(e, pose, S);
+            } catch (err) { console.error(err); vfxEnd(vfxGuard()); }
+        }
+
+        function vfxFrameFight(e, pose, S) {
+            const face = VFX.face, land = vfxOut(e / 380);
+            const dyLand = (VFX.groundFeet - VFX.feet0) * land, py = pose.dy * S;
+            VFX.gx = VFX.cx; VFX.gy = VFX.feet0 + dyLand;
+            VFX.vp = { dx: pose.dx * S * face, dy: dyLand + py, rot: pose.rot * face, sx: pose.sx, sy: pose.sy, face };
+            VFX.P = { x: VFX.gx, y: VFX.gy - S / 2 + py * 0.35 };
+            VFX.x = { pal: VFX.pal, face, py, pose };
+        }
+
+        // fight mode hooks (called from drawScene; world-space, inside the existing camera transform)
+        function vfxCamera(c, cw, ch, scale, offX, offY) {
+            if (!VFX.on || VFX.mode !== 'fight' || !VFX.P) return;
+            try {
+                const k = VFX.k, P = VFX.P, e = VFX.e;
+                const push = 0.28 * vfxIO(vfxSeg(VFX.tp, 0, 2.6));
+                const z = 1 + (VFX_ZOOM[VFX.id] + push - 1) * k, sh = VFX.shake * (cw / 1280);
+                const sx = cw * 0.5 + Math.sin(e * 0.0013) * cw * 0.012 + (Math.random() - 0.5) * sh;
+                const sy = ch * 0.47 + Math.cos(e * 0.0011) * ch * 0.008 + (Math.random() - 0.5) * sh;
+                const tx = vfxMix(offX + scale * P.x, sx, k), ty = vfxMix(offY + scale * P.y, sy, k);
+                c.translate((tx - offX) / scale, (ty - offY) / scale);   // the winner is steered to the screen centre...
+                c.rotate(Math.sin(e * 0.0011) * 0.012 * k);              // ...with a gentle handheld roll
+                c.scale(z, z);
+                c.translate(-P.x, -P.y);
+            } catch (err) { console.error(err); vfxEnd(vfxGuard()); }
+        }
+        function vfxPoseFor(f) { return (VFX.on && VFX.mode === 'fight' && VFX.f === f) ? VFX.vp : null; }
+        function vfxHideBanners() { return VFX.on && VFX.mode === 'fight'; }
+        function vfxDrawBack(c) {
+            if (!VFX.on || VFX.mode !== 'fight' || !VFX.vp) return;
+            try { c.save(); c.translate(VFX.gx, VFX.gy); c.globalAlpha = VFX.k; vfxFxBack(c, VFX.id, VFX.tp, VFX.S, VFX.x); c.restore(); }
+            catch (err) { console.error(err); vfxEnd(vfxGuard()); }
+        }
+        function vfxDrawFront(c) {
+            if (!VFX.on || VFX.mode !== 'fight' || !VFX.vp) return;
+            try { c.save(); c.translate(VFX.gx, VFX.gy); c.globalAlpha = VFX.k; vfxFxFront(c, VFX.id, VFX.tp, VFX.S, VFX.x); c.restore(); }
+            catch (err) { console.error(err); vfxEnd(vfxGuard()); }
+        }
+
+        // OTB mode: CSS camera on the board screen + a hero clone of the winning piece + two fx canvases
+        function vfxFrameOtb(e, pose, S) {
+            const k = VFX.k, P0 = VFX.P0, C = VFX.C, F = VFX.F, t = VFX.tp;
+            const vw = window.innerWidth, vh = window.innerHeight, dpr = window.devicePixelRatio || 1;
+            const push = 0.25 * vfxIO(vfxSeg(t, 0, 2.6)), sh = VFX.shake;
+            const jx = (Math.random() - 0.5) * sh, jy = (Math.random() - 0.5) * sh;
+            const sway = { x: Math.sin(e * 0.0013) * vw * 0.01, y: Math.cos(e * 0.0011) * vh * 0.007 };
+            const scr = vfxEl('otb-screen');
+            scr.style.transformOrigin = P0.x + 'px ' + P0.y + 'px';
+            scr.style.transform = 'translate(' + ((C.x + sway.x - P0.x) * k + jx).toFixed(1) + 'px,' + ((C.y + sway.y - P0.y) * k + jy).toFixed(1) + 'px) rotate(' + (Math.sin(e * 0.0011) * 0.012 * k).toFixed(4) + 'rad) scale(' + (1 + (2.4 + push - 1) * k).toFixed(3) + ')';
+            const hs = vfxMix(P0.s, 1 + push * 0.5, k);
+            const gx = vfxMix(P0.x, C.x + sway.x, k) + jx, gy = vfxMix(P0.y, C.y + sway.y, k) + jy;
+            const ax = gx, ay = gy + F * hs / 2;                               // feet anchor of the hero
+            const hero = vfxEl('vfx-hero'), glyph = hero.firstElementChild, face = VFX.face;
+            hero.style.transform = 'translate(' + (ax - F / 2).toFixed(1) + 'px,' + (ay - F).toFixed(1) + 'px) scale(' + hs.toFixed(4) + ')';
+            glyph.style.transform = 'translate(' + (pose.dx * S * face).toFixed(1) + 'px,' + (pose.dy * S).toFixed(1) + 'px) rotate(' + (pose.rot * face).toFixed(4) + 'rad) scale(' + (-face * pose.sx).toFixed(4) + ',' + pose.sy.toFixed(4) + ')';
+            const x = { pal: VFX.pal, face, py: pose.dy * S, pose };
+            [['vfx-cv-b', vfxFxBack], ['vfx-cv-f', vfxFxFront]].forEach(d => {
+                const cv = vfxEl(d[0]);
+                if (cv.width !== Math.round(vw * dpr) || cv.height !== Math.round(vh * dpr)) { cv.width = Math.round(vw * dpr); cv.height = Math.round(vh * dpr); }
+                const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, vw, vh);
+                if (t <= 0) return;
+                g.save(); g.translate(ax, ay); g.scale(hs, hs); g.globalAlpha = k; d[1](g, VFX.id, t, S, x); g.restore();
+            });
+        }
+
+        (function vfxInit() {
+            const st = document.getElementById('vfx-stage');
+            if (st) st.addEventListener('pointerdown', vfxSkip);
+        })();
+
         function drawScene(c, cw, ch) {
             const st = STAGES[stageId];
             const grad = c.createLinearGradient(0, 0, 0, ch);
@@ -7569,6 +9379,7 @@
             c.save();
             c.translate(offX, offY);
             c.scale(scale, scale);
+            vfxCamera(c, cw, ch, scale, offX, offY);   // victory cinematic camera (no-op otherwise)
 
             drawStageBackground(c, st);
 
@@ -7613,6 +9424,7 @@
             });
 
             drawStageFront(c, st);
+            drawColoTwistDark(c, st);
 
             afterimages.forEach(img => {
                 const alpha = (img.life / img.maxLife) * 0.55;
@@ -7632,6 +9444,7 @@
                 c.restore();
             });
 
+            vfxDrawBack(c);   // victory cinematic: light / floor fx behind the winner
             if (fighters.length >= 2) {
                 fighters.forEach(f => {
                     if (f.out) return;
@@ -7713,10 +9526,12 @@
                     const cy = f.y + f.h / 2;
                     const feetY = f.y + f.h;
 
-                    if (f.shielding || f.shieldVis > 0.02) drawShieldBubble(c, f, cx, cy);
+                    const vp = vfxPoseFor(f);   // non-null only for the winner during the victory cinematic
+                    if ((f.shielding || f.shieldVis > 0.02) && !vp) drawShieldBubble(c, f, cx, cy);
 
-                    drawPieceAttackAnimation(c, f, cx, cy);
+                    if (!vp) drawPieceAttackAnimation(c, f, cx, cy);
 
+                    if (!vp) {
                     c.font = '11px "Press Start 2P", monospace';
                     c.textAlign = 'center';
                     c.fillStyle = '#020617';
@@ -7737,6 +9552,7 @@
                         c.fillRect(-1, -7, 2, 2);
                         c.restore();
                     }
+                    }
 
                     const idleBob = (f.grounded && Math.abs(f.vx) < 0.8) ? Math.sin(tick * 0.1 + f.player) * 0.035 : 0;
 
@@ -7744,6 +9560,13 @@
                     const pose = getAtkFx(f).pose;
                     c.save();
                     c.translate(cx, feetY);
+                    if (vp) {
+                        // victory cinematic: the winner is posed by the cinematic instead of the frozen fight state
+                        c.translate(vp.dx, vp.dy);
+                        c.rotate(vp.rot);
+                        c.scale(-vp.face * vp.sx, vp.sy);
+                        c.translate(0, -f.h / 2);
+                    } else {
                     c.rotate(f.lean);
                     c.translate(f.facing * pose.ox, pose.oy);
                     if (pose.rot) {
@@ -7753,6 +9576,7 @@
                     }
                     c.scale(-f.facing * (f.scaleX - idleBob) * pose.sx, (f.scaleY + idleBob) * pose.sy);
                     c.translate(0, -f.h / 2);
+                    }
 
                     if (f.promoted || f.dashTimer > 0) {
                         c.shadowColor = '#facc15'; c.shadowBlur = 24;
@@ -7764,7 +9588,7 @@
                     const alienSkin = cosAlien(f);
                     if (alienSkin) { c.shadowColor = '#22c55e'; c.shadowBlur = f.attackTimer > 0 ? 28 : 16; }
                     const gothamSkin = cosGotham(f);
-                    if (gothamSkin) { c.shadowColor = '#facc15'; c.shadowBlur = f.attackTimer > 0 ? 26 : 14; }
+                    if (gothamSkin) { c.shadowColor = '#38bdf8'; c.shadowBlur = f.attackTimer > 0 ? 26 : 14; }
                     const magnusSkin = cosMagnus(f);
                     if (magnusSkin) { c.shadowColor = '#7dd3fc'; c.shadowBlur = f.attackTimer > 0 ? 30 : 16; }
                     const fischerSkin = cosFischer(f);
@@ -7778,6 +9602,8 @@
                     c.restore();
                 });
             }
+
+            vfxDrawFront(c);   // victory cinematic: sparks / shockwaves in front of the winner
 
             projectiles.forEach(p => {
                 if (p.kind === 'bishop-x') {
@@ -7819,7 +9645,7 @@
 
             emoteDrawFx(c, scale);
 
-            banners.forEach((b, i) => {
+            (vfxHideBanners() ? [] : banners).forEach((b, i) => {
                 const alpha = Math.min(1, (b.life / b.maxLife) * 1.6);
                 // Text sizes keep a minimum on-screen size so they stay readable when the world is
                 // shrunk into the low-res grid buffer (scale ~0.37).
@@ -7878,6 +9704,7 @@
                 c.fillRect(pt.x, pt.y, pt.size, pt.size);
             });
             c.globalAlpha = 1;
+            drawColoTwistTop(c, st);
 
             c.restore();
 
@@ -7932,6 +9759,7 @@
                 update();
                 stepAccumulator -= STEP_MS;
             }
+            vfxFrame();   // victory cinematic clock (visual only)
             render();
             musicTick();
             requestAnimationFrame(loop);
@@ -9879,7 +11707,7 @@
 
         // Called from simStep when the capture fight is decided
         // The win sound (checkmate stab + victory fanfare, ~3.2 s) has to finish before we leave the fight
-        const OTB_RESULT_MS = 3600;     // checkmate stab (0.46 s) + fanfare tail (~3.25 s)
+        const OTB_RESULT_MS = 4300;     // checkmate stab (0.46 s) + fanfare tail (~3.25 s)
 
         // Back to the board: checker wipe over the fight, resolve under cover, then play the
         // capture / defend animation as the squares clear.
@@ -10043,7 +11871,9 @@
             OTB.rem = { me: false, opp: false };
             playSfx(end.w < 0 ? 'gameEnd' : 'checkmate');
             clearTimeout(OTB.timer);
-            OTB.timer = setTimeout(() => nEl('otb-end').classList.remove('hidden'), 900);
+            const revealEnd = () => nEl('otb-end').classList.remove('hidden');
+            // a king capture plays the winning piece's cinematic first; it reveals the end screen itself when done
+            if (!vfxStartOtb(end, revealEnd)) OTB.timer = setTimeout(revealEnd, 900);
         }
 
         /* ---------- rematch / online start ---------- */
@@ -10187,11 +12017,14 @@
             wipe.className = 'otb-wipe' + (covered ? ' instant hold' : '');
             wipe.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
             wipe.style.gridAutoRows = size + 'px';
+            // checkerboard colours follow the active site theme (dark square first, light square second)
+            const WIPE_CH = { sakura: ['#8a4663', '#b0617f'], chesscom: ['#769656', '#eeeed2'] };
+            const wc = WIPE_CH[document.documentElement.getAttribute('data-theme')] || ['#15100b', '#3b2b1d'];
             let maxD = 0, html = '';
             for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
                 const d = Math.round(Math.hypot(x - cx, y - cy) * STEP);
                 maxD = Math.max(maxD, d);
-                html += `<i style="--d:${d}ms;background:${(x + y) & 1 ? '#15100b' : '#3b2b1d'}"></i>`;
+                html += `<i style="--d:${d}ms;background:${(x + y) & 1 ? wc[0] : wc[1]}"></i>`;
             }
             wipe.innerHTML = html + `<b>${emblem}\uFE0E</b>`;
             document.body.appendChild(wipe);
