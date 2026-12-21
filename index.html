@@ -1060,6 +1060,15 @@
         .pc.gotham.w { color: #8ff0ec !important; }
         .pc.gotham::after { content: '??'; position: absolute; top: -.04em; right: -.34em; font: 700 .3em 'Press Start 2P', monospace; color: #ef4444; text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000; pointer-events: none; }
         .lk-card[data-k="i"] .lk-nm.lk-special { color: #fbbf24; text-shadow: 0 0 8px rgba(251, 191, 36, .6); }
+        .lk-card[data-k="q"] .lk-nm.lk-special { color: #fca5a5; text-shadow: 0 0 8px rgba(248, 113, 113, .6); }
+        .lk-prev.lk-gambit { position: relative; color: #f8fafc; text-shadow: 0 0 12px #dc2626; }
+        .lk-prev.lk-gambit i { position: absolute; font-style: normal; font-size: .62em; bottom: 1px; top: auto; color: #e2e8f0; opacity: .65; text-shadow: 0 0 8px #fff; animation: gambitBob 2.4s ease-in-out infinite; }
+        .lk-prev.lk-gambit i:first-of-type { left: calc(50% - 38px); }
+        .lk-prev.lk-gambit i:last-of-type { right: calc(50% - 38px); animation-delay: -1.2s; }
+        .lk-prev.lk-gambit::before { content: ''; position: absolute; top: 3px; left: calc(50% - 4px); width: 8px; height: 8px; background: #ef4444; transform: rotate(45deg); box-shadow: 0 0 8px #dc2626, 0 0 2px #fff1f2 inset; animation: gambitGem 1.8s ease-in-out infinite; }
+        .lk-prev.lk-gambit::after { content: ''; position: absolute; left: calc(50% - 15px); top: 20px; width: 30px; height: 3px; background: #dc2626; opacity: .6; border-radius: 2px; transform: rotate(38deg); box-shadow: 0 0 6px #dc2626; }
+        @keyframes gambitBob { 50% { transform: translateY(-2px); opacity: .85; } }
+        @keyframes gambitGem { 50% { box-shadow: 0 0 14px #ef4444, 0 0 2px #fff1f2 inset; } }
         .lk-prev.lk-fischer { position: relative; color: #fff1cf; text-shadow: 0 0 12px #f59e0b; }
         .lk-prev.lk-fischer b { position: absolute; top: 4px; left: 0; right: 0; text-align: center; font: 700 8px 'Press Start 2P', monospace; letter-spacing: 1px; color: #fcd34d; text-shadow: 1px 1px 0 #4a2206, -1px -1px 0 #4a2206, 1px -1px 0 #4a2206, -1px 1px 0 #4a2206; animation: magTwinkle 2.2s ease-in-out infinite; }
         .pc.fischer { color: #f5d49a !important; position: relative; }
@@ -2941,8 +2950,8 @@
                 ],
                 spawns: [{ x: 390, y: 215 }, { x: 640, y: 110 }, { x: 890, y: 215 }],
                 accent: '#818cf8',
-                hint: 'three tiers, no tricks',
-                tip: 'NO HAZARDS HERE. HOLD THE TOP PLATFORM TO CONTROL THE MIDDLE AND DROP DOWN TO PUNISH.',
+                hint: 'the gears turn',
+                tip: 'EVERY FEW SECONDS THE GEARS TURN AND THE PLATFORMS GLIDE TO NEW SPOTS. DOTTED OUTLINES SHOW WHERE THEY ARE HEADING NEXT. THE LAYOUT IS DIFFERENT EVERY TIME.',
                 music: { semi: 2, tempo: 1.06, wave: 'square', cut: 2800 },
                 theme: 'clock'
             },
@@ -3511,9 +3520,13 @@
                 c.fillStyle = '#ef4444'; c.fillRect(m.x + m.w * 0.5 - 8, m.y - 110, 16, 108);
                 c.fillStyle = '#fb923c'; c.beginPath(); c.moveTo(m.x + m.w * 0.5 - 30, m.y); c.lineTo(m.x + m.w * 0.5, m.y - 80); c.lineTo(m.x + m.w * 0.5 + 30, m.y); c.fill();
             } else if (st.theme === 'clock') {
-                c.strokeStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
-                c.beginPath(); c.arc(640, 330, 70, 0, Math.PI * 2); c.stroke();
-                c.beginPath(); c.moveTo(640, 330); c.lineTo(640, 280); c.moveTo(640, 330); c.lineTo(675, 345); c.stroke();
+                c.strokeStyle = st.accent; c.fillStyle = st.accent; c.lineWidth = 10; c.globalAlpha = 0.6;
+                c.beginPath(); c.arc(640, 330, 60, 0, Math.PI * 2); c.stroke();
+                for (let gi = 0; gi < 8; gi++) {
+                    c.save(); c.translate(640, 330); c.rotate(gi * Math.PI / 4);
+                    c.fillRect(-9, -88, 18, 24);
+                    c.restore();
+                }
                 c.globalAlpha = 1;
             }
             c.setTransform(1, 0, 0, 1, 0, 0);
@@ -4149,8 +4162,8 @@
                 const cy = f.y + f.h / 2;
                 f.vx = f.facing * 9.5;
                 f.vy = -6.5;
-                spawnBurst(cx, cy, cosTint('#f472b6', cosAtkHue(f)), 24);
-                spawnBurst(cx, cy, cosTint('#fbcfe8', cosAtkHue(f)), 12);
+                spawnBurst(cx, cy, cosGambit(f) ? '#dc2626' : cosTint('#f472b6', cosAtkHue(f)), 24);
+                spawnBurst(cx, cy, cosGambit(f) ? '#f8fafc' : cosTint('#fbcfe8', cosAtkHue(f)), 12);
             } else if (f.id === 'king') {
                 // Sovereign Decree shockwave pushing nearby opponents back
                 const cx = f.x + f.w / 2;
@@ -4181,6 +4194,7 @@
         function cosBlockStyle(t, isParry) {
             if (cosGotham(t)) return isParry ? { burst: '#fde047', txt: 'BRILLIANT', col: '#facc15' } : { burst: '#5eead4', txt: 'BOOK MOVE', col: '#5eead4' };
             if (cosAlien(t)) return isParry ? { burst: '#fde047', txt: 'ALIEN PARRY', col: '#facc15' } : { burst: '#86efac', txt: ALIEN_BLOCK_TXT[Math.floor(Math.random() * ALIEN_BLOCK_TXT.length)], col: '#86efac' };
+            if (cosGambit(t)) return isParry ? { burst: '#fecaca', txt: 'GAMBIT ACCEPTED', col: '#f8fafc', outline: GAMBIT_OUTLINE } : { burst: '#e2e8f0', txt: GAMBIT_BLOCK_TXT[Math.floor(Math.random() * GAMBIT_BLOCK_TXT.length)], col: '#f8fafc', outline: GAMBIT_OUTLINE };
             if (cosFischer(t)) return isParry ? { burst: '#fde047', txt: '1972', col: '#facc15', outline: FISCHER_OUTLINE } : { burst: '#fcd34d', txt: FISCHER_BLOCK_TXT[Math.floor(Math.random() * FISCHER_BLOCK_TXT.length)], col: '#fff1cf', outline: FISCHER_OUTLINE };
             if (cosMagnus(t)) return isParry ? { burst: '#fde047', txt: 'WORLD #1', col: '#facc15', outline: MAGNUS_OUTLINE } : { burst: '#bae6fd', txt: MAGNUS_BLOCK_TXT[Math.floor(Math.random() * MAGNUS_BLOCK_TXT.length)], col: '#e0f7ff', outline: MAGNUS_OUTLINE };
             return isParry ? { burst: '#fde047', txt: 'PARRY', col: '#facc15' } : { burst: '#bae6fd', txt: 'BLOCK', col: '#7dd3fc' };
@@ -4676,6 +4690,75 @@
 
         // ---- Castling Keep / Bishop's Crossfire / Rook's Rampage (all pure functions of stageClock) ----
         const CASTLE_START = 300, CASTLE_CYCLE = 660, CASTLE_WARN = 80, CASTLE_OFF = 45;
+        // ---- Clockwork Castle: The Gears Turn (pure functions of stageClock + the round seed, online-safe) ----
+        // Every toll the gears turn and every platform glides to a NEW random spot. The next spots are shown as ghost
+        // outlines during the warning. The layout comes from a hash of the toll number, so it differs every time.
+        const CLK_START = 420, CLK_CYCLE = 600, CLK_WARN = 120, CLK_TURN = 100;
+        const CLK_LANES = [[270, 430], [500, 600], [670, 850]];   // x ranges (platform w = 180, so all stay over the floor)
+        const CLK_Y = [230, 400];
+        function clkHash(k, salt) { return (Math.imul(((k * 31 + salt) | 0) ^ COL_SEED, 0x9E3779B1) >>> 8) / 16777216; }
+        // layout for toll n (n < 0 = the stage's own starting layout)
+        function clkLayout(st, n) {
+            if (n < 0) return st.homeG;
+            // shuffle which platform takes which lane so they swap places across the arena
+            const ord = [0, 1, 2];
+            for (let i = 2; i > 0; i--) {
+                const j = Math.floor(clkHash(n, 40 + i) * (i + 1)), tmp = ord[i]; ord[i] = ord[j]; ord[j] = tmp;
+            }
+            const out = [];
+            ord.forEach((pi, lane) => {
+                const lx = CLK_LANES[lane];
+                out[pi] = {
+                    x: Math.round((lx[0] + clkHash(n, 10 + lane) * (lx[1] - lx[0])) / 10) * 10,
+                    y: Math.round((CLK_Y[0] + clkHash(n, 20 + lane) * (CLK_Y[1] - CLK_Y[0])) / 10) * 10
+                };
+            });
+            // keep the heights varied: never let all three sit within 30px of each other
+            const ys = out.map(o => o.y);
+            if (Math.max.apply(null, ys) - Math.min.apply(null, ys) < 30) out[0].y = out[0].y > 315 ? out[0].y - 90 : out[0].y + 90;
+            return out;
+        }
+        function updateClockHazard(st) {
+            if (!st.homeG) st.homeG = st.plats.map(p => ({ x: p.x, y: p.y }));
+            st.clk = null;
+            const t = stageClock - CLK_START, on = appState !== 'lobby', live = appState === 'playing';
+            const n = on && t >= 0 ? Math.floor(t / CLK_CYCLE) : -1, ph = n >= 0 ? t % CLK_CYCLE : 0;
+            const from = clkLayout(st, n - 1), to = n >= 0 ? clkLayout(st, n) : from;
+            let k = 0;
+            if (n >= 0 && ph >= CLK_WARN) {
+                k = Math.min(1, (ph - CLK_WARN) / CLK_TURN);
+                k = k * k * (3 - 2 * k);
+            }
+            st.plats.forEach((p, pi) => {
+                const a = from[pi], b = to[pi];
+                const ox = p.x, oy = p.y;
+                p.x = a.x + (b.x - a.x) * k;
+                p.y = a.y + (b.y - a.y) * k;
+                const dx = p.x - ox, dy = p.y - oy;
+                if (!live || (!dx && !dy)) return;
+                fighters.forEach(f => {
+                    if (!f || !f.grounded || f.ledgeGrabbed || f.dropTimer > 0) return;
+                    if (Math.abs(f.y + f.h - oy) <= 3 && f.x + f.w > ox && f.x < ox + p.w) { f.x += dx; f.y += dy; }
+                });
+            });
+            if (n < 0) return;
+            if (live && ph === 0) playSfx('check');
+            if (live && ph === CLK_WARN) { playSfx('crack3'); shakeMag = Math.max(shakeMag, 6); }
+            // warning: ghost outlines where each platform is about to go
+            if (ph < CLK_WARN) st.clk = { state: 'warn', p: ph / CLK_WARN, to };
+        }
+
+        // ghost outlines of the next platform spots (no text)
+        function drawClockFront(c, st) {
+            const k = st.clk;
+            if (!k || k.state !== 'warn') return;
+            c.save();
+            c.globalAlpha = 0.25 + 0.2 * Math.sin(tick * 0.25);
+            c.strokeStyle = '#fde047'; c.lineWidth = 3; c.setLineDash([10, 8]);
+            st.plats.forEach((p, pi) => c.strokeRect(k.to[pi].x, k.to[pi].y, p.w, p.h));
+            c.restore();
+        }
+
         function updateCastleHazard(st) {
             const a = st.plats[0], b = st.plats[1];
             if (!st.homeG) st.homeG = [{ x: a.x, y: a.y, w: a.w, h: a.h }, { x: b.x, y: b.y, w: b.w, h: b.h }];
@@ -5222,6 +5305,7 @@
             if (st.theme === 'colosseum') { updateColosseumHazard(st); return; }
             if (st.theme === 'premove') { updatePremoveHazard(st); return; }
             if (st.theme === 'blunder') { updateBlunderHazard(st); return; }
+            if (st.theme === 'clock') { updateClockHazard(st); return; }
             if (st.theme === 'castle') { updateCastleHazard(st); return; }
             if (st.theme === 'bishop') { updateBishopHazard(st); return; }
             if (st.theme === 'rook') { updateRookHazard(st); return; }
@@ -6148,6 +6232,299 @@
             c.globalAlpha = 1;
         }
 
+        /* ---------- QUEEN'S GAMBIT QUEEN: Beth Harmon. Black/white board, crimson accent, ghost pawns fight for her (visual only) ---------- */
+        const GAMBIT_FX = { r: 50, w: 13, sweep: 2.8, a0: -1.70, a1: 1.00, col: '#dc2626', core: '#fff1f2', ox: 8, rot: 0.20, st: 0.09 };
+        const GAMBIT_OUTLINE = '#111827', GAMBIT_LT = '#f8fafc', GAMBIT_DK = '#1f2937';
+        const GAMBIT_BLOCK_TXT = ["I'M READY", 'ONE MOVE', 'D4', 'EYES UP'];
+        const GAMBIT_HITS = ['D4', 'C4', 'CHECK', 'B5!', 'GAMBIT'];
+        const GAMBIT_SPECIALS = ["QUEEN'S GAMBIT", 'GAMBIT ACCEPTED', 'MOSCOW 1968', 'CHECKMATE'];
+        let gambitCount = 0;
+        // one ghost pawn; angle 0 = upright, so rotating by (outward angle + 90deg) makes it point out like a lance
+        function fxGambitPawn(c, x, y, rot, sz, a) {
+            if (a <= 0.01) return;
+            c.save();
+            c.translate(x, y); c.rotate(rot);
+            c.globalAlpha = Math.min(1, a);
+            c.font = Math.round(sz) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.shadowColor = '#ffffff'; c.shadowBlur = 12;
+            c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(17,24,39,' + (0.55 * Math.min(1, a)) + ')';
+            c.strokeText('\u265F\uFE0E', 0, 0);
+            c.fillStyle = 'rgba(241,245,249,0.92)';
+            c.fillText('\u265F\uFE0E', 0, 0);
+            c.restore();
+        }
+        // two ghost pawns hover beside the queen; they dim while she attacks (the attack FX borrow them)
+        function fxGambitIdle(c, f) {
+            const atk = f.attackTimer > 0;
+            c.save();
+            c.scale(-f.facing, 1);
+            c.shadowBlur = 0;
+            for (let side = -1; side <= 1; side += 2) {
+                const bob = Math.sin(tick * 0.07 + side * 2 + f.player) * 2;
+                fxGambitPawn(c, side * 31, f.h / 2 - 14 + bob, 0, 32, atk ? 0 : 0.6);
+            }
+            // red royal sash across the body
+            c.globalAlpha = atk ? 0.3 : 0.55;
+            c.strokeStyle = '#dc2626'; c.lineWidth = 3; c.lineCap = 'round';
+            c.beginPath(); c.moveTo(-14, -8); c.lineTo(14, 12); c.stroke();
+            // pulsing ruby crown jewel + three crown-point dots
+            const pu = 0.5 + 0.5 * Math.sin(tick * 0.1 + f.player);
+            c.globalAlpha = 1;
+            c.shadowColor = '#dc2626'; c.shadowBlur = 8 + pu * 10;
+            c.fillStyle = '#ef4444';
+            c.beginPath(); c.moveTo(0, -37); c.lineTo(4, -32); c.lineTo(0, -27); c.lineTo(-4, -32); c.closePath(); c.fill();
+            c.strokeStyle = '#fff1f2'; c.lineWidth = 1; c.stroke();
+            c.shadowBlur = 4;
+            for (let k = -1; k <= 1; k += 2) {
+                c.beginPath(); c.arc(k * 11, -29 + Math.abs(k) * 2, 2.2, 0, FX_TAU); c.fill();
+            }
+            c.shadowBlur = 0;
+            c.restore();
+        }
+        // normal attack: the two pawns beside her leave their idle spots, turn into lances and stab forward,
+        // then glide back to where they hover (hitbox untouched). Drawn in the attack frame: +x is forward.
+        // One continuous curve per pawn (rear pawn trails slightly), curved paths and a tapered motion trail.
+        function fxGambitSwing(c, f, p, d, r, pose) {
+            const idleY = f.h / 2 - 14 - pose.oy;
+            const sine = fxEase.inOutSine;
+            // extension: tiny wind-up dip (-0.16), fast snap out to 1, brief soft hold, then a damped-spring return:
+            // it leaves quickly, eases in, drifts a hair past its hover spot and settles (no hard stop)
+            const RET0 = 0.54, RETLEN = 0.46;
+            const settle = v => Math.exp(-4 * v) * Math.cos(4 * v) * (1 - sine(fxClamp((v - 0.85) / 0.15)));
+            const ext = u => {
+                if (u <= 0) return 0;
+                if (u < 0.11) return -0.16 * sine(u / 0.11);
+                if (u < 0.44) return -0.16 + 1.16 * fxEase.outQuad((u - 0.11) / 0.33);
+                if (u < RET0) return 1 + 0.04 * Math.sin(Math.PI * (u - 0.44) / (RET0 - 0.44));
+                if (u < RET0 + RETLEN) return settle((u - RET0) / RETLEN);
+                return 0;
+            };
+            // turn: eases into the lance pose, then unwinds with a slight lag and a soft wobble as it settles
+            const rot = u => {
+                if (u < 0.56) return sine(fxClamp(u / 0.3));
+                const v = (u - 0.56) / 0.44;
+                return Math.exp(-3.8 * v) * Math.cos(3.4 * v) * (1 - sine(fxClamp((v - 0.85) / 0.15)));
+            };
+            const pawns = [
+                { x0: 19, x1: r * 1.0, y1: -6, arc: -7, lag: 0 },
+                { x0: -43, x1: r * 0.7, y1: 8, arc: 6, lag: 0.05 }
+            ];
+            const at = (q, i, u) => {
+                const e = ext(u), t = fxClamp((e + 0.16) / 1.16);
+                const bob = Math.sin(tick * 0.07 + (i ? 2 : -2) + f.player) * 2 * (1 - fxClamp(Math.abs(e) * 3));
+                const lift = Math.sin(Math.PI * fxClamp(e)) * q.arc;         // curved outgoing path
+                // the way home loops the other side of the outgoing arc, so it reads as a swoop rather than a rewind
+                const vr = fxClamp((u - RET0) / RETLEN);
+                const swoop = -q.arc * 0.9 * Math.sin(Math.PI * vr) * fxClamp(e);
+                return {
+                    x: fxLerp(q.x0, q.x1, e),
+                    y: fxLerp(idleY + bob, q.y1, e) + lift + swoop,
+                    t: rot(u), e
+                };
+            };
+            pawns.forEach((q, i) => {
+                const u = p - q.lag;
+                if (u < 0) { const s0 = at(q, i, 0); fxGambitPawn(c, s0.x, s0.y, 0, 32, 0.6); return; }
+                const cur = at(q, i, u);
+                // motion blur like the rook dash: fading red afterimages of the pawn along its recent path,
+                // plus a thin streak joining them
+                if (cur.e > 0.04) {
+                    c.save();
+                    c.lineCap = 'round';
+                    let prev = cur;
+                    const G = 7;
+                    for (let k = G; k >= 1; k--) {
+                        const pt = at(q, i, Math.max(0, u - k * 0.022));
+                        const f2 = 1 - k / (G + 1);
+                        const ga = Math.min(1, cur.e) * 0.42 * f2;
+                        c.globalAlpha = ga;
+                        c.save();
+                        c.translate(pt.x, pt.y); c.rotate(pt.t * Math.PI / 2);
+                        c.font = Math.round(32 + 6 * fxClamp(pt.e)) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                        c.shadowColor = GAMBIT_FX.col; c.shadowBlur = 10;
+                        c.fillStyle = k % 2 ? '#fecaca' : GAMBIT_FX.col;
+                        c.fillText('\u265F\uFE0E', 0, 0);
+                        c.restore();
+                    }
+                    for (let k = 1; k <= 7; k++) {
+                        const pt = at(q, i, Math.max(0, u - k * 0.022));
+                        const f2 = 1 - k / 8;
+                        c.globalAlpha = Math.min(1, cur.e) * 0.45 * f2;
+                        c.strokeStyle = '#ffffff'; c.lineWidth = 3 * f2;
+                        c.beginPath(); c.moveTo(prev.x, prev.y); c.lineTo(pt.x, pt.y); c.stroke();
+                        prev = pt;
+                    }
+                    c.restore();
+                }
+                // lean the lance slightly along the curved path, stretch it a touch at full speed
+                const nxt = at(q, i, Math.min(1, u + 0.02));
+                const tilt = Math.atan2(nxt.y - cur.y, Math.max(1, Math.abs(nxt.x - cur.x))) * 0.5 * cur.t;
+                const sz = 32 + 6 * fxClamp(cur.e);
+                fxGambitPawn(c, cur.x, cur.y, cur.t * Math.PI / 2 + tilt, sz, 0.6 + 0.4 * Math.max(cur.t, fxClamp(cur.e)));
+            });
+        }
+        // UP attack: a fan of pawns thrusts skyward off her crown
+        function fxUpGambit(c, p, alpha) {
+            c.save();
+            for (let i = 0; i < 5; i++) {
+                const k = i - 2, t0 = 0.06 + Math.abs(k) * 0.05;
+                const a = alpha * fxSeg(p, t0, t0 + 0.08);
+                const dist = 22 + (46 - Math.abs(k) * 6) * fxEase.outCubic(fxSeg(p, t0, t0 + 0.4));
+                const ang = -Math.PI / 2 + k * 0.4;
+                fxGambitPawn(c, Math.cos(ang) * dist, Math.sin(ang) * dist - 6, k * 0.4, k === 0 ? 25 : 20, a);
+            }
+            c.restore();
+        }
+        // SPECIAL: eight ghost pawns spiral outward in a ring on a black-and-white board ring. At the end the ring
+        // collapses: two pawns glide back to their hover spots beside her, the other six spiral into her and are absorbed.
+        function fxGambitRing(c, cx, cy, p, d, f) {
+            const e = fxEase.outCubic(fxSeg(p, 0.04, 0.86));
+            const back = fxEase.inOutSine(fxSeg(p, 0.66, 0.97));               // 0 = ring out, 1 = pawns home
+            const alpha = fxSeg(p, 0, 0.1);
+            const Rout = 44 + 40 * fxEase.outCubic(fxSeg(p, 0, 0.5));
+            const R = Rout * (1 - back);
+            const rot = d * Math.PI * 1.6 * e;
+            const idleY = f.h / 2 - 14;
+            c.translate(cx, cy);
+            // board ring collapses and fades with the pawns
+            const ringA = alpha * (1 - fxSeg(back, 0.35, 1));
+            if (ringA > 0.01) {
+                c.globalAlpha = ringA * 0.14; c.fillStyle = GAMBIT_FX.col;
+                c.beginPath(); c.arc(0, 0, R + 6, 0, FX_TAU); c.fill();
+                c.lineWidth = 8 * (1 - back * 0.5); c.lineCap = 'butt';
+                for (let k = 0; k < 16; k++) {
+                    const a0 = rot * 0.5 + k * FX_TAU / 16;
+                    c.globalAlpha = ringA * 0.6;
+                    c.strokeStyle = k % 2 ? GAMBIT_DK : GAMBIT_LT;
+                    c.beginPath(); c.arc(0, 0, R, a0, a0 + FX_TAU / 16); c.stroke();
+                }
+            }
+            for (let i = 0; i < 8; i++) {
+                const ang = -Math.PI / 2 + rot + i * FX_TAU / 8;
+                const rx = Math.cos(ang) * R, ry = Math.sin(ang) * R, rr = ang + Math.PI / 2;
+                const home = (i === 2 || i === 6);                              // these two return to the hover spots
+                if (home) {
+                    const side = i === 2 ? 1 : -1;
+                    const bob = Math.sin(tick * 0.07 + side * 2 + f.player) * 2;
+                    const hb = fxEase.inOutSine(fxSeg(back, 0.25, 1));          // lag a touch so they trail into place
+                    const hx = Math.cos(ang) * Rout * (1 - hb), hy = Math.sin(ang) * Rout * (1 - hb);
+                    const x = fxLerp(hx, side * 31, hb), y = fxLerp(hy, idleY + bob, hb);
+                    // unwind the lance rotation (shortest way) so they land upright
+                    const turn = Math.atan2(Math.sin(rr), Math.cos(rr)) * (1 - hb);
+                    fxGambitPawn(c, x, y, turn, fxLerp(24, 32, hb), fxLerp(alpha, 0.6, hb));
+                } else {
+                    // absorbed into the queen: shrink, fade and keep spiralling inward
+                    const sz = 24 * (1 - 0.6 * back);
+                    fxGambitPawn(c, rx, ry, rr + back * 2.2 * d, sz, alpha * (1 - fxSeg(back, 0.7, 1)));
+                }
+            }
+            // little glow on the queen as she takes them in
+            const g = Math.sin(Math.PI * fxSeg(back, 0.4, 1));
+            if (g > 0.01) {
+                const gr = c.createRadialGradient(0, 0, 0, 0, 0, 34);
+                gr.addColorStop(0, 'rgba(255,255,255,' + (0.5 * g) + ')');
+                gr.addColorStop(0.5, 'rgba(220,38,38,' + (0.3 * g) + ')');
+                gr.addColorStop(1, 'rgba(220,38,38,0)');
+                c.globalAlpha = 1; c.fillStyle = gr;
+                c.beginPath(); c.arc(0, 0, 34, 0, FX_TAU); c.fill();
+            }
+        }
+        // BLOCK: a phalanx of ghost pawns snaps into a ring around a checkered board disc, red-glow queen at the heart.
+        // Hits dent the pawn nearest the impact; parry fires the whole wall outward like lances; low energy thins the wall.
+        function drawShieldGambit(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const t = tick, r = R * 0.95;
+            const e = Math.max(0, Math.min(1, R / (f.shieldR || 42)));        // deploy progress 0..1
+            const ring = Math.cos(t * 0.55), kick = hit * 3 * ring, sq = hit * ring * 0.06;
+            const pk = parry ? 1 - f.parryWindow / 8 : 0;                      // parry progress 0..1
+            c.save();
+            c.translate(cx - Math.cos(ha) * kick, cy - Math.sin(ha) * kick);
+            c.scale(1 - sq, 1 - sq);
+            // board disc (softer so the pawns read on top of it)
+            c.save();
+            c.beginPath(); c.arc(0, 0, r * 0.9, 0, FX_TAU); c.clip();
+            c.rotate(-t * 0.014);
+            const cell = r * 0.45;
+            for (let iy = -3; iy < 3; iy++) for (let ix = -3; ix < 3; ix++) {
+                const light = ((ix + iy) & 1) === 0;
+                c.globalAlpha = alpha * (light ? 0.34 + hit * 0.2 : 0.46 + hit * 0.15);
+                c.fillStyle = light ? GAMBIT_LT : GAMBIT_DK;
+                c.fillRect(ix * cell, iy * cell, cell, cell);
+            }
+            if (hit > 0.05) {
+                const ix = Math.cos(ha + t * 0.014) * r * 0.8, iy = Math.sin(ha + t * 0.014) * r * 0.8;
+                const fg = c.createRadialGradient(ix, iy, 0, ix, iy, r * 0.9);
+                fg.addColorStop(0, `rgba(255,255,255,${Math.min(0.9, hit * 0.65)})`); fg.addColorStop(1, 'rgba(255,255,255,0)');
+                c.globalAlpha = alpha; c.fillStyle = fg; c.fillRect(-r, -r, 2 * r, 2 * r);
+            }
+            c.restore();
+            // deploy flash: the board "unfolds" with a quick ring
+            if (e < 1) {
+                c.globalAlpha = alpha * (1 - e) * 0.8; c.lineWidth = 3; c.strokeStyle = '#ffffff';
+                c.beginPath(); c.arc(0, 0, r * (0.4 + 0.7 * e), 0, FX_TAU); c.stroke();
+            }
+            // queen at the heart, pulsing red glow
+            const pulse = 0.5 + 0.5 * Math.sin(t * 0.12);
+            c.globalAlpha = alpha * 0.95;
+            c.save();
+            c.shadowColor = '#dc2626'; c.shadowBlur = 10 + pulse * 10 + hit * 14;
+            c.font = Math.round(r * 0.78 * (0.6 + 0.4 * e)) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineJoin = 'round'; c.lineWidth = 4; c.strokeStyle = GAMBIT_OUTLINE;
+            c.strokeText('\u265B\uFE0E', 0, 2);
+            c.fillStyle = '#fecaca'; c.fillText('\u265B\uFE0E', 0, 2);
+            c.restore();
+            // pawn wall: 8 pawns orbit and point outward; they fly in from afar while deploying
+            const NP = 8, en = Math.max(0, Math.min(1, energy));
+            const orbit = t * 0.02 + f.player;
+            for (let i = 0; i < NP; i++) {
+                const base = orbit + i * FX_TAU / NP;
+                const d = Math.atan2(Math.sin(base - ha), Math.cos(base - ha));
+                const near = hit > 0.01 ? Math.exp(-d * d / 0.25) : 0;      // 1 for the pawn taking the hit
+                const ie = Math.max(0, Math.min(1, e * 1.4 - i * 0.04));    // staggered arrival
+                const spin = (1 - ie) * 1.6;
+                let rad = r * (1.0 + (1 - ie) * 0.9) - near * hit * r * 0.22 * (0.6 + 0.4 * ring) + pk * r * 0.7;
+                let a = alpha * ie * (1 - pk * 0.9);
+                // energy lives in the pawns: they drain one by one (last first), going dim, small and sagging inward
+                const str = Math.max(0, Math.min(1, en * NP - i));
+                a *= 0.14 + 0.86 * str;
+                rad *= 0.88 + 0.12 * str;
+                const ang = base + spin;
+                const sz = r * (0.5 + near * hit * 0.14 + pk * 0.12) * (0.72 + 0.28 * str);
+                c.save();
+                c.translate(Math.cos(ang) * rad, Math.sin(ang) * rad);
+                c.rotate(ang + Math.PI / 2);
+                c.globalAlpha = Math.min(1, a);
+                c.font = Math.round(sz) + 'px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.shadowColor = near * hit > 0.2 ? '#ffffff' : '#dc2626'; c.shadowBlur = 8 + near * hit * 14;
+                c.lineJoin = 'round'; c.lineWidth = 3; c.strokeStyle = 'rgba(17,24,39,0.75)';
+                c.strokeText('\u265F\uFE0E', 0, 0);
+                c.fillStyle = near * hit > 0.2 ? '#ffffff' : (i % 2 ? '#f1f5f9' : '#e2e8f0');
+                c.fillText('\u265F\uFE0E', 0, 0);
+                c.restore();
+            }
+            // rim
+            c.globalAlpha = alpha;
+            c.shadowColor = '#dc2626'; c.shadowBlur = 10 + hit * 12;
+            c.lineWidth = 2.5 + hit * 1.5; c.strokeStyle = '#fca5a5';
+            c.beginPath(); c.arc(0, 0, r * 0.9, 0, FX_TAU); c.stroke();
+            c.shadowBlur = 0;
+            // impact shockwave at the hit point
+            if (hit > 0.05) {
+                const hx = Math.cos(ha) * r * 0.9, hy = Math.sin(ha) * r * 0.9;
+                c.globalAlpha = alpha * hit * 0.8; c.lineWidth = 2.5; c.strokeStyle = '#ffffff';
+                c.beginPath(); c.arc(hx, hy, r * 0.5 * (1.2 - hit), 0, FX_TAU); c.stroke();
+            }
+            // parry: double red/white shock rings racing outward
+            if (parry) {
+                for (let k2 = 0; k2 < 2; k2++) {
+                    const kk = Math.max(0, pk - k2 * 0.18);
+                    c.globalAlpha = alpha * (1 - kk) * 0.9;
+                    c.lineWidth = 5 * (1 - kk) + 1; c.strokeStyle = k2 ? '#ffffff' : '#fecaca';
+                    c.beginPath(); c.arc(0, 0, r * (1.0 + kk * 1.0), 0, FX_TAU); c.stroke();
+                }
+            }
+            c.restore();
+        }
+
         /* ---------- FISCHER BISHOP: Bobby Fischer. 1972 sepia, the board itself, Be6!!, "best by test", Chess960 ---------- */
         const FISCHER_FX = { r: 46, w: 14, sweep: 2.3, a0: -1.50, a1: 0.90, col: '#f59e0b', core: '#fffbeb', ox: 8, rot: 0.16, st: 0.09 };
         const FISCHER_OUTLINE = '#4a2206';
@@ -6464,6 +6841,7 @@
                 if (cosGotham(f)) { fxUpGotham(c, p, alpha, d); c.restore(); return; }
                 if (cosMagnus(f)) { fxUpMagnus(c, p, alpha); c.restore(); return; }
                 if (cosFischer(f)) { fxUpFischer(c, p, alpha); c.restore(); return; }
+                if (cosGambit(f)) { fxUpGambit(c, p, alpha); c.restore(); return; }
                 const e = fxEase.outCubic(fxSeg(p, 0.14, 0.5));
                 const head = fxLerp(Math.PI * 1.06, Math.PI * 1.94, e);
                 const span = 2.1 * (1 - fxSeg(p, 0.5, 0.96)) * fxClamp(0.2 + e * 1.4);
@@ -6522,10 +6900,11 @@
                         c.fillRect(tx - sz / 2, ty - sz / 2, sz, sz);
                         c.lineWidth = 1.5; c.strokeStyle = FISCHER_OUTLINE; c.strokeRect(tx - sz / 2, ty - sz / 2, sz, sz);
                     }
-                } else fxSwoosh(c, r, S.w, head, span, col, S.core, alpha);
+                } else if (f.id === 'queen' && cosGambit(f)) fxGambitSwing(c, f, p, d, r, pose);
+                else fxSwoosh(c, r, S.w, head, span, col, S.core, alpha);
                 if (f.id === 'rook' && cosGotham(f)) fxGothamMarks(c, d, r, head, span, alpha);
                 if (f.id === 'king' && cosMagnus(f)) fxMagnusShards(c, d, r, head, span, alpha);
-                if (f.id === 'queen') {
+                if (f.id === 'queen' && !cosGambit(f)) {
                     fxSwoosh(c, r - 10, S.w * 0.6, head - 0.32, span * 0.8, '#fbcfe8', '#ffffff', alpha * 0.6);
                 }
                 if (f.id === 'king') {
@@ -6703,6 +7082,7 @@
                     break;
                 }
                 case 'queen': {
+                    if (cosGambit(f)) { fxGambitRing(c, cx, cy, p, d, f); break; }
                     const col = '#f472b6', core = '#fdf2f8';
                     const e = fxEase.outCubic(fxSeg(p, 0.04, 0.86));
                     const head = -Math.PI / 2 + d * FX_TAU * e;
@@ -7413,7 +7793,7 @@
             const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
             const t = tick, hit = f.shieldHit, ha = f.shieldHitAng;
             // Gotham rook / Alien knight skins get their own block animation
-            const blockSkin = cosGotham(f) ? drawShieldGotham : (cosAlien(f) ? drawShieldAlien : (cosMagnus(f) ? drawShieldMagnus : (cosFischer(f) ? drawShieldFischer : null)));
+            const blockSkin = cosGotham(f) ? drawShieldGotham : (cosAlien(f) ? drawShieldAlien : (cosMagnus(f) ? drawShieldMagnus : (cosFischer(f) ? drawShieldFischer : (cosGambit(f) ? drawShieldGambit : null))));
             if (blockSkin) { blockSkin(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha); return; }
 
             // blob outline
@@ -7502,7 +7882,7 @@
         // Hue each regular skin paints its attacks. Stock effects keep their lightness, so white cores stay bright.
         const ATK_HUE = { ember: 6, glacier: 190, jade: 135, gilt: 46, amethyst: 285 };
         function cosAtkHue(f) {
-            if (!f || f.promoted || cosAlien(f) || cosGotham(f) || cosMagnus(f) || cosFischer(f)) return null;
+            if (!f || f.promoted || cosAlien(f) || cosGotham(f) || cosMagnus(f) || cosFischer(f) || cosGambit(f)) return null;
             const sk = cosFighterSkin(f);
             if (!sk) return null;
             if (sk.glow === 'prism') return (performance.now() / 6) % 360;
@@ -7552,8 +7932,8 @@
             const st = getAtkFx(f);
             const active = f.attackTimer > 0;
             const isSpecial = f.attackType === 'special';
-            const alien = cosAlien(f), gotham = cosGotham(f), magnus = cosMagnus(f), fischer = cosFischer(f);
-            const S = alien ? ALIEN_FX : (gotham ? GOTHAM_FX : (magnus ? MAGNUS_FX : (fischer ? FISCHER_FX : (FX_STYLE[f.id] || FX_STYLE.pawn))));
+            const alien = cosAlien(f), gotham = cosGotham(f), magnus = cosMagnus(f), fischer = cosFischer(f), gambit = cosGambit(f);
+            const S = gambit ? GAMBIT_FX : alien ? ALIEN_FX : (gotham ? GOTHAM_FX : (magnus ? MAGNUS_FX : (fischer ? FISCHER_FX : (FX_STYLE[f.id] || FX_STYLE.pawn))));
 
             // New attack began this frame
             if (active && f.attackTimer > st.lastTimer) {
@@ -8890,6 +9270,7 @@
         // Stage-specific things drawn in front of the board (hazard telegraphs, pads, rook marks)
         function drawStageFront(c, st) {
             drawNewStageFront(c, st);
+            if (st.theme === 'clock') drawClockFront(c, st);
             if (st.twist) drawColoTwistFront(c, st);
             const m = st.main;
             if (st.theme === 'crumble') {
@@ -9956,12 +10337,15 @@
                     const magnusSkin = cosMagnus(f);
                     if (magnusSkin) { c.shadowColor = '#7dd3fc'; c.shadowBlur = f.attackTimer > 0 ? 30 : 16; }
                     const fischerSkin = cosFischer(f);
+                    const gambitSkin = cosGambit(f);
+                    if (gambitSkin) { c.shadowColor = '#dc2626'; c.shadowBlur = f.attackTimer > 0 ? 28 : 14; }
                     if (fischerSkin) { c.shadowColor = '#f59e0b'; c.shadowBlur = f.attackTimer > 0 ? 28 : 14; }
-                    c.fillStyle = magnusSkin ? fxMagnusFill(c, f) : fischerSkin ? (f.team === 1 ? '#fff1cf' : '#fcd9a0') : gothamSkin ? (f.team === 1 ? '#8ff0ec' : '#3ad4cf') : alienSkin ? (f.team === 1 ? '#86efac' : '#4ade80') : (f.promoted ? '#fef08a' : (cosFill(cosFighterSkin(f)) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6')));
+                    c.fillStyle = gambitSkin ? (f.team === 1 ? '#f8fafc' : '#e2e8f0') : magnusSkin ? fxMagnusFill(c, f) : fischerSkin ? (f.team === 1 ? '#fff1cf' : '#fcd9a0') : gothamSkin ? (f.team === 1 ? '#8ff0ec' : '#3ad4cf') : alienSkin ? (f.team === 1 ? '#86efac' : '#4ade80') : (f.promoted ? '#fef08a' : (cosFill(cosFighterSkin(f)) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6')));
                     c.fillText(f.def.icon, 0, 2);
                     if (alienSkin) fxAlienAntennae(c, f);
                     if (gothamSkin) fxGothamBadge(c, f);
                     if (fischerSkin) fxFischerBadge(c, f);
+                    if (gambitSkin) fxGambitIdle(c, f);
                     if (magnusSkin) { fxMagnusDress(c, f); fxMagnusAura(c, f); }
                     c.restore();
                 });
@@ -12748,6 +13132,10 @@
             classic: { name: 'Standard', need: null },
             fischer: { name: 'Fischer',  need: { k: 'pw', p: 'bishop', n: 50 } }
         };
+        const QUEEN_SKINS = {
+            classic: { name: 'Standard',       need: null },
+            gambit:  { name: "Queen's Gambit", need: { k: 'pw', p: 'queen', n: 50 } }
+        };
         const BOARD_SKINS = {
             walnut:   { name: 'Walnut',      lt: '#ecdfc2', dk: '#6b4f36', need: null },
             slate:    { name: 'Slate',       lt: '#d5dde8', dk: '#586a82', need: { k: 'daily', n: 2 } },
@@ -12775,19 +13163,33 @@
             { id: 'ty',    txt: 'THANKS' }
         ];
 
-        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 't:classic': 1, 't:sakura': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 'q:classic': 1, 't:classic': 1, 't:sakura': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', queen: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
         const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
         const EMO = { lastSent: -1e9, lastRecv: -1e9 };
         const EMOTE_MS = 2600;
 
-        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : (k === 't' ? THEME_SKINS : BOARD_SKINS)))));
+        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : (k === 'q' ? QUEEN_SKINS : (k === 't' ? THEME_SKINS : BOARD_SKINS))))));
         const cosHas = (tbl, id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(tbl, id);
 
         function cosSave() {
             try {
-                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, board: COS.board, theme: COS.theme, tc: COS.tc, hideEmotes: COS.hideEmotes }));
-            } catch (err) { /* storage blocked: skins just will not persist */ }
+                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, queen: COS.queen, board: COS.board, theme: COS.theme, tc: COS.tc, hideEmotes: COS.hideEmotes }));
+            } catch (err) {
+                /* storage blocked: skins just will not persist */
+                if (!window.__saveWarned) { window.__saveWarned = true; try { cosToast('SAVING IS BLOCKED IN THIS BROWSER. PROGRESS WILL NOT BE KEPT', 6000); } catch (e2) {} }
+            }
         }
+
+        // Flush everything whenever the page is hidden or closed, and ask the browser not to evict our storage
+        function saveAllProgress() {
+            try { cosSave(); } catch (err) {}
+            try { profSave(); } catch (err) {}
+            try { mapsSave(); } catch (err) {}
+        }
+        window.addEventListener('pagehide', saveAllProgress);
+        window.addEventListener('beforeunload', saveAllProgress);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') saveAllProgress(); });
+        try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (err) {}
 
         function cosLoad() {
             let o = null;
@@ -12795,7 +13197,7 @@
             if (!o || typeof o !== 'object') return;
             if (o.owned && typeof o.owned === 'object') {
                 for (const k in o.owned) {
-                    const m = /^([pbnrkit]):(.+)$/.exec(k);
+                    const m = /^([pbnrkiqt]):(.+)$/.exec(k);
                     if (m && cosHas(cosTbl(m[1]), m[2])) COS.owned[k] = 1;
                 }
             }
@@ -12804,6 +13206,7 @@
             if (cosHas(KNIGHT_SKINS, o.knight) && COS.owned['n:' + o.knight]) COS.knight = o.knight;
             if (cosHas(KING_SKINS, o.king) && COS.owned['k:' + o.king]) COS.king = o.king;
             if (cosHas(BISHOP_SKINS, o.bishop) && COS.owned['i:' + o.bishop]) COS.bishop = o.bishop;
+            if (cosHas(QUEEN_SKINS, o.queen) && COS.owned['q:' + o.queen]) COS.queen = o.queen;
             if (cosHas(BOARD_SKINS, o.board) && COS.owned['b:' + o.board]) COS.board = o.board;
             if (o.tc && typeof o.tc === 'object') for (const id in THEME_SKINS) if (o.tc[id] === 1) { COS.tc[id] = 1; COS.owned['t:' + id] = 1; }   // unlocked by code
             if (cosHas(THEME_SKINS, o.theme) && COS.owned['t:' + o.theme]) COS.theme = o.theme;
@@ -12833,7 +13236,7 @@
         // Grants anything newly earned. Unlocks are permanent: rating dropping later does not take a skin back.
         function cosCheck(announce) {
             const s = cosStats(), fresh = [];
-            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['b', BOARD_SKINS, ' board'], ['t', THEME_SKINS, ' theme']].forEach(([pre, tbl, suf]) => {
+            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['q', QUEEN_SKINS, ' queen'], ['b', BOARD_SKINS, ' board'], ['t', THEME_SKINS, ' theme']].forEach(([pre, tbl, suf]) => {
                 for (const id in tbl) {
                     const key = pre + ':' + id;
                     if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; COS.newKeys[key] = 1; fresh.push(tbl[id].name + suf); }
@@ -12926,6 +13329,18 @@
             if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.bishop : ((COS.opp && COS.opp.i) || 'classic');
             return f.team === 1 ? COS.bishop : 'classic';
         }
+        function cosQueenIdForColor(col) {
+            const opp = (NET.room && COS.opp && COS.opp.q) || 'classic';
+            if (OTB.online) return col === OTB.myColor ? COS.queen : opp;
+            if (OTB.cpu) return col === OTB.myColor ? COS.queen : 'classic';
+            return col === 0 ? COS.queen : 'classic';
+        }
+        function cosFighterQueenId(f) {
+            if (OTB.active && OTB.fight && typeof OTB.p1c === 'number') return cosQueenIdForColor(f.team === 1 ? OTB.p1c : 1 - OTB.p1c);
+            if (NET.room && NET.inMatch) return (f.team - 1 === NET.slot) ? COS.queen : ((COS.opp && COS.opp.q) || 'classic');
+            return f.team === 1 ? COS.queen : 'classic';
+        }
+        const cosGambit = f => !!f && f.id === 'queen' && cosFighterQueenId(f) === 'gambit';
         const cosFischer = f => !!f && f.id === 'bishop' && cosFighterBishopId(f) === 'fischer';
         const cosMagnus = f => !!f && f.id === 'king' && cosFighterKingId(f) === 'magnus';
         const cosGotham = f => !!f && f.id === 'rook' && cosFighterRookId(f) === 'gotham';
@@ -12953,10 +13368,10 @@
 
         /* ---------- what the opponent sees of us ---------- */
         // Board skins are deliberately NOT sent: only the piece skin is shared with the opponent.
-        const cosPayload = () => ({ pb: COS.pieceBy, n: COS.knight, r: COS.rook, k: COS.king, i: COS.bishop });
+        const cosPayload = () => ({ pb: COS.pieceBy, n: COS.knight, r: COS.rook, k: COS.king, i: COS.bishop, q: COS.queen });
         function cosNetRecv(cs) {
             if (!cs || typeof cs !== 'object') return;
-            COS.opp = (cs.pb && typeof cs.pb === 'object') ? { pb: Object.fromEntries(Object.keys(COS.pieceBy).map(t => [t, cosHas(PIECE_SKINS, cs.pb[t]) ? cs.pb[t] : 'classic'])), n: cosHas(KNIGHT_SKINS, cs.n) ? cs.n : 'classic', r: cosHas(ROOK_SKINS, cs.r) ? cs.r : 'classic', k: cosHas(KING_SKINS, cs.k) ? cs.k : 'classic', i: cosHas(BISHOP_SKINS, cs.i) ? cs.i : 'classic' } : null;
+            COS.opp = (cs.pb && typeof cs.pb === 'object') ? { pb: Object.fromEntries(Object.keys(COS.pieceBy).map(t => [t, cosHas(PIECE_SKINS, cs.pb[t]) ? cs.pb[t] : 'classic'])), n: cosHas(KNIGHT_SKINS, cs.n) ? cs.n : 'classic', r: cosHas(ROOK_SKINS, cs.r) ? cs.r : 'classic', k: cosHas(KING_SKINS, cs.k) ? cs.k : 'classic', i: cosHas(BISHOP_SKINS, cs.i) ? cs.i : 'classic', q: cosHas(QUEEN_SKINS, cs.q) ? cs.q : 'classic' } : null;
         }
         function cosNetSend() { if (NET.room) netSend({ t: 'cos', cs: cosPayload() }); }
 
@@ -12964,10 +13379,11 @@
         function cosSelect(kind, id) {
             const tbl = cosTbl(kind);
             if (!cosHas(tbl, id) || !COS.owned[kind + ':' + id]) return;
-            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else if (kind === 't') COS.theme = id; else COS.board = id;
+            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else if (kind === 'q') COS.queen = id; else if (kind === 't') COS.theme = id; else COS.board = id;
             if (kind === 'p' && lkType === 'rook') COS.rook = 'classic';
             if (kind === 'p' && lkType === 'king') COS.king = 'classic';        // a regular skin replaces the Magnus king
             if (kind === 'p' && lkType === 'knight') COS.knight = 'classic';   // a regular skin replaces the alien knight
+            if (kind === 'p' && lkType === 'queen') COS.queen = 'classic';     // a regular skin replaces the Queen's Gambit queen
             if (kind === 'p' && lkType === 'bishop') COS.bishop = 'classic';   // a regular skin replaces the Fischer bishop
             COS.pick = kind + ':' + id;
             cosSave();
@@ -12984,14 +13400,16 @@
 
         function cosCardHtml(kind, id, sk, s) {
             const owned = !!COS.owned[kind + ':' + id];
-            const on = kind === 'p' ? (COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer'))
-                : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : (kind === 't' ? COS.theme === id : COS.board === id)))));
+            const on = kind === 'p' ? (COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer') && !(lkType === 'queen' && COS.queen === 'gambit'))
+                : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : (kind === 'q' ? COS.queen === id : (kind === 't' ? COS.theme === id : COS.board === id))))));
             let prev;
             if (kind === 'p') {
                 const col = sk.fill === 'prism' ? '#ffd1f4' : (sk.fill || '#e0f2fe'), glow = sk.glow === 'prism' ? '#f0abfc' : (sk.glow || '#38bdf8');
                 prev = `<div class="lk-prev${sk.fill === 'prism' ? ' lk-prism' : ''}" style="color:${col};text-shadow:0 0 12px ${glow}">${lkGlyph()}</div>`;
             } else if (kind === 'r') {
                 prev = `<div class="lk-prev lk-gotham">\u265C\uFE0E<b>??</b></div>`;
+            } else if (kind === 'q') {
+                prev = `<div class="lk-prev lk-gambit">\u265B\uFE0E<i>\u265F\uFE0E</i><i>\u265F\uFE0E</i></div>`;
             } else if (kind === 'i') {
                 prev = `<div class="lk-prev lk-fischer">\u265D\uFE0E<b>1972</b></div>`;
             } else if (kind === 'k') {
@@ -13008,7 +13426,7 @@
             let need = cosNeedText(sk.need);
             if (!owned && sk.need) need += ' (' + Math.min(cosProg(sk.need, s), sk.need.n) + '/' + sk.need.n + ')';
             return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.newKeys[kind + ':' + id] ? (COS.newKeys[kind + ':' + id] === 1 ? ' lk-new lk-new-anim' : ' lk-new') : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
-                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : (sk.desc || need)) : 'Locked: ' + need}</span></button>`;
+                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i' || kind === 'q') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : (sk.desc || need)) : 'Locked: ' + need}</span></button>`;
         }
 
         function cosLockerRender() {
@@ -13022,7 +13440,8 @@
                 (lkType === 'knight' ? cosCardHtml('n', 'alien', KNIGHT_SKINS.alien, s) : '') +
                 (lkType === 'rook' ? cosCardHtml('r', 'gotham', ROOK_SKINS.gotham, s) : '') +
                 (lkType === 'king' ? cosCardHtml('k', 'magnus', KING_SKINS.magnus, s) : '') +
-                (lkType === 'bishop' ? cosCardHtml('i', 'fischer', BISHOP_SKINS.fischer, s) : '');
+                (lkType === 'bishop' ? cosCardHtml('i', 'fischer', BISHOP_SKINS.fischer, s) : '') +
+                (lkType === 'queen' ? cosCardHtml('q', 'gambit', QUEEN_SKINS.gambit, s) : '');
             gb.innerHTML = Object.keys(BOARD_SKINS).map(id => cosCardHtml('b', id, BOARD_SKINS[id], s)).join('');
             if (gt2) gt2.innerHTML = Object.keys(THEME_SKINS).map(id => cosCardHtml('t', id, THEME_SKINS[id], s)).join('');
             nEl('locker-stats').textContent = 'Daily clears ' + s.daily + '  |  Streak ' + s.streak + '  |  Rating ' + s.elo + '  |  Online wins ' + s.wins;
@@ -13212,7 +13631,7 @@
                     cosToast('UNLOCKED: CHESS COLOSSEUM', 5200);
                     return;
                 }
-                if (cheatBuf.endsWith('chess.com theme') || cheatBuf.endsWith('chess.comtheme')) {
+                if (cheatBuf.endsWith('chess.com') || cheatBuf.endsWith('chess.com theme') || cheatBuf.endsWith('chess.comtheme')) {
                     cheatBuf = '';
                     COS.tc.chesscom = 1;
                     if (COS.owned['t:chesscom']) { cosToast('CHESS.COM THEME ALREADY UNLOCKED', 2600); cosSave(); return; }
@@ -13238,6 +13657,15 @@
                     cosSave();
                     cosLockerRender();
                     cosToast('UNLOCKED: MAGNUS KING. EQUIP IN LOCKER', 5200);
+                    return;
+                }
+                if (cheatBuf.endsWith('harmon')) {
+                    cheatBuf = '';
+                    if (COS.owned['q:gambit']) { cosToast("QUEEN'S GAMBIT ALREADY UNLOCKED", 2600); return; }
+                    COS.owned['q:gambit'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast("UNLOCKED: QUEEN'S GAMBIT QUEEN. EQUIP IN LOCKER", 5200);
                     return;
                 }
                 if (cheatBuf.endsWith('fischer')) {
