@@ -1148,6 +1148,15 @@
         #vfx-stage.show .vfx-kick, #vfx-stage.show .vfx-main, #vfx-stage.show .vfx-line { opacity: 1; transform: none; }
         .vfx-skip { position: absolute; right: 14px; bottom: calc(11vh + 8px); font-family: 'Press Start 2P', monospace; font-size: 8px; color: #fff; opacity: .45; pointer-events: none; text-shadow: 1px 1px 0 #000; }
         @media (prefers-reduced-motion: reduce) { #vfx-stage { display: none !important; } }
+
+        /* ===== PERFORMANCE MODE (body.perf): drops the expensive effects, keeps the look ===== */
+        body.perf #scanline-overlay { display: none; }
+        body.perf .glass, body.perf #locker-popup { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+        body.perf .os-board::after { display: none; }
+        body.perf .lobby .daily-wrap, body.perf .lobby #fighter-info { filter: none !important; }
+        body.perf .fi-piece, body.perf .fi-shadow, body.perf .os-float, body.perf .dp, body.perf .dp .dglyph, body.perf .dp-vs,
+        body.perf .oe-conf i, body.perf .os-hl.mate, body.perf .lk-prism { animation: none !important; }
+        body.perf .oe-conf { display: none; }
     </style>
 </head>
 <body>
@@ -1204,6 +1213,11 @@
                 <span>CRT SCANLINES</span>
                 <button type="button" id="btn-scan" class="pixel-btn glass w-20 py-1.5 text-center text-amber-300 border-amber-400/50 hover:bg-slate-800 transition">ON</button>
             </div>
+            <div class="flex items-center justify-between gap-3">
+                <span>PERFORMANCE MODE</span>
+                <button type="button" id="btn-perf" class="pixel-btn glass w-20 py-1.5 text-center text-slate-400 border-white/20 hover:bg-slate-800 transition">OFF</button>
+            </div>
+            <div class="text-slate-400 -mt-1" style="font-size:8px;line-height:1.5">LAGGY? THIS LOWERS RESOLUTION AND TURNS OFF GLOW, BLUR, SCANLINES AND IDLE ANIMATIONS.</div>
             <div class="flex items-center justify-between gap-3">
                 <span>KEY BINDINGS</span>
                 <button type="button" id="btn-rebind" class="pixel-btn glass w-20 py-1.5 text-center text-amber-300 border-amber-400/50 hover:bg-slate-800 transition">REBIND</button>
@@ -2521,7 +2535,7 @@
             if (loadingSettings) return;
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify({
-                    sfx: !isMuted, music: Music.isOn(), gridOn: pixelFilterOn, crt: scanlinesOn,
+                    sfx: !isMuted, music: Music.isOn(), gridOn: pixelFilterOn, crt: scanlinesOn, perf: perfMode,
                     mode, difficulty, teamMode, randP2: randomP2, p1: p1Pick, p2: p2Pick, p3: p3Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf
                 }));
             } catch (err) { /* storage blocked: settings just won't persist */ }
@@ -2556,6 +2570,7 @@
                 setRandomStage(randomStage);
                 if (savedSettings.gridOn === true && !pixelFilterOn) togglePixelFilter();
                 if (savedSettings.crt === false && scanlinesOn) toggleScanlines();
+                if (savedSettings.perf === true && !perfMode) togglePerf();
                 if (savedSettings.sfx === false && !isMuted) toggleMute();
                 if (savedSettings.music === false && Music.isOn()) toggleMusic();
                 renderLobby();
@@ -2876,7 +2891,7 @@
                 desc: 'Heavy armor and high knockback weight. Special: Fortress Dash that charges horizontally through projectiles and launches foes.'
             },
             bishop: {
-                id: 'bishop', name: 'BISHOP', icon: '♝', color: '#facc15',
+                id: 'bishop', name: 'BISHOP', icon: '♝', color: '#60a5fa',
                 speed: 7.2, jump: 14.8, weight: 0.9, power: 1.0,
                 stats: { Speed: 68, Power: 74, Weight: 52, Recovery: 84 },
                 specName: 'X Strike',
@@ -3149,6 +3164,37 @@
         const offCtx = offCanvas.getContext('2d');
         let pixelFilterOn = false;   // off by default
         let scanlinesOn = true;
+        let perfMode = false;     // performance mode: lower canvas resolution, no shadow blur, fewer particles, no idle animations
+
+        // Canvas shadowBlur is one of the slowest 2D operations. In performance mode every blur is forced to 0
+        // (a zero-blur, zero-offset shadow is skipped by the browser). Patched once on the prototype so every canvas is covered.
+        (function () {
+            const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+            if (!d || !d.set) return;
+            Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', {
+                configurable: true, enumerable: d.enumerable,
+                get() { return d.get.call(this); },
+                set(v) { d.set.call(this, perfMode ? 0 : v); }
+            });
+        })();
+
+        // Pixel density to draw the canvas at: native normally; 1x (and never above ~2MP) in performance mode
+        function canvasScale(cw, ch) {
+            const dpr = window.devicePixelRatio || 1;
+            if (!perfMode) return dpr;
+            return Math.min(1, Math.sqrt(1920 * 1080 / Math.max(1, cw * ch)));
+        }
+
+        function togglePerf() {
+            perfMode = !perfMode;
+            document.body.classList.toggle('perf', perfMode);
+            const btn = document.getElementById('btn-perf');
+            btn.textContent = perfMode ? 'ON' : 'OFF';
+            btn.className = perfMode
+                ? 'pixel-btn glass w-20 py-1.5 text-center text-emerald-300 border-emerald-400/50 hover:bg-slate-800 transition'
+                : 'pixel-btn glass w-20 py-1.5 text-center text-slate-400 border-white/20 hover:bg-slate-800 transition';
+            playSfx('click');
+        }
 
         function togglePixelFilter() {
             pixelFilterOn = !pixelFilterOn;
@@ -3577,6 +3623,7 @@
             document.getElementById('btn-music').addEventListener('click', () => { toggleMusic(); saveSettings(); });
             document.getElementById('btn-pixel').addEventListener('click', () => { togglePixelFilter(); saveSettings(); });
             document.getElementById('btn-scan').addEventListener('click', () => { toggleScanlines(); saveSettings(); });
+            document.getElementById('btn-perf').addEventListener('click', () => { togglePerf(); saveSettings(); });
             document.getElementById('btn-settings').addEventListener('click', toggleSettings);
             document.getElementById('btn-close-settings').addEventListener('click', toggleSettings);
             document.getElementById('btn-controls').addEventListener('click', toggleControls);
@@ -4017,7 +4064,7 @@
                 y: f.y + f.h,
                 h: f.h,
                 icon: f.def.icon,
-                color: cosGotham(f) ? '#38bdf8' : f.def.color,
+                color: cosGotham(f) ? '#38bdf8' : cosTint(f.def.color, cosAtkHue(f)),
                 facing: f.facing,
                 scaleX: f.scaleX,
                 scaleY: f.scaleY,
@@ -4058,13 +4105,13 @@
             if (f.id === 'pawn') {
                 f.vx = f.facing * (f.promoted ? 16.5 : 14);
                 f.vy = -5.5;
-                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, f.promoted ? '#facc15' : '#34d399', 14);
+                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, cosTint(f.promoted ? '#facc15' : '#34d399', cosAtkHue(f)), 14);
             } else if (isKnightSlam) {
                 f.knightSlamPhase = 1;
                 f.vx = f.facing * 14.5;
                 f.vy = -14.5 * JUMP_SCALE;
                 f.jumpsLeft = Math.max(f.jumpsLeft, 1);
-                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#a78bfa', 16);
+                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, cosTint('#a78bfa', cosAtkHue(f)), 16);
                 spawnDashAfterimage(f);
             } else if (isRookDash) {
                 f.dashTimer = 18;
@@ -4073,7 +4120,7 @@
                 f.invuln = Math.max(f.invuln, 18);
                 f.scaleX = 1.36;
                 f.scaleY = 0.72;
-                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, cosGotham(f) ? '#38bdf8' : '#fb923c', 22);
+                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, cosGotham(f) ? '#38bdf8' : cosTint('#fb923c', cosAtkHue(f)), 22);
                 spawnDashAfterimage(f);
             } else if (f.id === 'bishop') {
                 const cx = f.x + f.w / 2;
@@ -4095,20 +4142,20 @@
                         life: 38
                     });
                 });
-                spawnBurst(cx, cy, '#fde047', 16);
+                spawnBurst(cx, cy, cosTint('#fde047', cosAtkHue(f)), 16);
             } else if (f.id === 'queen') {
                 // Royal Crescent burst around Queen with strong knockback
                 const cx = f.x + f.w / 2;
                 const cy = f.y + f.h / 2;
                 f.vx = f.facing * 9.5;
                 f.vy = -6.5;
-                spawnBurst(cx, cy, '#f472b6', 24);
-                spawnBurst(cx, cy, '#fbcfe8', 12);
+                spawnBurst(cx, cy, cosTint('#f472b6', cosAtkHue(f)), 24);
+                spawnBurst(cx, cy, cosTint('#fbcfe8', cosAtkHue(f)), 12);
             } else if (f.id === 'king') {
                 // Sovereign Decree shockwave pushing nearby opponents back
                 const cx = f.x + f.w / 2;
                 const cy = f.y + f.h / 2;
-                spawnBurst(cx, cy, '#38bdf8', 24);
+                spawnBurst(cx, cy, cosTint('#38bdf8', cosAtkHue(f)), 24);
                 projectiles.forEach(p => {
                     if (p.owner !== f.player && Math.hypot(p.x - cx, p.y - cy) < 150) {
                         p.owner = f.player; p.vx *= -1.3; p.vy *= -1.1; p.color = '#38bdf8';
@@ -4190,7 +4237,7 @@
             hitstop = isHeavy ? 6 : 3;
             shakeMag = isHeavy ? 14 : 6;
             playSfx(isHeavy ? 'smash' : 'hit');
-            spawnBurst(target.x + target.w / 2, target.y + target.h / 2, isHeavy ? (attacker && cosGotham(attacker) ? '#38bdf8' : '#fb923c') : '#fff', isHeavy ? 20 : 10);
+            spawnBurst(target.x + target.w / 2, target.y + target.h / 2, isHeavy ? (attacker && cosGotham(attacker) ? '#38bdf8' : cosTint('#fb923c', cosAtkHue(attacker))) : '#fff', isHeavy ? 20 : 10);
             spawnFloatingText(
                 target.x + target.w / 2,
                 target.y - 10,
@@ -5415,7 +5462,7 @@
                         y: f.y + Math.random() * f.h,
                         vx: -f.facing * (8 + Math.random() * 6),
                         vy: (Math.random() - 0.5) * 1.5,
-                        color: cosGotham(f) ? '#38bdf8' : '#fb923c',
+                        color: cosGotham(f) ? '#38bdf8' : cosTint('#fb923c', cosAtkHue(f)),
                         life: 10,
                         size: 16 + Math.random() * 14
                     });
@@ -5656,7 +5703,7 @@
                         y: p.y - p.vy * 0.4,
                         vx: (Math.random() - 0.5) * 1.6,
                         vy: (Math.random() - 0.5) * 1.6,
-                        color: p.color !== '#facc15' ? (p.life % 4 === 0 ? '#ffffff' : p.color) : (p.life % 4 === 0 ? '#fef08a' : '#facc15'),
+                        color: cosTint(p.color !== '#facc15' ? (p.life % 4 === 0 ? '#ffffff' : p.color) : (p.life % 4 === 0 ? '#fef08a' : '#facc15'), cosAtkHue(fighters.find(f => f.player === p.owner))),
                         life: 9,
                         size: 4
                     });
@@ -5667,7 +5714,7 @@
                     const attacker = fighters.find(f => f.player === p.owner);
                     const mag = Math.hypot(p.vx, p.vy) || 1;
                     applyHit(attacker, target, p.dmg, 8.8, p.vx / mag, (p.vy / mag) * 0.65 - 0.35, true);
-                    spawnBurst(p.x, p.y, '#fef08a', 12);
+                    spawnBurst(p.x, p.y, cosTint('#fef08a', cosAtkHue(attacker)), 12);
                     return false;
                 }
                 return p.life > 0 && p.x > -70 && p.x < WORLD_W + 70 && p.y > -70 && p.y < WORLD_H + 70;
@@ -5689,6 +5736,7 @@
                 pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.12; pt.life--;
                 return pt.life > 0;
             });
+            if (perfMode && particles.length > 60) particles.splice(0, particles.length - 60);   // keep only the newest
 
             updateHudDynamic();
         }
@@ -7450,6 +7498,56 @@
             c.restore();
         }
 
+        /* ---------- regular-skin attack recolour (visual only) ---------- */
+        // Hue each regular skin paints its attacks. Stock effects keep their lightness, so white cores stay bright.
+        const ATK_HUE = { ember: 6, glacier: 190, jade: 135, gilt: 46, amethyst: 285 };
+        function cosAtkHue(f) {
+            if (!f || f.promoted || cosAlien(f) || cosGotham(f) || cosMagnus(f) || cosFischer(f)) return null;
+            const sk = cosFighterSkin(f);
+            if (!sk) return null;
+            if (sk.glow === 'prism') return (performance.now() / 6) % 360;
+            const id = Object.keys(PIECE_SKINS).find(k => PIECE_SKINS[k] === sk);
+            return id in ATK_HUE ? ATK_HUE[id] : null;
+        }
+        function cosTint(col, hue) {
+            if (hue === null || typeof col !== 'string') return col;
+            let r, g, b, a = 1, m;
+            if ((m = /^#([0-9a-f]{3,8})$/i.exec(col))) {
+                let h = m[1];
+                if (h.length < 6) h = h.split('').map(ch => ch + ch).join('');
+                r = parseInt(h.slice(0, 2), 16); g = parseInt(h.slice(2, 4), 16); b = parseInt(h.slice(4, 6), 16);
+                if (h.length === 8) a = parseInt(h.slice(6, 8), 16) / 255;
+            } else if ((m = /^rgba?\(([^)]+)\)$/i.exec(col))) {
+                [r, g, b, a = 1] = m[1].split(',').map(Number);
+            } else return col;
+            const max = Math.max(r, g, b) / 255, min = Math.min(r, g, b) / 255;
+            const l = (max + min) / 2, d = max - min;
+            const sat = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+            if (sat < 0.25) return col;   // whites, greys and dark outlines stay as they are
+            return 'hsla(' + hue.toFixed(0) + ',' + Math.round(Math.max(sat, 0.85) * 100) + '%,' + Math.round(l * 100) + '%,' + a + ')';
+        }
+        // Canvas context that recolours everything drawn through it
+        function cosTintCtx(c, hue) {
+            if (hue === null) return c;
+            return new Proxy(c, {
+                get(t, k) {
+                    const v = t[k];
+                    if (typeof v !== 'function') return v;
+                    if (k === 'createLinearGradient' || k === 'createRadialGradient') return (...args) => {
+                        const g = v.apply(t, args);
+                        const add = g.addColorStop.bind(g);
+                        g.addColorStop = (o, col) => add(o, cosTint(col, hue));
+                        return g;
+                    };
+                    return v.bind(t);
+                },
+                set(t, k, v) {
+                    t[k] = (k === 'fillStyle' || k === 'strokeStyle' || k === 'shadowColor') ? cosTint(v, hue) : v;
+                    return true;
+                }
+            });
+        }
+
         function drawPieceAttackAnimation(c, f, cx, cy) {
             const st = getAtkFx(f);
             const active = f.attackTimer > 0;
@@ -7535,6 +7633,7 @@
                 st.fx.push({ type: 'ground', x: cx, y: cy + f.h / 2, age: 0, life: alien ? 34 : 26, rx: alien ? 150 : 125, w: 9, big: true, alien: alien, col: alien ? '#4ade80' : '#a78bfa', light: alien ? '#dcfce7' : '#ede9fe' });
             }
 
+            c = cosTintCtx(c, cosAtkHue(f));   // regular skins: same animation, skin colours
             c.save();
             fxDrawLingering(c, st);
 
@@ -9491,7 +9590,7 @@
                 glyph.textContent = OTB_GLYPH[VFX.ch.toLowerCase()] + '\uFE0E';
                 glyph.style.color = (cs && cs.color) || (white ? '#fff4d6' : '#15100b');
                 glyph.style.textShadow = [[o, o], [-o, -o], [o, -o], [-o, o]].map(p => p[0] + 'px ' + p[1] + 'px 0 ' + edge).join(',') + ',0 ' + (F * 0.05).toFixed(1) + 'px 0 rgba(0,0,0,.35)';
-                hero.style.filter = 'drop-shadow(0 0 ' + (F * 0.1).toFixed(1) + 'px ' + vfxRgba(VFX.pal.a, 0.75) + ')';
+                hero.style.filter = perfMode ? 'none' : 'drop-shadow(0 0 ' + (F * 0.1).toFixed(1) + 'px ' + vfxRgba(VFX.pal.a, 0.75) + ')';
                 if (pe) { pe.style.visibility = 'hidden'; VFX.hidEl = pe; }
                 vfxSetupStage('otb', (white ? 'WHITE ' : 'BLACK ') + OTB_FIGHTER[VFX.ch.toLowerCase()].toUpperCase());
                 vfxArm(tok);
@@ -9569,7 +9668,7 @@
         // OTB mode: CSS camera on the board screen + a hero clone of the winning piece + two fx canvases
         function vfxFrameOtb(e, pose, S) {
             const k = VFX.k, P0 = VFX.P0, C = VFX.C, F = VFX.F, t = VFX.tp;
-            const vw = window.innerWidth, vh = window.innerHeight, dpr = window.devicePixelRatio || 1;
+            const vw = window.innerWidth, vh = window.innerHeight, dpr = canvasScale(vw, vh);
             const push = 0.25 * vfxIO(vfxSeg(t, 0, 2.6)), sh = VFX.shake;
             const jx = (Math.random() - 0.5) * sh, jy = (Math.random() - 0.5) * sh;
             const sway = { x: Math.sin(e * 0.0013) * vw * 0.01, y: Math.cos(e * 0.0011) * vh * 0.007 };
@@ -9691,7 +9790,7 @@
             drawStageFront(c, st);
             drawColoTwistDark(c, st);
 
-            afterimages.forEach(img => {
+            (perfMode ? [] : afterimages).forEach(img => {
                 const alpha = (img.life / img.maxLife) * 0.55;
                 c.save();
                 c.globalAlpha = Math.max(0, alpha);
@@ -9870,7 +9969,9 @@
 
             vfxDrawFront(c);   // victory cinematic: sparks / shockwaves in front of the winner
 
+            const shotCtx = c;
             projectiles.forEach(p => {
+                const c = cosTintCtx(shotCtx, cosAtkHue(fighters.find(f => f.player === p.owner)));
                 if (p.kind === 'bishop-x') {
                     c.save();
                     c.translate(p.x, p.y);
@@ -9997,7 +10098,7 @@
                 ctx.clearRect(0, 0, cw, ch);
                 ctx.drawImage(offCanvas, 0, 0, cw, lh * pxScale);
             } else {
-                const dpr = window.devicePixelRatio || 1;
+                const dpr = canvasScale(cw, ch);
                 if (canvas.width !== Math.round(cw * dpr) || canvas.height !== Math.round(ch * dpr)) {
                     canvas.width = Math.round(cw * dpr); canvas.height = Math.round(ch * dpr);
                 }
