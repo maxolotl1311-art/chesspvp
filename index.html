@@ -3722,6 +3722,7 @@
                 invuln: 0,
                 shielding: false,
                 shieldEnergy: 100,
+                shieldCd: 0, wasShielding: false,   // block cooldown
                 shieldVis: 0, shieldR: 0, shieldHit: 0, shieldHitAng: 0, shieldSpin: 0,   // visuals only
                 parryWindow: 0,
                 attackTimer: 0,
@@ -3952,7 +3953,7 @@
                 if (p1.ledgeGrabbed) ledgeRecover(p1, 'hop');
                 trySpecial(p1);
             }
-            if (code === 'KeyH' && p1.hitstun <= 0 && p1.shieldEnergy > 5 && !p1.shielding) {
+            if (code === 'KeyH' && p1.hitstun <= 0 && p1.shieldEnergy > 5 && !p1.shielding && !(p1.shieldCd > 0)) {
                 p1.parryWindow = 8;
             }
 
@@ -3977,7 +3978,7 @@
                     if (p2.ledgeGrabbed) ledgeRecover(p2, 'hop');
                     trySpecial(p2);
                 }
-                if ((code === 'Semicolon' || code === 'Numpad3') && p2.hitstun <= 0 && p2.shieldEnergy > 5 && !p2.shielding) {
+                if ((code === 'Semicolon' || code === 'Numpad3') && p2.hitstun <= 0 && p2.shieldEnergy > 5 && !p2.shielding && !(p2.shieldCd > 0)) {
                     p2.parryWindow = 8;
                 }
             }
@@ -4187,6 +4188,7 @@
            ===================================================================== */
         // Global damage tuning: 1.0 = original values. Lower = percent climbs slower for every attack.
         const DAMAGE_SCALE = 0.28;
+        const BLOCK_COOLDOWN = 60;   // frames before you can block again (60 = 1 second)
 
         const ALIEN_BLOCK_TXT = ['MY GAMBIT!', 'MY LEGACY!', 'MY PRECIOUS!'];
         const MAGNUS_BLOCK_TXT = ['EASY.', 'ZZZ...', '2882', 'TOO EASY', 'WINNING'];
@@ -4217,8 +4219,8 @@
                 target.shieldHitAng = Math.atan2(-dirY, -dirX);
                 const bk = cosBlockStyle(target, isParry);
                 spawnBurst(target.x + target.w / 2, target.y + target.h / 2, bk.burst, isParry ? 14 : 8);
-                spawnFloatingText(target.x + target.w / 2, target.y - 12, bk.txt, bk.col, bk.outline);
-                if (isParry) {
+                if (!cosGambit(target)) spawnFloatingText(target.x + target.w / 2, target.y - 12, bk.txt, bk.col, bk.outline);
+                if (isParry && !cosGambit(target)) {
                     spawnFloatingText(target.x + target.w / 2, target.y - 30, 'GREAT', '#22c55e', cosMagnus(target) ? MAGNUS_OUTLINE : null);
                 }
                 return;
@@ -5104,7 +5106,7 @@
                 f.facing = (f.team === 1) ? 1 : -1;
                 f.shieldEnergy = 100; f.specialCd = 0; f.promoted = false; f.hitsLanded = 0;
                 f.checkmateAnnounced = false; f.checkAnnounced = false; f.lastHitBy = null;
-                f.attackTimer = 0; f.attackType = ''; f.attackHit = false; f.shielding = false; f.ledgeGrabbed = false;
+                f.attackTimer = 0; f.attackType = ''; f.attackHit = false; f.shielding = false; f.shieldCd = 0; f.wasShielding = false; f.ledgeGrabbed = false;
                 f.dropTimer = 0; f.dashTimer = 0; f.knightSlamPhase = 0; f.lean = 0; f.scaleX = 1; f.scaleY = 1;
                 const fxs = getAtkFx(f);
                 fxs.fx.length = 0; fxs.trail.length = 0; fxs.trailKind = ''; fxs.lastTimer = 0;
@@ -5403,7 +5405,7 @@
 
             // Player 1 movement
             if (p1.hitstun <= 0) {
-                p1.shielding = !!keys['KeyH'] && p1.shieldEnergy > 5 && !p1.ledgeGrabbed;
+                p1.shielding = !!keys['KeyH'] && p1.shieldEnergy > 5 && !p1.ledgeGrabbed && !(p1.shieldCd > 0);
                 if (!p1.shielding && p1.dashTimer <= 0 && !p1.ledgeGrabbed) {
                     const promoMult = (p1.promoted ? 1.2 : 1.0) * dailyMul('spd');
                     const accel = (p1.grounded ? 1.35 : 0.92) * promoMult;
@@ -5430,7 +5432,7 @@
             // Player 2 or Bot movement
             if (mode === 'pvp') {
                 if (p2.hitstun <= 0) {
-                    p2.shielding = (!!keys['Semicolon'] || !!keys['Numpad3']) && p2.shieldEnergy > 5 && !p2.ledgeGrabbed;
+                    p2.shielding = (!!keys['Semicolon'] || !!keys['Numpad3']) && p2.shieldEnergy > 5 && !p2.ledgeGrabbed && !(p2.shieldCd > 0);
                     if (!p2.shielding && p2.dashTimer <= 0 && !p2.ledgeGrabbed) {
                         const promoMult = p2.promoted ? 1.2 : 1.0;
                         const accel = (p2.grounded ? 1.35 : 0.92) * promoMult;
@@ -5475,7 +5477,7 @@
                 if (f.respawnTimer > 0) {
                     f.respawnTimer--;
                     f.vx = 0; f.vy = 0;
-                    f.shielding = false; f.parryWindow = 0; f.jumpBuffer = 0;
+                    f.shielding = false; f.parryWindow = 0; f.jumpBuffer = 0; f.shieldCd = 0; f.wasShielding = false;
                     if (f.respawnTimer === 0) {
                         const rx = f.x + f.w / 2, ry = f.y + f.h / 2;
                         spawnBurst(rx, ry, f.team === 1 ? '#38bdf8' : '#fb7185', 26);
@@ -5493,6 +5495,10 @@
                 if (f.specialCd > 0) f.specialCd--;
                 if (f.ledgeCooldown > 0) f.ledgeCooldown--;
                 if (f.parryWindow > 0) f.parryWindow--;
+                // block cooldown: starts when a block ends (BLOCK_COOLDOWN frames)
+                if (f.shieldCd > 0) { f.shieldCd--; f.shielding = false; f.parryWindow = 0; }
+                else if (f.wasShielding && !f.shielding) f.shieldCd = BLOCK_COOLDOWN;
+                f.wasShielding = f.shielding;
                 if (f.jumpBuffer > 0) f.jumpBuffer--;
                 if (f.turnaroundCooldown > 0) f.turnaroundCooldown--;
                 if (f.shielding) f.shieldEnergy = Math.max(0, f.shieldEnergy - 0.55);
@@ -5836,7 +5842,7 @@
                 const sp = document.getElementById(`hud-p${n}-spec`);
                 sp.textContent = f.specialCd > 0 ? `SP ${Math.ceil(f.specialCd / 60)}S` : 'SP READY';
                 sp.style.opacity = f.specialCd > 0 ? '0.55' : '1';
-                document.getElementById(`hud-p${n}-shd`).textContent = `SHD ${Math.round(f.shieldEnergy)}%`;
+                document.getElementById(`hud-p${n}-shd`).textContent = f.shieldCd > 0 ? 'SHD WAIT' : `SHD ${Math.round(f.shieldEnergy)}%`;
                 const promoEl = document.getElementById(`hud-p${n}-promo`);
                 if (promoEl) promoEl.classList.toggle('hidden', !f.promoted);
                 if (f.out) dmgEl.textContent = 'OUT';
@@ -6511,7 +6517,7 @@
             if (hit > 0.05) {
                 const hx = Math.cos(ha) * r * 0.9, hy = Math.sin(ha) * r * 0.9;
                 c.globalAlpha = alpha * hit * 0.8; c.lineWidth = 2.5; c.strokeStyle = '#ffffff';
-                c.beginPath(); c.arc(hx, hy, r * 0.5 * (1.2 - hit), 0, FX_TAU); c.stroke();
+                c.beginPath(); c.arc(hx, hy, r * 0.5 * Math.max(0, 1.2 - hit), 0, FX_TAU); c.stroke();
             }
             // parry: double red/white shock rings racing outward
             if (parry) {
@@ -11176,7 +11182,7 @@
                 st = ids[Math.floor(Math.random() * ids.length)];
             }
             const eff = Math.max(NET.rtt, NET.rttPeak * 0.85);   // plan for jitter, not just the average
-            const D = Math.max(8, Math.min(22, Math.ceil((eff / 2 + 60) / (1000 / 60)) + 2));
+            const D = Math.max(5, Math.min(22, Math.ceil((eff / 2 + 20) / (1000 / 60)) + 2));   // input delay in frames
             const cfg = { kind, f0: p1Pick, f1: p2Pick, st, bo: bestOf, D, seed: (Math.random() * 4294967296) >>> 0 };
             if (extra) Object.assign(cfg, extra);
             netSend({ t: 'go', cfg });
