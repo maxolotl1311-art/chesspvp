@@ -480,6 +480,7 @@
         .fi-name { animation-delay: .05s; }
         .fi-spec { animation-delay: .1s; }
         .fi-desc { animation-delay: .15s; }
+        .lobby .fi-spec.fi-super { background: var(--paper); color: #000; }
         .fi-piece { animation: lb-bob 3.4s ease-in-out infinite; }
         .fi-glyph { display: inline-block; transform-origin: 50% 100%; animation: lb-piece .7s var(--spring) backwards; }
         .fi-shadow { animation: lb-shadow 3.4s ease-in-out infinite; }
@@ -1402,6 +1403,12 @@
                                 <button type="button" id="bo-5" class="chip">5</button>
                             </div>
                         </div>
+                        <div class="row"><span class="lab">Supers</span>
+                            <div class="seg">
+                                <button type="button" id="sup-on" class="chip on">On</button>
+                                <button type="button" id="sup-off" class="chip">Off</button>
+                            </div>
+                        </div>
                         <div class="row"><span class="lab">Shuffle</span>
                             <div class="seg">
                                 <button type="button" id="rand-p2" class="chip">Random CPU</button>
@@ -1458,6 +1465,9 @@
                             </div>
                             <div class="row"><span class="lab">Map</span>
                                 <div class="seg"><button type="button" id="mp-rand-map" class="chip">Random map: OFF</button></div>
+                            </div>
+                            <div class="row"><span class="lab">Supers</span>
+                                <div class="seg"><button type="button" id="mp-supers" class="chip on">Supers: ON</button></div>
                             </div>
                             <div class="row"><span class="lab">Game</span>
                                 <div class="seg">
@@ -2571,7 +2581,7 @@
             try {
                 localStorage.setItem(SETTINGS_KEY, JSON.stringify({
                     sfx: !isMuted, music: Music.isOn(), gridOn: pixelFilterOn, crt: scanlinesOn, perf: perfMode,
-                    mode, difficulty, teamMode, randP2: randomP2, p1: p1Pick, p2: p2Pick, p3: p3Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf
+                    mode, difficulty, teamMode, randP2: randomP2, p1: p1Pick, p2: p2Pick, p3: p3Pick, stage: lobbyStage || stageId, randMap: randomStage, bestOf, supers: superOn
                 }));
             } catch (err) { /* storage blocked: settings just won't persist */ }
         }
@@ -2590,6 +2600,7 @@
             if ([1, 3, 5].includes(savedSettings.bestOf)) bestOf = savedSettings.bestOf;
             randomP2 = savedSettings.randP2 === true;
             randomStage = savedSettings.randMap === true;
+            superOn = savedSettings.supers !== false;
         }
 
         // Runs once after the page is built: pushes the loaded values into the UI without click sounds
@@ -2603,6 +2614,7 @@
                 setBestOf(bestOf);
                 setRandomP2(randomP2);
                 setRandomStage(randomStage);
+                setSupers(superOn);
                 if (savedSettings.gridOn === true && !pixelFilterOn) togglePixelFilter();
                 if (savedSettings.crt === false && scanlinesOn) toggleScanlines();
                 if (savedSettings.perf === true && !perfMode) togglePerf();
@@ -2623,6 +2635,13 @@
             b.className = v
                 ? 'chip on'
                 : 'chip';
+        }
+
+        function setSupers(v) {
+            playSfx('click');
+            superOn = v;
+            document.getElementById('sup-on').className = v ? 'chip on' : 'chip';
+            document.getElementById('sup-off').className = v ? 'chip' : 'chip on';
         }
 
         function setRandomP2(v) {
@@ -2909,6 +2928,8 @@
                 speed: 7.4, jump: 14.5, weight: 1.0, power: 1.0,
                 stats: { Speed: 74, Power: 68, Weight: 66, Recovery: 72 },
                 specName: 'Vanguard Charge',
+                superName: 'Promotion March',
+                superDesc: 'A column of pawns marches across the board. It ends with a blast around you and promotes your pawn.',
                 desc: 'Quick footwork and steady combo pressure. Accumulates hits or KOs to trigger Pawn Promotion into a stronger piece with boosted stats. Special: Vanguard Charge thrust with forward momentum.'
             },
             knight: {
@@ -2916,6 +2937,8 @@
                 speed: 8.6, jump: 15.8, weight: 0.92, power: 0.98,
                 stats: { Speed: 94, Power: 70, Weight: 56, Recovery: 92 },
                 specName: 'L-Vault Slam',
+                superName: 'Knightmare',
+                superDesc: 'Dash forward. If you connect, leap around your foe in L-shaped strikes, then dive on them. A miss ends it.',
                 desc: 'Agile L-vault mobility and aerial punish tools. Special: L-Vault Slam that arcs in an L-path and slams downward on impact.'
             },
             rook: {
@@ -2923,6 +2946,8 @@
                 speed: 5.8, jump: 13.4, weight: 1.38, power: 1.28,
                 stats: { Speed: 44, Power: 96, Weight: 98, Recovery: 52 },
                 specName: 'Fortress Dash',
+                superName: 'Castle Crush',
+                superDesc: 'Two giant towers trap a foe and slam three times. It misses if they are near the edge of the stage.',
                 desc: 'Heavy armor and high knockback weight. Special: Fortress Dash that charges horizontally through projectiles and launches foes.'
             },
             bishop: {
@@ -2930,6 +2955,8 @@
                 speed: 7.2, jump: 14.8, weight: 0.9, power: 1.0,
                 stats: { Speed: 68, Power: 74, Weight: 52, Recovery: 84 },
                 specName: 'X Strike',
+                superName: 'Holy Diagonals',
+                superDesc: 'Volley after volley of crossing beams targets your foe. Each one warns before it strikes, and the last hits hardest.',
                 desc: 'Long-range diagonal control and fluid spacing. Special: X Strike that sends intersecting diagonal energy slashes.'
             },
             queen: {
@@ -2937,6 +2964,8 @@
                 speed: 8.5, jump: 15.4, weight: 0.86, power: 1.22,
                 stats: { Speed: 90, Power: 92, Weight: 48, Recovery: 94 },
                 specName: 'Royal Crescent',
+                superName: 'Royal Dominion',
+                superDesc: 'Rise and sweep beams in eight directions. Anyone touched is pinned, dragged to the center and blasted.',
                 desc: 'Versatile all-around mobility, high combo potential, and sweeping attacks. Special: Royal Crescent burst that cleaves around her with strong knockback.'
             },
             king: {
@@ -2944,6 +2973,8 @@
                 speed: 6.8, jump: 13.8, weight: 1.2, power: 1.18,
                 stats: { Speed: 58, Power: 88, Weight: 86, Recovery: 64 },
                 specName: 'Sovereign Decree',
+                superName: 'Checkmate',
+                superDesc: 'After a short windup, nearby foes are caged and struck three times. Get far away in time to escape it.',
                 desc: 'Deliberate royal presence with sturdy knockback resistance and counter pressure. Special: Sovereign Decree shockwave that pushes nearby opponents back and sets up follow-ups.'
             }
         };
@@ -3267,6 +3298,8 @@
         let paused = false;
         let randomP2 = false;
         let randomStage = false;
+        let superOn = true;   // offline rule; online uses the host's NET.sup
+        const supersOn = () => NET.room ? NET.sup : (DAILY.on || superOn);
         let lobbyStage = null;   // the stage picked in the lobby while a random map is in play
         let activeP2 = null;
         let teamMode = '1v1';        // '1v1' or '2v2' (local play only)
@@ -3447,6 +3480,8 @@
                         <div class="fi-name">${active.name}</div>
                         <div class="fi-spec">${active.specName}</div>
                         <p class="fi-desc">${active.desc}</p>
+                        <div class="fi-spec fi-super">super: ${active.superName}</div>
+                        <p class="fi-desc">${active.superDesc}</p>
                     </div>
                     <div class="fi-piece"><span class="fi-glyph">${active.icon}</span><span class="fi-shadow"></span></div>
                 `;
@@ -3688,6 +3723,7 @@
             document.getElementById('slot-p3').addEventListener('click', () => setPickSlot(3));
             document.getElementById('rand-p2').addEventListener('click', () => { setRandomP2(!randomP2); saveSettings(); });
             document.getElementById('rand-map').addEventListener('click', () => { setRandomStage(!randomStage); saveSettings(); });
+            ['on', 'off'].forEach(k => document.getElementById('sup-' + k).addEventListener('click', () => { setSupers(k === 'on'); saveSettings(); }));
             [1, 3, 5].forEach(n => document.getElementById('bo-' + n).addEventListener('click', () => { setBestOf(n); saveSettings(); }));
 
             document.getElementById('fight-btn').addEventListener('click', startMatch);
@@ -5884,7 +5920,7 @@
                     stocks.after(bar);
                 }
                 const v = Math.min(100, f.meter || 0), full = v >= 100;
-                bar.style.display = NET.room ? 'none' : '';   // supers are off in online matches
+                bar.style.display = supersOn() ? '' : 'none';
                 bar.style.borderColor = full ? '#facc15' : '#475569';
                 bar.firstChild.style.width = v + '%';
                 bar.firstChild.style.background = full ? (tick % 16 < 8 ? '#fff' : '#facc15') : f.def.color;
@@ -10592,7 +10628,7 @@
         let lastFrameTime = 0;
         let stepAccumulator = 0;
         /* ===================== SUPERS (final smashes) ===================== */
-        const SUPER_NAMES = { pawn: ['PROMOTION MARCH', '♟'], knight: ["KNIGHT'S TOUR", '♞'], rook: ['CASTLE CRUSH', '♜'],
+        const SUPER_NAMES = { pawn: ['PROMOTION MARCH', '♟'], knight: ['KNIGHTMARE', '♞'], rook: ['CASTLE CRUSH', '♜'],
             bishop: ['HOLY DIAGONALS', '♝'], queen: ['ROYAL DOMINION', '♛'], king: ['CHECKMATE', '♚'] };
         let supers = [], superCine = null, superHitting = false;
         superBusy = () => supers.length > 0 || !!superCine;
@@ -10627,7 +10663,7 @@
             sGain(t, d * 0.55);
         };
         function castSuper(f, free) {
-            if (NET.room || appState !== 'playing' || !f || f.out || f.respawnTimer > 0) return;
+            if (!supersOn() || appState !== 'playing' || !f || f.out || f.respawnTimer > 0) return;
             if (supers.some(s => s.f === f) || (!free && (f.meter || 0) < 100)) return;
             const [name, icon] = SUPER_NAMES[f.id];
             f.meter = 0; if (!free) f.usedSuper = true; f.ledgeGrabbed = false; f.hitstun = 0; f.shielding = false;
@@ -10886,7 +10922,7 @@
             fighters.forEach(f => { f.px = f.x; f.py = f.y; });
             particles.forEach(p => { p.px = p.x; p.py = p.y; });
             baseSimStep();
-            if (frozen || NET.room || appState !== 'playing') return;
+            if (frozen || !supersOn() || appState !== 'playing') return;
             fighters.forEach((f, i) => {
                 if (f.out || f.respawnTimer > 0) return;
                 sGain(f, 0.008);
@@ -10904,7 +10940,7 @@
             });
         };
         window.addEventListener('keydown', e => {
-            if (e.repeat || paused || (e.target && e.target.tagName === 'INPUT')) return;
+            if (NET.room || e.repeat || paused || (e.target && e.target.tagName === 'INPUT')) return;   // online supers go through the input stream
             if (e.code === 'KeyJ') castSuper(fighters[0]);
             if (e.code === 'Quote' && mode === 'pvp') castSuper(fighters[1]);
         });
@@ -11077,7 +11113,7 @@
             sDrawSpecials(c);
             cineFront(c);
             fighters.forEach(f => {
-                if (NET.room || superCine || appState !== 'playing' || f.out || f.respawnTimer > 0) return;
+                if (!supersOn() || superCine || appState !== 'playing' || f.out || f.respawnTimer > 0) return;
                 const v = f.meter || 0, full = v >= 100;
                 if (full) sGlyph(c, '★', f.x + f.w / 2, f.y - 24, 22, '#facc15');
             });
@@ -11301,7 +11337,7 @@
             hashes: {}, remoteHashes: {}, resyncWait: false, resyncs: 0,
             rng: 1, rtt: 0, rttPeak: 0, lastRecv: 0, stall: 0, hudTick: 0,
             rematch: { me: false, opp: false },
-            gm: 'fight', baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null,
+            gm: 'fight', sup: true, baseStage: null, lastStage: null, saved: null, pingTimer: null, toastTimer: null,
             oc: null, onlineN: 0, opp: { name: 'OPPONENT', elo: 1000 }, eloDone: true, presT: 0
         };
 
@@ -11526,7 +11562,11 @@
                 rm.textContent = 'Random map: ' + (randomStage ? 'ON' : 'OFF');
                 rm.className = randomStage ? MP_BTN_ON : MP_BTN_OFF;
                 rm.disabled = !host || NET.inMatch;
-                nEl('mp-host-note').textContent = host ? 'YOU ARE THE HOST: YOU PICK THE MAP AND SERIES LENGTH' : 'THE HOST PICKS THE MAP AND SERIES LENGTH';
+                const sb = nEl('mp-supers');
+                sb.textContent = 'Supers: ' + (NET.sup ? 'ON' : 'OFF');
+                sb.className = NET.sup ? MP_BTN_ON : MP_BTN_OFF;
+                sb.disabled = !host || NET.inMatch;
+                nEl('mp-host-note').textContent = host ? 'YOU ARE THE HOST: YOU PICK THE MAP AND RULES' : 'THE HOST PICKS THE MAP AND RULES';
                 nEl('mp-gm-fight').className = NET.gm === 'fight' ? MP_BTN_ON : MP_BTN_OFF;
                 nEl('mp-gm-otb').className = NET.gm === 'otb' ? MP_BTN_ON : MP_BTN_OFF;
                 nEl('mp-gm-fight').disabled = nEl('mp-gm-otb').disabled = !host || NET.inMatch || OTB.active;
@@ -11801,7 +11841,7 @@
         function netSendLobby() {
             if (!NET.ch) return;
             if (NET.role === 'host') {
-                netSend({ t: 'lobby', f: p1Pick, st: NET.baseStage || stageId, bo: bestOf, rn: randomStage, gm: NET.gm });
+                netSend({ t: 'lobby', f: p1Pick, st: NET.baseStage || stageId, bo: bestOf, rn: randomStage, gm: NET.gm, sup: NET.sup });
             } else {
                 netSend({ t: 'lobby', f: p2Pick, rd: NET.myReady });
             }
@@ -11825,6 +11865,7 @@
                         if (STAGES[p.st]) { stageId = p.st; NET.baseStage = p.st; }
                         if ([1, 3, 5].includes(p.bo)) bestOf = p.bo;
                         randomStage = !!p.rn;
+                        NET.sup = p.sup !== false;
                         if (p.gm === 'otb' || p.gm === 'fight') NET.gm = p.gm;
                     }
                     mpRefresh();
@@ -11924,7 +11965,7 @@
             }
             const eff = Math.max(NET.rtt, NET.rttPeak * 0.85);   // plan for jitter, not just the average
             const D = Math.max(5, Math.min(22, Math.ceil((eff / 2 + 20) / (1000 / 60)) + 2));   // input delay in frames
-            const cfg = { kind, f0: p1Pick, f1: p2Pick, st, bo: bestOf, D, seed: (Math.random() * 4294967296) >>> 0 };
+            const cfg = { kind, f0: p1Pick, f1: p2Pick, st, bo: bestOf, sup: NET.sup, D, seed: (Math.random() * 4294967296) >>> 0 };
             if (extra) Object.assign(cfg, extra);
             netSend({ t: 'go', cfg });
             netApplyGo(cfg);
@@ -11937,6 +11978,7 @@
             p1Pick = cfg.f0; p2Pick = cfg.f1; activeP2 = cfg.f1;
             stageId = cfg.st; bestOf = cfg.bo; lobbyStage = null;
             NET.D = cfg.D;
+            NET.sup = cfg.sup !== false;
             NET.rng = (cfg.seed >>> 0) || 1;
             NET.lastStage = cfg.st;
             NET.inMatch = true;
@@ -12000,6 +12042,7 @@
             if (k.KeyF || k.KeyK || (pad && pad.attack)) m |= 32;
             if (k.KeyG || k.KeyL || (pad && pad.special)) m |= 64;
             if (k.KeyH || k.Semicolon || (pad && pad.block)) m |= 128;
+            if (k.KeyJ || k.Quote) m |= 256;
             return m;
         }
 
@@ -12079,6 +12122,7 @@
                     if (edge & 32) handlePress(c.a);
                     if (edge & 64) handlePress(c.s);
                     if (edge & 128) handlePress(c.b);
+                    if (edge & 256) castSuper(fighters[s]);
                 }
             }
             NET.prevMask = masks.slice();
@@ -12113,8 +12157,9 @@
             let s = tick + '|' + NET.rng + '|' + hitstop + '|' + projectiles.length + '|' + appState;
             fighters.forEach(f => {
                 s += '|' + [f.x, f.y, f.vx, f.vy, f.shieldEnergy].map(v => v.toFixed(2)).join(',') + ',' +
-                    [f.damage, f.stocks, f.hitstun, f.invuln, f.attackTimer, f.specialCd, f.respawnTimer, f.dashTimer, f.jumpsLeft].join(',');
+                    [f.damage, f.stocks, f.hitstun, f.invuln, f.attackTimer, f.specialCd, f.respawnTimer, f.dashTimer, f.jumpsLeft, (f.meter || 0).toFixed(2)].join(',');
             });
+            s += '|' + supers.map(x => x.id + x.t).join(',') + (superCine ? superCine.t : '');
             return netStr32(s);
         }
 
@@ -12131,12 +12176,30 @@
             }
         }
 
+        // super state points at fighters and uses Sets, so it needs its own encoding
+        const supPack = v => {
+            const i = fighters.indexOf(v);
+            if (i >= 0) return { $f: i };
+            if (v instanceof Set) return { $s: [...v].map(supPack) };
+            if (Array.isArray(v)) return v.map(supPack);
+            if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, supPack(x)]));
+            return v;
+        };
+        const supUnpack = v => {
+            if (Array.isArray(v)) return v.map(supUnpack);
+            if (!v || typeof v !== 'object') return v;
+            if ('$f' in v) return fighters[v.$f];
+            if ('$s' in v) return new Set(v.$s.map(supUnpack));
+            return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, supUnpack(x)]));
+        };
+
         function netSnapshot() {
             const clone = o => JSON.parse(JSON.stringify(o));
             return {
                 fighters: fighters.map(f => { const o = Object.assign({}, f); delete o.def; return clone(o); }),
                 projectiles: clone(projectiles),
                 series: clone(series),
+                supers: supPack(supers), superCine: supPack(superCine),
                 tick, hitstop, appState, rng: NET.rng, pm: NET.prevMask.slice()
             };
         }
@@ -12146,6 +12209,7 @@
             fighters = s.fighters.map(o => Object.assign(o, { def: FIGHTERS[o.id] }));
             projectiles = s.projectiles;
             series = s.series;
+            supers = supUnpack(s.supers || []); superCine = supUnpack(s.superCine || null);
             tick = s.tick; hitstop = s.hitstop; appState = s.appState; NET.rng = s.rng;
             NET.prevMask = s.pm.slice();
             NET.frame = p.f;
@@ -12261,6 +12325,10 @@
             nEl('mp-rand-map').addEventListener('click', () => {
                 if (NET.role !== 'host' || NET.inMatch) return;
                 playSfx('click'); randomStage = !randomStage; netSendLobby(); mpRefresh();
+            });
+            nEl('mp-supers').addEventListener('click', () => {
+                if (NET.role !== 'host' || NET.inMatch) return;
+                playSfx('click'); NET.sup = !NET.sup; netSendLobby(); mpRefresh();
             });
             nEl('mp-gm-fight').addEventListener('click', () => {
                 if (NET.role !== 'host' || NET.inMatch || OTB.active) return;
