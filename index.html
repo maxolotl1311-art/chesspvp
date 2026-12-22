@@ -512,45 +512,52 @@
         /* popups */
         #settings-popup:not(.hidden), #controls-popup:not(.hidden) { animation: lb-popup .24s cubic-bezier(.22, 1, .36, 1); }
 
+        /* no sound / music emojis in settings during a round (fights and OTB) */
+        body:has(:is(#match-screen, #otb-screen):not(.hidden)) :is(#mute-icon, #music-icon) { display: none; }
+
         /* ===== MAIN MENU ONLY: settings / ctrl buttons + popups match the lobby palette,
            and the popups open below the logo instead of covering it ===== */
-        body:has(#lobby-screen:not(.hidden)) #btn-settings, body:has(#lobby-screen:not(.hidden)) #btn-controls, body:has(#lobby-screen:not(.hidden)) #btn-locker {
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker {
             font-family: 'Silkscreen', 'Press Start 2P', monospace; letter-spacing: .04em; text-transform: lowercase;
             font-size: 12px; padding: 7px 12px; background: #ecdfc2; color: #15100b; backdrop-filter: none;
             border: 3px solid #15100b; box-shadow: 4px 4px 0 #000; transition: transform .12s ease, box-shadow .12s ease, background-color .15s ease, color .15s ease;
         }
-        body:has(#lobby-screen:not(.hidden)) #btn-settings:hover, body:has(#lobby-screen:not(.hidden)) #btn-controls:hover, body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #d5442f; color: #ecdfc2; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
-        body:has(#lobby-screen:not(.hidden)) #btn-settings:active, body:has(#lobby-screen:not(.hidden)) #btn-controls:active, body:has(#lobby-screen:not(.hidden)) #btn-locker:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings:hover, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls:hover, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker:hover { background: #d5442f; color: #ecdfc2; transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings:active, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls:active, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; }
 
-        body:has(#lobby-screen:not(.hidden)) #settings-popup, body:has(#lobby-screen:not(.hidden)) #controls-popup {
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup {
             top: clamp(130px, 18vw, 170px); left: 20px; right: calc(clamp(340px, 33vw, 460px) + 20px); margin-inline: auto;
             max-width: min(36rem, calc(100vw - clamp(340px, 33vw, 460px) - 40px)); max-height: calc(100vh - clamp(130px, 18vw, 170px) - 20px); overflow-y: auto;
             font-size: 12px; line-height: 1.7;
             background: #ecdfc2; color: #15100b; border: 4px solid #15100b; box-shadow: 7px 7px 0 #000;
             font-family: 'Silkscreen', 'Press Start 2P', monospace;
         }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup *, body:has(#lobby-screen:not(.hidden)) #controls-popup * { font-family: 'Silkscreen', 'Press Start 2P', monospace; }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup > div:first-child, body:has(#lobby-screen:not(.hidden)) #controls-popup > div:first-child { border-bottom: 4px solid #15100b; }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup .font-arcade, body:has(#lobby-screen:not(.hidden)) #controls-popup .font-arcade { color: #d5442f; text-transform: lowercase; font-size: 16px; }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup #btn-close-settings, body:has(#lobby-screen:not(.hidden)) #controls-popup #btn-close-controls {
+        body:has(#otb-screen:not(.hidden)) :is(#settings-popup, #controls-popup) {
+            font-family: 'Silkscreen', 'Press Start 2P', monospace; background: #ecdfc2; color: #15100b; backdrop-filter: none;
+            border: 4px solid #15100b; box-shadow: 7px 7px 0 #000;
+        }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup *, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup * { font-family: 'Silkscreen', 'Press Start 2P', monospace; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup > div:first-child, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup > div:first-child { border-bottom: 4px solid #15100b; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup .font-arcade, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup .font-arcade { color: #d5442f; text-transform: lowercase; font-size: 16px; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup #btn-close-settings, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup #btn-close-controls {
             background: #d5442f; color: #ecdfc2; border: 3px solid #15100b; box-shadow: 3px 3px 0 #000;
         }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup #btn-close-settings:hover, body:has(#lobby-screen:not(.hidden)) #controls-popup #btn-close-controls:hover { background: #15100b; color: #ecdfc2; }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup .glass {
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup #btn-close-settings:hover, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup #btn-close-controls:hover { background: #15100b; color: #ecdfc2; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup .glass {
             background: #241a12; backdrop-filter: none; border: 3px solid #15100b; box-shadow: 3px 3px 0 #000;
         }
-        body:has(#lobby-screen:not(.hidden)) #settings-popup .glass:hover { background: #33261b; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup kbd { background: #15100b; color: #ecdfc2; border: 0; padding: 2px 6px; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-sky-400 { color: #1d5f8f; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-rose-400 { color: #d5442f; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #settings-popup .glass:hover { background: #33261b; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup kbd { background: #15100b; color: #ecdfc2; border: 0; padding: 2px 6px; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup .text-sky-400 { color: #1d5f8f; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup .text-rose-400 { color: #d5442f; }
 
-        body:has(#lobby-screen:not(.hidden)) #controls-popup { width: fit-content; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup .text-slate-300 { color: #15100b; border-color: #15100b; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup div.text-amber-300 { color: #8a5a00; }
-        body:has(#lobby-screen:not(.hidden)) #controls-popup .border-slate-800 { border-color: #15100b; border-top-width: 4px; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup { width: fit-content; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup .text-slate-300 { color: #15100b; border-color: #15100b; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup div.text-amber-300 { color: #8a5a00; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #controls-popup .border-slate-800 { border-color: #15100b; border-top-width: 4px; }
 
         body:has(#lobby-screen:not(.hidden)) #mute-icon, body:has(#lobby-screen:not(.hidden)) #music-icon { display: none; }
-        body:has(#lobby-screen:not(.hidden)) #btn-mute, body:has(#lobby-screen:not(.hidden)) #btn-music { color: #fff4d6; font-size: 14px; text-shadow: 1px 1px 0 #000; }
+        body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-mute, body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-music { color: #fff4d6; font-size: 14px; text-shadow: 1px 1px 0 #000; }
 
         body:not(:has(#lobby-screen:not(.hidden))) #settings-popup, body:not(:has(#lobby-screen:not(.hidden))) #controls-popup { z-index: 16; }
 
@@ -623,13 +630,18 @@
         @keyframes osDrop { from { opacity: 0; transform: translateY(-140%) scale(.7); } }
         @keyframes osHop { 0%, 100% { transform: none; } 45% { transform: translateY(-40%) scale(1.15); } }
         @keyframes osDie { to { opacity: 0; transform: translateY(-45%) scale(.3) rotate(40deg); } }
-        .os-cap { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; text-transform: lowercase; }
+        .os-cap { position: absolute; left: 0; right: 0; top: calc(var(--obs) * 1.05 + 10px); text-align: center; text-transform: lowercase; }
         .os-mv { font-size: clamp(16px, 1.9vw, 26px); min-height: 1.3em; color: var(--paper); text-shadow: 3px 3px 0 #000; }
         .os-mv.tick { animation: osTick .35s var(--ease); }
         .os-mv.mate { color: var(--gold); }
         @keyframes osTick { from { opacity: 0; transform: translateY(8px); } }
         .os-t1 { margin-top: 6px; font-size: 11px; color: var(--tan); }
         .os-t2 { margin-top: 3px; font-size: 9px; color: var(--tan); opacity: .6; }
+        /* themed floors are pale, so the showcase caption gets a dark plate */
+        html:is([data-theme="sakura"], [data-theme="chesscom"], [data-theme="frosty"]) .os-cap { width: max-content; max-width: 100%; margin: 0 auto; padding: 4px 12px 6px; background: rgba(14, 10, 16, .82); border-radius: 8px; }
+        html:is([data-theme="sakura"], [data-theme="chesscom"], [data-theme="frosty"]) .os-mv { color: #fff; }
+        html:is([data-theme="sakura"], [data-theme="chesscom"], [data-theme="frosty"]) .os-mv.mate { color: var(--gold); }
+        html:is([data-theme="sakura"], [data-theme="chesscom"], [data-theme="frosty"]) :is(.os-t1, .os-t2) { color: #f4eef2; opacity: 1; }
         @media (max-width: 900px) { .otb-scene { display: none; } .otb-blurb { max-width: 560px; } }
         @media (prefers-reduced-motion: reduce) { .otb-scene *, .otb-scene { animation: none !important; } .lobby.otbmode #stage-grid, .lobby.otbmode .arena-t { display: none !important; } }
         .otb-blurb .ob-title { font-size: clamp(30px, 4.6vw, 64px); text-transform: lowercase; text-shadow: 5px 5px 0 #000; line-height: .9; margin-bottom: 16px; color: var(--paper); }
@@ -954,12 +966,12 @@
         html[data-theme="sakura"] .fcard.dk, html[data-theme="sakura"] .otb-prbtn { background: #c4708f !important; }
         html[data-theme="sakura"] .otb-fade { background: radial-gradient(ellipse at center, #7e3b57 0%, #3a1626 70%); }
         html[data-theme="sakura"] .lb-title em, html[data-theme="sakura"] .fightbtn { color: #fff0f4 !important; }
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-settings,
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-controls,
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-locker { background: #fff0f4; color: #3a1626; border-color: #3a1626; }
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-settings:hover,
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-controls:hover,
-        html[data-theme="sakura"] body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #e0587f; color: #fff0f4; }
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings,
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls,
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker { background: #fff0f4; color: #3a1626; border-color: #3a1626; }
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings:hover,
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls:hover,
+        html[data-theme="sakura"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker:hover { background: #e0587f; color: #fff0f4; }
 
         html[data-theme="chesscom"] .lobby, html[data-theme="chesscom"] .otb {
             --ink: #262421; --paper: #f3f3f0; --tan: #a7a6a2; --wood: #262421; --wood2: #2b2926;
@@ -993,12 +1005,12 @@
         html[data-theme="chesscom"] .fightbtn:disabled { background: #dcdcd6 !important; color: #7d7b77 !important; box-shadow: none; }
                 html[data-theme="chesscom"] .chip.on.p2, html[data-theme="chesscom"] .lb-title em { color: #fff; }
         html[data-theme="chesscom"] .otb-fade { background: radial-gradient(ellipse at center, #312e2b 0%, #1f1d1b 70%); }
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-settings,
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-controls,
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-locker { background: #312e2b; color: #f3f3f0; border-color: #81b64c; box-shadow: none; font-family: 'Segoe UI', Arial, sans-serif; text-transform: none; }
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-settings:hover,
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-controls:hover,
-        html[data-theme="chesscom"] body:has(#lobby-screen:not(.hidden)) #btn-locker:hover { background: #81b64c; color: #fff; box-shadow: none; }
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings,
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls,
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker { background: #312e2b; color: #f3f3f0; border-color: #81b64c; box-shadow: none; font-family: 'Segoe UI', Arial, sans-serif; text-transform: none; }
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-settings:hover,
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-controls:hover,
+        html[data-theme="chesscom"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) #btn-locker:hover { background: #81b64c; color: #fff; box-shadow: none; }
         /* the checkerboard wipe lives on <body>, so its emblem is themed here rather than under .lobby / .otb */
         html[data-theme="sakura"] .otb-wipe b { color: #fff0f4; text-shadow: 6px 6px 0 #3a1626; }
         html[data-theme="chesscom"] .otb-wipe b { color: #312e2b; text-shadow: 5px 5px 0 rgba(247, 247, 240, .85); }
@@ -1181,7 +1193,7 @@
         html[data-theme="frosty"] .os-board::before { background: #16405f; border-color: #0d2438; box-shadow: inset 0 0 0 3px #9be7ff; }
         html[data-theme="frosty"] .os-hl { background: rgba(155, 231, 255, .65); }
         html[data-theme="frosty"] .os-burst { border-color: #9be7ff; box-shadow: 0 0 16px rgba(155, 231, 255, .9); }
-        html[data-theme="frosty"] body:has(#lobby-screen:not(.hidden)) :is(#btn-settings, #btn-controls, #btn-locker) { background: #eef8ff; color: #0d2438; border-color: #0d2438; }
+        html[data-theme="frosty"] body:has(:is(#lobby-screen, #otb-screen):not(.hidden)) :is(#btn-settings, #btn-controls, #btn-locker) { background: #eef8ff; color: #0d2438; border-color: #0d2438; }
         #frost-snow[hidden] { display: none; }
         #frost-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9999; pointer-events: none; }
             /* fighter text stays below the floating logo on short laptop screens */
@@ -1550,6 +1562,7 @@
                 <div class="sec-title">Over the board</div>
                 <div id="otb-turn" class="otb-turn"></div>
                 <div id="otb-sub" class="note dim"></div>
+                <div id="otb-opening" class="note" aria-live="polite"></div>
                 <div class="sec-title">Lost pieces</div>
                 <div class="otb-lost"><span class="lab">White</span><span id="otb-lost-0" class="otb-lostrow"></span></div>
                 <div class="otb-lost"><span class="lab">Black</span><span id="otb-lost-1" class="otb-lostrow"></span></div>
@@ -3992,7 +4005,7 @@
             spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#facc15', 28);
             spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#fef08a', 14);
             spawnBanner('PROMOTION!', `${reason} — POWER & SPEED UP`, '#facc15');
-            spawnFloatingText(f.x + f.w / 2, f.y - 24, 'PROMOTION!', '#facc15');
+            if (!cosHikaru(f)) spawnFloatingText(f.x + f.w / 2, f.y - 24, 'PROMOTION!', '#facc15');
         }
 
         /* =====================================================================
@@ -4269,6 +4282,9 @@
         const MAGNUS_BLOCK_TXT = ['EASY.', 'ZZZ...', '2882', 'TOO EASY', 'WINNING'];
         // floating text + burst colour for a block / parry, per skin
         function cosBlockStyle(t, isParry) {
+            if (cosHikaru(t)) return isParry
+                ? { burst: '#ffee00', txt: 'TAKES TAKES TAKES', col: '#ffee00', outline: '#450a0a' }
+                : { burst: '#ef4444', txt: ['CHAT...', 'JUICER', "I DON'T CARE", 'EASY HOLD'][Math.floor(Math.random() * 4)], col: '#ffffff', outline: '#991b1b' };
             if (cosGotham(t)) return isParry ? { burst: '#fde047', txt: 'BRILLIANT', col: '#facc15' } : { burst: '#5eead4', txt: 'BOOK MOVE', col: '#5eead4' };
             if (cosAlien(t)) return isParry ? { burst: '#fde047', txt: 'ALIEN PARRY', col: '#facc15' } : { burst: '#86efac', txt: ALIEN_BLOCK_TXT[Math.floor(Math.random() * ALIEN_BLOCK_TXT.length)], col: '#86efac' };
             if (cosGambit(t)) return isParry ? { burst: '#fecaca', txt: 'GAMBIT ACCEPTED', col: '#f8fafc', outline: GAMBIT_OUTLINE } : { burst: '#e2e8f0', txt: GAMBIT_BLOCK_TXT[Math.floor(Math.random() * GAMBIT_BLOCK_TXT.length)], col: '#f8fafc', outline: GAMBIT_OUTLINE };
@@ -4295,7 +4311,7 @@
                 const bk = cosBlockStyle(target, isParry);
                 spawnBurst(target.x + target.w / 2, target.y + target.h / 2, bk.burst, isParry ? 14 : 8);
                 if (!cosGambit(target)) spawnFloatingText(target.x + target.w / 2, target.y - 12, bk.txt, bk.col, bk.outline);
-                if (isParry && !cosGambit(target)) {
+                if (isParry && !cosGambit(target) && !cosHikaru(target)) {
                     spawnFloatingText(target.x + target.w / 2, target.y - 30, 'GREAT', '#22c55e', cosMagnus(target) ? MAGNUS_OUTLINE : null);
                 }
                 return;
@@ -4338,7 +4354,7 @@
             );
 
             // Chess.com-style move rating callouts ('BRILLIANT', 'GREAT', 'BEST')
-            if (attacker) {
+            if (attacker && !cosHikaru(attacker)) {
                 const st = STAGES[stageId];
                 const mo = cosMagnus(attacker) ? MAGNUS_OUTLINE : null;
                 const isEdgeGuard = !target.grounded && (target.x < st.main.x + 20 || target.x + target.w > st.main.x + st.main.w - 20);
@@ -4556,10 +4572,10 @@
         function updateBot(bot, foe) {
             const st = STAGES[stageId];
             const diffConfig = difficulty === 'easy'
-                ? { rate: 0.055, moveAccel: 0.72, dropBias: 0.24, alignDeadzone: 28 }
+                ? { rate: 0.035, moveAccel: 0.68, dropBias: 0.18, alignDeadzone: 32 }
                 : difficulty === 'medium'
                     ? { rate: 0.11, moveAccel: 0.96, dropBias: 0.45, alignDeadzone: 18 }
-                    : { rate: 0.18, moveAccel: 1.2, dropBias: 0.72, alignDeadzone: 10 };
+                    : { rate: 0.3, moveAccel: 1.3, dropBias: 0.82, alignDeadzone: 7 };
 
             bot.shielding = false;
 
@@ -4636,11 +4652,11 @@
                     const meleeThreat = foe.attackTimer > 0 && !foe.attackHit && dist < 125 && foeFacesBot;
                     const botCy = bot.y + bot.h / 2;
                     const shotThreat = projectiles.some(p => ownerTeam(p.owner) !== bot.team && Math.hypot(p.x - botCenterX, p.y - botCy) < 170);
-                    const react = difficulty === 'hard' ? 0.25 : 0.08;
+                    const react = difficulty === 'hard' ? 0.55 : 0.08;
                     if ((meleeThreat || shotThreat) && Math.random() < react) {
                         bot.blockTimer = 8 + Math.floor(Math.random() * 6);
-                        bot.blockCd = difficulty === 'hard' ? 10 : 24;
-                        if (difficulty === 'hard' && Math.random() < 0.5) bot.parryWindow = 8;
+                        bot.blockCd = difficulty === 'hard' ? 7 : 24;
+                        if (difficulty === 'hard' && Math.random() < 0.75) bot.parryWindow = 8;
                         bot.shielding = true;
                         return;
                     }
@@ -6954,6 +6970,7 @@
             if (f.attackDir === 'up') {
                 c.translate(cx + d * pose.ox, cy - 6 + pose.oy);
                 c.scale(d, 1);
+                if (cosHikaru(f)) { fxUpHikaru(c, p, alpha, f); c.restore(); return; }
                 if (cosAlien(f)) { fxUpAlien(c, p, alpha); c.restore(); return; }
                 if (cosGotham(f)) { fxUpGotham(c, p, alpha, d); c.restore(); return; }
                 if (cosMagnus(f)) { fxUpMagnus(c, p, alpha); c.restore(); return; }
@@ -6962,10 +6979,11 @@
                 const e = fxEase.outCubic(fxSeg(p, 0.14, 0.5));
                 const head = fxLerp(Math.PI * 1.06, Math.PI * 1.94, e);
                 const span = 2.1 * (1 - fxSeg(p, 0.5, 0.96)) * fxClamp(0.2 + e * 1.4);
-                fxSwoosh(c, 44, S.w, head, span, S.col, S.core, alpha);
+                const gold = f.id === 'pawn' && f.promoted;
+                fxSwoosh(c, 44, S.w, head, span, gold ? '#facc15' : S.col, gold ? '#fef9c3' : S.core, alpha);
                 const rise = fxEase.outCubic(fxSeg(p, 0.12, 0.5));
                 c.globalAlpha = alpha * 0.7;
-                c.fillStyle = S.core;
+                c.fillStyle = gold ? '#fef9c3' : S.core;
                 c.beginPath();
                 c.moveTo(-3, -16); c.lineTo(0, -(24 + 44 * rise)); c.lineTo(3, -16);
                 c.closePath();
@@ -6977,7 +6995,18 @@
             c.translate(cx + d * (12 + pose.ox), cy + pose.oy);
             c.scale(d, 1);
             const reach = f.attackDir === 'forward' ? 1.06 : 0.94;
-            if (f.id === 'knight') {
+            if (cosHikaru(f)) {   // basic attack: three blitz slashes, one after another
+                const gold = f.promoted ? '#ffee00' : '#ef4444';
+                [-0.5, 0.45, 0].forEach((rot, i) => {
+                    const k = fxSeg(p, 0.08 + i * 0.1, 0.3 + i * 0.1);
+                    if (k <= 0) return;
+                    const tip = (28 + 28 * fxEase.outCubic(k)) * reach;
+                    c.save(); c.rotate(rot);
+                    fxBlade(c, 6, tip, 14, gold, alpha * 0.8);
+                    fxBlade(c, 6, tip, 5, '#ffffff', alpha);
+                    c.restore();
+                });
+            } else if (f.id === 'knight') {
                 if (cosAlien(f)) fxAlienThrust(c, S, p, alpha); else fxKnightThrust(c, S, p, alpha);
             } else {
                 if (f.id === 'bishop') c.rotate(0.25);
@@ -7045,7 +7074,7 @@
             c.save();
             switch (f.id) {
                 case 'pawn': {
-                    const col = f.promoted ? '#facc15' : '#34d399';
+                    const col = f.promoted ? (cosHikaru(f) ? '#ffee00' : '#facc15') : cosHikaru(f) ? '#ef4444' : '#34d399';
                     const core = f.promoted ? '#fef9c3' : '#d1fae5';
                     const a = fxSeg(p, 0, 0.08) * (1 - fxSeg(p, 0.6, 1));
                     c.translate(cx, cy);
@@ -7055,6 +7084,9 @@
                     fxBlade(c, 10, tip, 13, col, a * 0.35);
                     fxBlade(c, 10, tip, 7.5, col, a * 0.75);
                     fxBlade(c, 10, tip, 2.8, core, a * 0.95);
+                    if (cosHikaru(f)) {   // blitz flurry: two extra slashes
+                        for (const r of [-0.45, 0.45]) { c.save(); c.rotate(r); fxBlade(c, 10, tip * 0.85, 5, r < 0 ? '#ffffff' : col, a * 0.8); c.restore(); }
+                    }
                     const rp = fxSeg(p, 0, 0.4);
                     if (rp < 1) {
                         c.globalAlpha = (1 - rp) * 0.8;
@@ -7600,6 +7632,127 @@
 
         // MAGNUS block: a faceted ice crystal with aurora ribbons. Hits crack it from the impact point.
         // The five gold stars circling it are shield energy (one goes out per fifth lost); parries flash gold.
+        // HIKARU pawn: blitz speed. Visual only, no words.
+        function fxUpHikaru(c, p, alpha, f) {   // two crossing slashes, then one tall finisher
+            const col = f.promoted ? '#ffee00' : '#ef4444';
+            [[-0.45, 0.10, 36], [0.45, 0.19, 36], [0, 0.30, 52]].forEach(([tilt, at, len]) => {
+                const k = fxEase.outCubic(fxSeg(p, at, at + 0.18));
+                if (k <= 0) return;
+                c.save(); c.rotate(-Math.PI / 2 + tilt);
+                fxBlade(c, 6, 16 + len * k, tilt ? 12 : 16, col, alpha * 0.8);
+                fxBlade(c, 6, 16 + len * k, tilt ? 4 : 6, '#ffffff', alpha);
+                c.restore();
+            });
+        }
+        // movement trail: follows walking, jumping and falling, and retracts smoothly when the pawn stops
+        const hikaruTrails = {};
+        function fxHikaruTrail(c, f, x, y) {
+            const now = performance.now();
+            const t = hikaruTrails[f.player] || (hikaruTrails[f.player] = { vx: 0, vy: 0, at: now, air: false, land: 0 });
+            const dt = Math.min(50, now - t.at); t.at = now;
+            const vx = Math.abs(f.vx) > 0.8 ? f.vx : 0, vy = f.grounded ? 0 : f.vy;
+            const e = 1 - Math.exp(-dt / 90);   // same easing at any frame rate
+            t.vx += (vx - t.vx) * e; t.vy += (vy - t.vy) * e;
+            if (t.air && f.grounded) t.land = now;
+            t.air = !f.grounded;
+            const col = f.promoted ? '#ffee00' : '#ef4444';
+            const sp = Math.hypot(t.vx, t.vy), k = Math.min(1, sp / 6);
+            const clamp = v => Math.max(-18, Math.min(18, v * 2));
+            const dx = clamp(t.vx), dy = clamp(t.vy);
+            c.save();
+            c.lineCap = 'round';
+            if (k > 0.02) {
+                c.font = '56px "Press Start 2P", serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+                c.fillStyle = col; c.shadowColor = col; c.shadowBlur = 14;
+                for (let i = 4; i >= 1; i--) {
+                    c.globalAlpha = (0.45 - i * 0.09) * k;
+                    c.fillText(f.def.icon, x - dx * i, y - f.h / 2 + 2 - dy * i);
+                }
+                const ux = t.vx / sp, uy = t.vy / sp;   // speed lines point back along the motion
+                c.lineWidth = 3;
+                for (let i = 0; i < 4; i++) {
+                    const u = ((now * 0.0054) + i * 0.27) % 1, d = (18 + u * 55) * k, side = (i - 1.5) * 13;
+                    const sx = x - ux * d - uy * side, sy = y - f.h / 2 - uy * d + ux * side;
+                    c.globalAlpha = Math.sin(u * Math.PI) * k; c.strokeStyle = i % 2 ? '#ffffff' : col;
+                    c.beginPath(); c.moveTo(sx, sy); c.lineTo(sx - ux * 22 * k, sy - uy * 22 * k); c.stroke();
+                }
+            }
+            const l = (now - t.land) / 280;   // landing shockwave
+            if (t.land && l < 1) {
+                c.globalAlpha = 1 - l; c.strokeStyle = col; c.lineWidth = 4 * (1 - l) + 1;
+                c.beginPath(); c.ellipse(x, y, 14 + 40 * l, 4 + 7 * l, 0, 0, Math.PI * 2); c.stroke();
+            }
+            c.restore();
+        }
+        // super: a blitz clock spins overhead, pawns streak across, then a slash storm (visual only)
+        function fxHikaruSuper(c, s, rt) {
+            const st = STAGES[stageId], x = st.main.x + st.main.w / 2, y = st.main.y;
+            const col = s.f.promoted ? '#ffee00' : '#ef4444';
+            const start = s.dir > 0 ? st.main.x - 60 : st.main.x + st.main.w + 60;
+            const show = sEase((rt - 40) / 20) * (1 - sEase((rt - 285) / 20));
+            c.shadowColor = col; c.shadowBlur = 18;
+            const ring = (cx, cy, r, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.stroke(); };
+            s.fx.forEach(q => {   // marching pawns become blitz streaks
+                const px = q.x - s.dir * 15 * (1 - sAlpha), a = sEase((px - start) * s.dir / 120);
+                for (let i = 3; i >= 0; i--) {
+                    c.globalAlpha = a * (1 - i * 0.26);
+                    const gx = px - s.dir * i * 30, wave = Math.sin(gx / 42);   // each afterimage rides the same wave
+                    c.save(); c.translate(gx, q.y - 52 - (wave + 1) * 14); c.rotate(s.dir * Math.cos(gx / 42) * 0.16);
+                    c.scale(1 - wave * 0.05, 1 + wave * 0.07);
+                    sGlyph(c, '\u265F', 0, 0, 104, i ? col : '#ffffff');
+                    c.restore();
+                }
+                c.globalAlpha = a * 0.8;
+                for (let i = 0; i < 3; i++) sLine(c, [[px - s.dir * 70, q.y - 70 + i * 24], [px - s.dir * (130 + i * 18), q.y - 70 + i * 24]], 3, i % 2 ? '#ffffff' : col);
+            });
+            const u = (rt - 273) / 30;   // finisher, timed to the blast
+            if (u > 0 && u < 1) {
+                for (let i = 0; i < 6; i++) {
+                    const k = sEase((u - i * 0.06) * 5);
+                    if (k <= 0) continue;
+                    c.save(); c.translate(x, y - 50); c.rotate(i * Math.PI / 6 + 0.2);
+                    c.globalAlpha = 1 - u;
+                    sLine(c, [[-330 * k, 0], [330 * k, 0]], 12 * (1 - u) + 2, col);
+                    sLine(c, [[-330 * k, 0], [330 * k, 0]], 4 * (1 - u) + 1, '#ffffff');
+                    c.restore();
+                }
+                c.globalAlpha = 1 - u; ring(x, y - 50, 30 + u * 330, col, 14 * (1 - u));
+            }
+        }
+        function drawShieldHikaru(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
+            const now = performance.now(), col = parry || f.promoted ? '#ffee00' : '#ef4444';
+            const h = Math.max(0, hit || 0), e = Math.max(0, Math.min(1, energy > 1 ? energy / 100 : energy));
+            const r = R * (1 + 0.025 * Math.sin(now * 0.008) - 0.08 * Math.min(1, h));   // breathes, squashes on hit
+            const flick = low ? 0.6 + 0.4 * Math.sin(now * 0.04) : 1;
+            const arc = (rad, a, b, color, w) => { c.strokeStyle = color; c.lineWidth = w; c.beginPath(); c.arc(cx, cy, rad, a, b); c.stroke(); };
+            c.save(); c.lineCap = 'round'; c.shadowColor = col; c.shadowBlur = 16;
+            const g = c.createRadialGradient(cx, cy, r * 0.3, cx, cy, r);   // glassy bubble
+            g.addColorStop(0, col + '00'); g.addColorStop(1, col + '77');
+            c.globalAlpha = alpha * flick; c.fillStyle = g; c.beginPath(); c.arc(cx, cy, r, 0, 7); c.fill();
+            arc(r, 0, 7, col, parry ? 5 : 2.5);
+            for (let i = 0; i < 3; i++) {   // fast outer streaks, counter-spinning inner ones
+                const a = now * 0.007 + i * 2.094, b = -now * 0.004 + i * 2.094;
+                arc(r + 5, a, a + 0.8, '#ffffff', 3);
+                arc(Math.max(1, r - 8), b, b + 0.5, col, 4);
+            }
+            arc(r + 11, -Math.PI / 2, -Math.PI / 2 + 6.283 * e, col, 2);   // shield energy, like a clock running down
+            if (h > 0.02) {   // flash and sparks where the hit landed
+                c.globalAlpha = alpha * Math.min(1, h);
+                arc(r, ha - 0.6, ha + 0.6, '#ffffff', 8);
+                for (let i = -2; i <= 2; i++) {
+                    const a = ha + i * 0.25, d = r + 6 + (1 - Math.min(1, h)) * 30;
+                    sLine(c, [[cx + Math.cos(a) * d, cy + Math.sin(a) * d], [cx + Math.cos(a) * (d + 12), cy + Math.sin(a) * (d + 12)]], 3, i % 2 ? col : '#ffffff');
+                }
+            }
+            if (parry) {   // star burst
+                c.globalAlpha = alpha;
+                for (let i = 0; i < 8; i++) {
+                    const a = i * Math.PI / 4 + now * 0.003;
+                    sLine(c, [[cx + Math.cos(a) * (r + 14), cy + Math.sin(a) * (r + 14)], [cx + Math.cos(a) * (r + 28), cy + Math.sin(a) * (r + 28)]], 4, i % 2 ? '#ffffff' : col);
+                }
+            }
+            c.restore();
+        }
         function drawShieldMagnus(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha) {
             const t = tick;
             let rgb = parry ? [250, 204, 21] : [125, 211, 252];
@@ -7910,7 +8063,7 @@
             const col = a => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a})`;
             const t = tick, hit = f.shieldHit, ha = f.shieldHitAng;
             // Gotham rook / Alien knight skins get their own block animation
-            const blockSkin = cosGotham(f) ? drawShieldGotham : (cosAlien(f) ? drawShieldAlien : (cosMagnus(f) ? drawShieldMagnus : (cosFischer(f) ? drawShieldFischer : (cosGambit(f) ? drawShieldGambit : null))));
+            const blockSkin = cosHikaru(f) ? drawShieldHikaru : cosGotham(f) ? drawShieldGotham : (cosAlien(f) ? drawShieldAlien : (cosMagnus(f) ? drawShieldMagnus : (cosFischer(f) ? drawShieldFischer : (cosGambit(f) ? drawShieldGambit : null))));
             if (blockSkin) { blockSkin(c, f, cx, cy, R, alpha, parry, low, energy, hit, ha); return; }
 
             // blob outline
@@ -7999,7 +8152,7 @@
         // Hue each regular skin paints its attacks. Stock effects keep their lightness, so white cores stay bright.
         const ATK_HUE = { ember: 6, glacier: 190, jade: 135, gilt: 46, amethyst: 285 };
         function cosAtkHue(f) {
-            if (!f || f.promoted || cosAlien(f) || cosGotham(f) || cosMagnus(f) || cosFischer(f) || cosGambit(f)) return null;
+            if (!f || f.promoted || cosHikaru(f) || cosAlien(f) || cosGotham(f) || cosMagnus(f) || cosFischer(f) || cosGambit(f)) return null;
             const sk = cosFighterSkin(f);
             if (!sk) return null;
             if (sk.glow === 'prism') return (performance.now() / 6) % 360;
@@ -10440,6 +10593,7 @@
                     const idleBob = (f.grounded && Math.abs(f.vx) < 0.8) ? Math.sin(tick * 0.1 + f.player) * 0.035 : 0;
 
                     // Attack pose (lunge / lean / squash / spin) layered on top of the movement squash
+                    if (!vp && cosHikaru(f)) fxHikaruTrail(c, f, cx, feetY);
                     const pose = getAtkFx(f).pose;
                     c.save();
                     c.translate(cx, feetY);
@@ -10479,6 +10633,7 @@
                     if (gambitSkin) { c.shadowColor = '#dc2626'; c.shadowBlur = f.attackTimer > 0 ? 28 : 14; }
                     if (fischerSkin) { c.shadowColor = '#f59e0b'; c.shadowBlur = f.attackTimer > 0 ? 28 : 14; }
                     c.fillStyle = gambitSkin ? (f.team === 1 ? '#f8fafc' : '#e2e8f0') : magnusSkin ? fxMagnusFill(c, f) : fischerSkin ? (f.team === 1 ? '#fff1cf' : '#fcd9a0') : gothamSkin ? (f.team === 1 ? '#8ff0ec' : '#3ad4cf') : alienSkin ? (f.team === 1 ? '#86efac' : '#4ade80') : (f.promoted ? '#fef08a' : (cosFill(cosFighterSkin(f)) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6')));
+                    if (cosHikaru(f)) { c.shadowColor = '#ef4444'; c.shadowBlur = f.attackTimer > 0 ? 28 : 16; c.fillStyle = f.promoted ? '#ffee00' : (f.team === 1 ? '#ffffff' : '#fecaca'); if (f.promoted) c.shadowColor = '#ffee00'; }
                     c.fillText(f.def.icon, 0, 2);
                     if (alienSkin) fxAlienAntennae(c, f);
                     if (gothamSkin) fxGothamBadge(c, f);
@@ -11043,11 +11198,12 @@
             supers.forEach(s => { const c = cosTintCtx(baseC, sHue(s.f));
                 const f = s.f, m = sMid(f), col = f.def.color, rt = s.t - 1 + sAlpha;
                 c.save(); c.globalAlpha = sEase(rt / 10); c.lineCap = 'round';
-                if (s.id === 'pawn') s.fx.forEach(q => {
+                if (s.id === 'pawn' && cosHikaru(f)) fxHikaruSuper(c, s, rt);
+                else if (s.id === 'pawn') s.fx.forEach(q => {
                     const p = { x: q.x - s.dir * 15 * (1 - sAlpha), y: q.y };
                     c.globalAlpha = sEase((p.x - (s.dir > 0 ? STAGES[stageId].main.x - 60 : STAGES[stageId].main.x + STAGES[stageId].main.w + 60)) * s.dir / 120);
-                    sGlyph(c, '♟', p.x - s.dir * 28, p.y - 42, 84, col + '55');
-                    sGlyph(c, '♟', p.x, p.y - 42 - Math.abs(Math.sin(p.x / 30)) * 14, 88, col);
+                    sGlyph(c, '♟', p.x - s.dir * 28, p.y - 42, 84, (cosAtkHue(f) === null ? '#ffd70055' : col + '55'));
+                    sGlyph(c, '♟', p.x, p.y - 42 - Math.abs(Math.sin(p.x / 30)) * 14, 88, cosAtkHue(f) === null ? '#ffd700' : col);
                 });
                 if (s.id === 'knight' && s.t < 169 && s.trail && s.trail.length > 1) fxRibbon(c, s.trail, 40, col, '#f5f3ff', s.trail.length / 10);
                 if (s.id === 'knight') s.fx.forEach(l => {
@@ -11210,6 +11366,15 @@
                     sGlyph(raw, '♟♞♝♜♛♚♞♝'[i], QUEEN_SPOT.x - 280 + i * 80, QUEEN_SPOT.y - 220 + u * 300, 34, i % 2 ? '#f8fafc' : '#dc2626'); }
                 raw.restore();
             }
+            if (cosHikaru(f)) {   // blitz clock, drawn before the pawn so it sits behind it
+                const show = sEase((rt - 25) / 25) * (1 - out), cx = QUEEN_SPOT.x, cy = y;
+                const col = f.promoted ? '#ffee00' : '#ef4444', at = (a, r) => [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+                raw.save(); raw.globalAlpha = show; raw.shadowColor = col; raw.shadowBlur = 22;
+                raw.strokeStyle = col; raw.lineWidth = 8; raw.beginPath(); raw.arc(cx, cy, 148, 0, 7); raw.stroke();
+                for (let i = 0; i < 12; i++) sLine(raw, [at(i * Math.PI / 6, 123), at(i * Math.PI / 6, 137)], 6, '#ffffff');
+                sLine(raw, [[cx, cy], at(rt * 0.05 + rt * rt * 0.0006, 118)], 6, '#ffffff');   // speeds up
+                raw.restore();
+            }
             if (sTheme(f) === 'fischer') {   // chess clock face, drawn before the bishop so it sits behind
                 const show = sEase((rt - 25) / 25) * (1 - out), cx = QUEEN_SPOT.x, cy = y;
                 const dot = (px, py, r, col, w) => { raw.strokeStyle = col; raw.lineWidth = w; raw.beginPath(); raw.arc(px, py, r, 0, 7); raw.stroke(); };
@@ -11228,7 +11393,7 @@
             baseDrawBack(c);
             supers.forEach(s => { if (s.id === 'rook') sRookSky(c, s); if (SKY[s.id]) sSky(c, s); });
             const k = cineK(); if (!k) return; c = cosTintCtx(c, sHue(superCine.f));
-            const f = superCine.f, t = cineT(), m = sMid(f), col = f.def.color, base = f.y + f.h + 14 * k;
+            const f = superCine.f, t = cineT(), m = sMid(f), col = cosHikaru(f) ? '#ef4444' : f.def.color, base = f.y + f.h + 14 * k;
             c.save(); c.fillStyle = `rgba(2,4,12,${0.8 * k})`; c.fillRect(-3000, -3000, 7000, 7000);
             c.globalCompositeOperation = 'lighter'; c.globalAlpha = k;
             const glow = c.createRadialGradient(m.x, m.y, 4, m.x, m.y, 120);
@@ -11253,7 +11418,7 @@
         };
         function cineFront(c) {
             const k = cineK(); if (!k) return; c = cosTintCtx(c, sHue(superCine.f));
-            const f = superCine.f, t = cineT(), m = sMid(f), col = f.def.color, id = f.id;
+            const f = superCine.f, t = cineT(), m = sMid(f), col = cosHikaru(f) ? '#ef4444' : f.def.color, id = f.id;
             c.save(); c.globalAlpha = k;
             for (let i = 0; i < 22; i++) {   // rising embers
                 const u = (t / 60 + i * 0.137) % 1;
@@ -12540,35 +12705,158 @@
         }
 
         /* ---------- CPU ---------- */
-        function otbCpuMove(st) {
-            const color = st.turn, moves = otbGen(st, color);
-            if (!moves.length) return null;
-            const noise = difficulty === 'easy' ? 3 : (difficulty === 'medium' ? 1.2 : 0.25);
-            let best = null, bestS = -1e9;
-            moves.forEach(mv => {
-                const p = st.b[mv.f], t = p.toLowerCase(), pv = OTB_VAL[t];
-                let s = 0;
-                if (mv.cap >= 0) {
-                    const cv = OTB_VAL[st.b[mv.cap].toLowerCase()];
-                    s += cv * 0.55 - pv * 0.45;          // a capture is a coin flip: the fight decides
-                    if (cv >= 100) s += 50;
+        // A capture is only a fight, so the search weighs both results (win chance = the attacker's odds)
+        const OTB_CP = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+        const OTB_STOP = {};
+        let otbDeadline = 0, otbOdds = [0.5, 0.5], otbNodes = 0;
+
+        function otbEval(st) {                                 // centipawns, from the side to move
+            let v = 0;
+            for (let i = 0; i < 64; i++) {
+                const p = st.b[i];
+                if (!p) continue;
+                const c = otbCol(p), t = p.toLowerCase(), r = i >> 3, f = i & 7;
+                const mid = 7 - Math.abs(3.5 - r) - Math.abs(3.5 - f);
+                let x = OTB_CP[t];
+                if (t === 'p') x += (c === 0 ? 6 - r : r - 1) * 8 + (f === 3 || f === 4 ? mid * 4 : 0);
+                else if (t === 'n' || t === 'b') x += mid * 8 - (r === (c === 0 ? 7 : 0) ? 18 : 0);
+                else if (t === 'k') x -= mid * 9;
+                else x += mid * 2;
+                v += c === st.turn ? x : -x;
+            }
+            return v;
+        }
+
+        function otbKingGone(st) { return !st.b.includes(st.turn === 0 ? 'K' : 'k'); }
+
+        function otbOrder(st, moves) {
+            const w = m => m.cap >= 0 ? 1000 + (OTB_CP[st.b[m.cap].toLowerCase()] || 5000) - OTB_CP[st.b[m.f].toLowerCase()] / 10 : (m.promo || m.castle ? 500 : 0);
+            return moves.sort((a, b) => w(b) - w(a));
+        }
+
+        function otbScoreMove(st, mv, depth, a, b) {
+            if (mv.cap < 0) return -otbSearch(otbApply(st, mv, false), depth - 1, -b, -a);
+            const p = otbOdds[st.turn];
+            return -(p * otbSearch(otbApply(st, mv, false), depth - 1, -1e6, 1e6) +
+                (1 - p) * otbSearch(otbApply(st, mv, true), depth - 1, -1e6, 1e6));
+        }
+
+        function otbSearch(st, depth, a, b) {
+            if ((++otbNodes & 255) === 0 && performance.now() > otbDeadline) throw OTB_STOP;
+            if (otbKingGone(st)) return -100000 - depth;
+            if (depth <= 0) {                                  // one look at the best capture on the board
+                let best = otbEval(st);
+                const p = otbOdds[st.turn];
+                for (const m of otbGen(st, st.turn)) {
+                    if (m.cap < 0) continue;
+                    if (st.b[m.cap].toLowerCase() === 'k') return 50000;
+                    const gain = -(p * otbEval(otbApply(st, m, false)) + (1 - p) * otbEval(otbApply(st, m, true)));
+                    if (gain > best) best = gain;
                 }
-                const r = mv.t >> 3, f = mv.t & 7;
-                s += (3.5 - Math.abs(3.5 - f)) * 0.05 + (3.5 - Math.abs(3.5 - r)) * 0.05;
-                if (t === 'p') s += (color === 0 ? (6 - r) : (r - 1)) * 0.07;
-                if (mv.promo) s += 7;
-                if (mv.castle) s += 0.8;
-                const ns = otbApply(st, mv, false);
-                if (otbAttacked(ns.b, mv.t, 1 - color)) {
-                    const covered = otbAttacked(ns.b, mv.t, color) ? 0.5 : 1;
-                    s -= pv * 0.5 * covered * (mv.cap >= 0 ? 0.5 : 1);
-                }
-                const kq = ns.b.indexOf(color === 0 ? 'K' : 'k');
-                if (kq >= 0 && otbAttacked(ns.b, kq, 1 - color)) s -= 4;
-                s += (Math.random() - 0.5) * 2 * noise;
-                if (s > bestS) { bestS = s; best = mv; }
-            });
+                return best;
+            }
+            const moves = otbOrder(st, otbGen(st, st.turn));
+            if (!moves.length) return 0;
+            let best = -1e6;
+            for (const m of moves) {
+                const v = otbScoreMove(st, m, depth, a, b);
+                if (v > best) best = v;
+                if (v > a) a = v;
+                if (a >= b) break;
+            }
             return best;
+        }
+
+        function otbCpuMove(st) {
+            const moves = otbOrder(st, otbGen(st, st.turn));
+            if (!moves.length) return null;
+            const hard = difficulty === 'hard', easy = difficulty === 'easy';
+            if (easy && Math.random() < 0.2) return moves[Math.floor(Math.random() * moves.length)];
+            if (hard) {                                        // Grandmaster knows its openings
+                const book = otbBookMoves();
+                const m = moves.filter(x => x.cap < 0 && book.includes(otbSq(x.f) + otbSq(x.t)));
+                if (m.length) return m[Math.floor(Math.random() * m.length)];
+            }
+            otbOdds = [0.5, 0.5];
+            otbOdds[st.turn] = hard ? 0.62 : 0.5;              // the Grandmaster bot fights well
+            otbOdds[1 - st.turn] = 1 - otbOdds[st.turn];
+            const noise = easy ? 180 : (hard ? 6 : 45), maxDepth = easy ? 1 : (hard ? 6 : 2);
+            otbDeadline = performance.now() + (hard ? 1200 : 600);
+            let best = moves[0];
+            for (let d = 1; d <= maxDepth; d++) {
+                try {
+                    let top = null, topS = -1e9, alpha = -1e6;
+                    for (const m of moves) {
+                        let v = otbScoreMove(st, m, d, alpha - noise, 1e6);
+                        if (OTB.last && m.cap < 0 && m.f === OTB.prevTo && m.t === OTB.prevFrom) v -= 25;   // don't shuffle back and forth
+                        v += (Math.random() - 0.5) * noise;
+                        if (v > topS) { topS = v; top = m; }
+                        if (v > alpha) alpha = v;
+                    }
+                    best = top;
+                    moves.splice(moves.indexOf(top), 1); moves.unshift(top);
+                } catch (err) { if (err !== OTB_STOP) throw err; break; }
+            }
+            OTB.prevFrom = best.f; OTB.prevTo = best.t;
+            return best;
+        }
+
+        /* ---------- opening names ---------- */
+        const OTB_BOOK = [
+            ["King's Pawn Opening", "e2e4"],
+            ["Queen's Pawn Opening", "d2d4"],
+            ["English Opening", "c2c4"],
+            ["Reti Opening", "g1f3"],
+            ["King's Pawn Game", "e2e4 e7e5"],
+            ["Sicilian Defense", "e2e4 c7c5"],
+            ["French Defense", "e2e4 e7e6"],
+            ["Caro-Kann Defense", "e2e4 c7c6"],
+            ["Scandinavian Defense", "e2e4 d7d5"],
+            ["Pirc Defense", "e2e4 d7d6 d2d4 g8f6"],
+            ["Modern Defense", "e2e4 g7g6"],
+            ["Alekhine's Defense", "e2e4 g8f6"],
+            ["King's Knight Opening", "e2e4 e7e5 g1f3"],
+            ["Vienna Game", "e2e4 e7e5 b1c3"],
+            ["King's Gambit", "e2e4 e7e5 f2f4"],
+            ["Bishop's Opening", "e2e4 e7e5 f1c4"],
+            ["Philidor Defense", "e2e4 e7e5 g1f3 d7d6"],
+            ["Petrov's Defense", "e2e4 e7e5 g1f3 g8f6"],
+            ["Scotch Game", "e2e4 e7e5 g1f3 b8c6 d2d4"],
+            ["Ruy Lopez", "e2e4 e7e5 g1f3 b8c6 f1b5"],
+            ["Ruy Lopez: Morphy Defense", "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6"],
+            ["Ruy Lopez: Berlin Defense", "e2e4 e7e5 g1f3 b8c6 f1b5 g8f6"],
+            ["Italian Game", "e2e4 e7e5 g1f3 b8c6 f1c4"],
+            ["Giuoco Piano", "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3 g8f6"],
+            ["Two Knights Defense", "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6"],
+            ["Four Knights Game", "e2e4 e7e5 g1f3 b8c6 b1c3 g8f6"],
+            ["Sicilian Defense: Open", "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4"],
+            ["Sicilian Defense: Najdorf", "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 a7a6"],
+            ["Sicilian Defense: Dragon", "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6"],
+            ["French Defense: Advance", "e2e4 e7e6 d2d4 d7d5 e4e5 c7c5 c2c3"],
+            ["Caro-Kann Defense: Advance", "e2e4 c7c6 d2d4 d7d5 e4e5 c8f5"],
+            ["Queen's Pawn Game", "d2d4 d7d5"],
+            ["Indian Defense", "d2d4 g8f6"],
+            ["London System", "d2d4 d7d5 c1f4"],
+            ["London System", "d2d4 g8f6 c1f4"],
+            ["Queen's Gambit", "d2d4 d7d5 c2c4"],
+            ["Queen's Gambit Declined", "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6"],
+            ["Queen's Gambit Accepted", "d2d4 d7d5 c2c4 d5c4"],
+            ["Slav Defense", "d2d4 d7d5 c2c4 c7c6"],
+            ["King's Indian Defense", "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7"],
+            ["Grunfeld Defense", "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5"],
+            ["Nimzo-Indian Defense", "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4"],
+            ["Queen's Indian Defense", "d2d4 g8f6 c2c4 e7e6 g1f3 b7b6"],
+            ["Dutch Defense", "d2d4 f7f5"],
+        ];
+        function otbBookMoves() {
+            const line = OTB.line || [], n = line.length, k = line.join(' ');
+            return OTB_BOOK.map(([, m]) => m.split(' ')).filter(m => m.length > n && m.slice(0, n).join(' ') === k).map(m => m[n]);
+        }
+        function otbShowOpening() {                            // keeps the last known name once play leaves the book
+            const el = nEl('otb-opening'), k = OTB.line.join(' ') + ' ';
+            let name = '', len = 0;
+            OTB_BOOK.forEach(([nm, m]) => { if (m.length > len && k.startsWith(m + ' ')) { name = nm; len = m.length; } });
+            el.textContent = name || (OTB.line.length ? el.textContent : '');
         }
 
         function otbCpuTurn() {
@@ -12635,6 +12923,7 @@
             OTB.sel = -1; OTB.last = null; OTB.over = false; OTB.fight = false; OTB.busy = false;
             OTB.fightInfo = null; OTB.hostRes = null; OTB.localRes = null; OTB.pending = null;
             OTB.log = []; OTB.lost = [[], []]; OTB.nMoves = 0;
+            OTB.line = []; OTB.prevFrom = OTB.prevTo = -1; nEl('otb-opening').textContent = '';
             OTB.rem = { me: false, opp: false };
             if (OTB.online) { NET.myReady = false; NET.oppReady = false; mpRefresh(); }
             nEl('lobby-screen').classList.add('hidden');
@@ -13385,6 +13674,9 @@
         function otbAfterMove() {
             const st = OTB.st;
             OTB.nMoves = (OTB.nMoves | 0) + 1;
+            const moved = st.b[OTB.last.t] && otbCol(st.b[OTB.last.t]) !== st.turn;   // false if the attacker lost its fight
+            OTB.line.push(moved ? otbSq(OTB.last.f) + otbSq(OTB.last.t) : 'x');
+            otbShowOpening();
             OTB.sel = -1;
             OTB.all = otbGen(st, st.turn);
             let end = null;
@@ -13952,6 +14244,10 @@
             classic: { name: 'Standard', need: null },
             gotham:  { name: 'Gotham',   need: { k: 'pw', p: 'rook', n: 50 } }
         };
+        const PAWN_SKINS = {
+            classic: { name: 'Standard', need: null },
+            hikaru:  { name: 'Hikaru',   need: { k: 'pw', p: 'pawn', n: 50 } }
+        };
         const KING_SKINS = {
             classic: { name: 'Standard', need: null },
             magnus:  { name: 'Magnus',   need: { k: 'pw', p: 'king', n: 50 } }
@@ -13978,8 +14274,8 @@
         const THEME_SKINS = {
             classic: { name: 'Default',   desc: 'The original wood look', c: ['#241a12', '#ecdfc2', '#d5442f'], need: null },
             sakura:  { name: 'Sakura',    desc: 'Soft cherry blossom pinks', c: ['#6b2f48', '#fff0f4', '#e0587f'], need: null },
-            chesscom:{ name: 'Chess.com', desc: 'Dark UI with green board', c: ['#262421', '#769656', '#eeeed2'], need: { k: 'wins', n: 30 } },
-            frosty:  { name: 'Frosty',    desc: 'Icy blues with falling snow', c: ['#16405f', '#eef8ff', '#2586c4'], need: null }
+            frosty:  { name: 'Frosty',    desc: 'Icy blues with falling snow', c: ['#16405f', '#eef8ff', '#2586c4'], need: null },
+            chesscom:{ name: 'Chess.com', desc: 'Dark UI with green board', c: ['#262421', '#769656', '#eeeed2'], need: { k: 'wins', n: 30 } }
         };
         const EMOTES = [
             { id: 'gl',    txt: 'GOOD LUCK' },
@@ -13992,17 +14288,17 @@
             { id: 'ty',    txt: 'THANKS' }
         ];
 
-        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 'q:classic': 1, 't:classic': 1, 't:sakura': 1, 't:frosty': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', queen: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
+        const COS = { owned: { 'p:classic': 1, 'b:walnut': 1, 'n:classic': 1, 'r:classic': 1, 'k:classic': 1, 'i:classic': 1, 'q:classic': 1, 'h:classic': 1, 't:classic': 1, 't:sakura': 1, 't:frosty': 1 }, theme: 'classic', tc: {}, piece: 'classic', pieceBy: { pawn: 'classic', rook: 'classic', knight: 'classic', bishop: 'classic', queen: 'classic', king: 'classic' }, knight: 'classic', rook: 'classic', king: 'classic', bishop: 'classic', queen: 'classic', pawn: 'classic', board: 'walnut', hideEmotes: false, opp: null, toastTimer: null, newKeys: {} };
         const EMOTE_FX = [];                       // fight bubbles: { slot, txt, t0 }
         const EMO = { lastSent: -1e9, lastRecv: -1e9 };
         const EMOTE_MS = 2600;
 
-        const cosTbl = k => k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : (k === 'q' ? QUEEN_SKINS : (k === 't' ? THEME_SKINS : BOARD_SKINS))))));
+        const cosTbl = k => k === 'h' ? PAWN_SKINS : k === 'p' ? PIECE_SKINS : (k === 'n' ? KNIGHT_SKINS : (k === 'r' ? ROOK_SKINS : (k === 'k' ? KING_SKINS : (k === 'i' ? BISHOP_SKINS : (k === 'q' ? QUEEN_SKINS : (k === 't' ? THEME_SKINS : BOARD_SKINS))))));
         const cosHas = (tbl, id) => typeof id === 'string' && Object.prototype.hasOwnProperty.call(tbl, id);
 
         function cosSave() {
             try {
-                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, queen: COS.queen, board: COS.board, theme: COS.theme, tc: COS.tc, hideEmotes: COS.hideEmotes }));
+                localStorage.setItem(COS_KEY, JSON.stringify({ owned: COS.owned, pieceBy: COS.pieceBy, knight: COS.knight, rook: COS.rook, king: COS.king, bishop: COS.bishop, queen: COS.queen, pawn: COS.pawn, board: COS.board, theme: COS.theme, tc: COS.tc, hideEmotes: COS.hideEmotes }));
             } catch (err) {
                 /* storage blocked: skins just will not persist */
                 if (!window.__saveWarned) { window.__saveWarned = true; try { cosToast('SAVING IS BLOCKED IN THIS BROWSER. PROGRESS WILL NOT BE KEPT', 6000); } catch (e2) {} }
@@ -14033,6 +14329,7 @@
             if (o.pieceBy && typeof o.pieceBy === 'object') for (const t in COS.pieceBy) { const v = o.pieceBy[t]; if (cosHas(PIECE_SKINS, v) && COS.owned['p:' + v]) COS.pieceBy[t] = v; }
             if (cosHas(ROOK_SKINS, o.rook) && COS.owned['r:' + o.rook]) COS.rook = o.rook;
             if (cosHas(KNIGHT_SKINS, o.knight) && COS.owned['n:' + o.knight]) COS.knight = o.knight;
+            if (cosHas(PAWN_SKINS, o.pawn) && COS.owned['h:' + o.pawn]) COS.pawn = o.pawn;
             if (cosHas(KING_SKINS, o.king) && COS.owned['k:' + o.king]) COS.king = o.king;
             if (cosHas(BISHOP_SKINS, o.bishop) && COS.owned['i:' + o.bishop]) COS.bishop = o.bishop;
             if (cosHas(QUEEN_SKINS, o.queen) && COS.owned['q:' + o.queen]) COS.queen = o.queen;
@@ -14065,7 +14362,7 @@
         // Grants anything newly earned. Unlocks are permanent: rating dropping later does not take a skin back.
         function cosCheck(announce) {
             const s = cosStats(), fresh = [];
-            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['q', QUEEN_SKINS, ' queen'], ['b', BOARD_SKINS, ' board'], ['t', THEME_SKINS, ' theme']].forEach(([pre, tbl, suf]) => {
+            [['p', PIECE_SKINS, ' pieces'], ['n', KNIGHT_SKINS, ' knight'], ['r', ROOK_SKINS, ' rook'], ['k', KING_SKINS, ' king'], ['i', BISHOP_SKINS, ' bishop'], ['q', QUEEN_SKINS, ' queen'], ['h', PAWN_SKINS, ' pawn'], ['b', BOARD_SKINS, ' board'], ['t', THEME_SKINS, ' theme']].forEach(([pre, tbl, suf]) => {
                 for (const id in tbl) {
                     const key = pre + ':' + id;
                     if (!COS.owned[key] && cosMet(tbl[id].need, s)) { COS.owned[key] = 1; COS.newKeys[key] = 1; fresh.push(tbl[id].name + suf); }
@@ -14171,6 +14468,9 @@
         }
         const cosGambit = f => !!f && f.id === 'queen' && cosFighterQueenId(f) === 'gambit';
         const cosFischer = f => !!f && f.id === 'bishop' && cosFighterBishopId(f) === 'fischer';
+        const cosHikaru = f => !!f && f.id === 'pawn' && ((typeof NET !== 'undefined' && NET.room && NET.inMatch)
+            ? ((f.team - 1 === NET.slot) ? COS.pawn : ((COS.opp && COS.opp.h) || 'classic'))
+            : (f.team === 1 ? COS.pawn : 'classic')) === 'hikaru';
         const cosMagnus = f => !!f && f.id === 'king' && cosFighterKingId(f) === 'magnus';
         const cosGotham = f => !!f && f.id === 'rook' && cosFighterRookId(f) === 'gotham';
         const cosAlien = f => !!f && f.id === 'knight' && cosFighterKnightId(f) === 'alien';
@@ -14197,10 +14497,10 @@
 
         /* ---------- what the opponent sees of us ---------- */
         // Board skins are deliberately NOT sent: only the piece skin is shared with the opponent.
-        const cosPayload = () => ({ pb: COS.pieceBy, n: COS.knight, r: COS.rook, k: COS.king, i: COS.bishop, q: COS.queen });
+        const cosPayload = () => ({ pb: COS.pieceBy, n: COS.knight, r: COS.rook, k: COS.king, i: COS.bishop, q: COS.queen, h: COS.pawn });
         function cosNetRecv(cs) {
             if (!cs || typeof cs !== 'object') return;
-            COS.opp = (cs.pb && typeof cs.pb === 'object') ? { pb: Object.fromEntries(Object.keys(COS.pieceBy).map(t => [t, cosHas(PIECE_SKINS, cs.pb[t]) ? cs.pb[t] : 'classic'])), n: cosHas(KNIGHT_SKINS, cs.n) ? cs.n : 'classic', r: cosHas(ROOK_SKINS, cs.r) ? cs.r : 'classic', k: cosHas(KING_SKINS, cs.k) ? cs.k : 'classic', i: cosHas(BISHOP_SKINS, cs.i) ? cs.i : 'classic', q: cosHas(QUEEN_SKINS, cs.q) ? cs.q : 'classic' } : null;
+            COS.opp = (cs.pb && typeof cs.pb === 'object') ? { pb: Object.fromEntries(Object.keys(COS.pieceBy).map(t => [t, cosHas(PIECE_SKINS, cs.pb[t]) ? cs.pb[t] : 'classic'])), n: cosHas(KNIGHT_SKINS, cs.n) ? cs.n : 'classic', r: cosHas(ROOK_SKINS, cs.r) ? cs.r : 'classic', k: cosHas(KING_SKINS, cs.k) ? cs.k : 'classic', i: cosHas(BISHOP_SKINS, cs.i) ? cs.i : 'classic', q: cosHas(QUEEN_SKINS, cs.q) ? cs.q : 'classic', h: cosHas(PAWN_SKINS, cs.h) ? cs.h : 'classic' } : null;
         }
         function cosNetSend() { if (NET.room) netSend({ t: 'cos', cs: cosPayload() }); }
 
@@ -14208,8 +14508,9 @@
         function cosSelect(kind, id) {
             const tbl = cosTbl(kind);
             if (!cosHas(tbl, id) || !COS.owned[kind + ':' + id]) return;
-            if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else if (kind === 'q') COS.queen = id; else if (kind === 't') COS.theme = id; else COS.board = id;
+            if (kind === 'h') COS.pawn = id; else if (kind === 'p') COS.pieceBy[lkType] = id; else if (kind === 'n') COS.knight = id; else if (kind === 'r') COS.rook = id; else if (kind === 'k') COS.king = id; else if (kind === 'i') COS.bishop = id; else if (kind === 'q') COS.queen = id; else if (kind === 't') COS.theme = id; else COS.board = id;
             if (kind === 'p' && lkType === 'rook') COS.rook = 'classic';
+            if (kind === 'p' && lkType === 'pawn') COS.pawn = 'classic';
             if (kind === 'p' && lkType === 'king') COS.king = 'classic';        // a regular skin replaces the Magnus king
             if (kind === 'p' && lkType === 'knight') COS.knight = 'classic';   // a regular skin replaces the alien knight
             if (kind === 'p' && lkType === 'queen') COS.queen = 'classic';     // a regular skin replaces the Queen's Gambit queen
@@ -14229,7 +14530,7 @@
 
         function cosCardHtml(kind, id, sk, s) {
             const owned = !!COS.owned[kind + ':' + id];
-            const on = kind === 'p' ? (COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer') && !(lkType === 'queen' && COS.queen === 'gambit'))
+            const on = kind === 'h' ? COS.pawn === id : kind === 'p' ? (!(lkType === 'pawn' && COS.pawn === 'hikaru') && COS.pieceBy[lkType] === id && !(lkType === 'knight' && COS.knight === 'alien') && !(lkType === 'rook' && COS.rook === 'gotham') && !(lkType === 'king' && COS.king === 'magnus') && !(lkType === 'bishop' && COS.bishop === 'fischer') && !(lkType === 'queen' && COS.queen === 'gambit'))
                 : (kind === 'n' ? COS.knight === id : (kind === 'r' ? COS.rook === id : (kind === 'k' ? COS.king === id : (kind === 'i' ? COS.bishop === id : (kind === 'q' ? COS.queen === id : (kind === 't' ? COS.theme === id : COS.board === id))))));
             let prev;
             if (kind === 'p') {
@@ -14241,6 +14542,8 @@
                 prev = `<div class="lk-prev lk-gambit">\u265B\uFE0E<i>\u265F\uFE0E</i><i>\u265F\uFE0E</i></div>`;
             } else if (kind === 'i') {
                 prev = `<div class="lk-prev lk-fischer">\u265D\uFE0E<b>1972</b></div>`;
+            } else if (kind === 'h') {
+                prev = `<div class="lk-prev" style="color:#fff;text-shadow:-6px 0 0 rgba(239,68,68,.6),0 0 12px #ef4444">\u265F\uFE0E</div>`;
             } else if (kind === 'k') {
                 prev = `<div class="lk-prev lk-magnus"><canvas class="lk-magnus-cv" width="96" height="58"></canvas><b>\u2605\u2605\u2605\u2605\u2605</b></div>`;
             } else if (kind === 'n') {
@@ -14255,7 +14558,7 @@
             let need = cosNeedText(sk.need);
             if (!owned && sk.need) need += ' (' + Math.min(cosProg(sk.need, s), sk.need.n) + '/' + sk.need.n + ')';
             return `<button type="button" class="lk-card${owned ? ' ok' : ''}${COS.newKeys[kind + ':' + id] ? (COS.newKeys[kind + ':' + id] === 1 ? ' lk-new lk-new-anim' : ' lk-new') : ''}${COS.pick === kind + ':' + id ? ' lk-pick' : ''}" data-k="${kind}" data-id="${id}" aria-pressed="${on}" ${owned ? '' : 'disabled'}>` +
-                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i' || kind === 'q') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : (sk.desc || need)) : 'Locked: ' + need}</span></button>`;
+                prev + `<span class="lk-nm${(kind === 'n' || kind === 'r' || kind === 'k' || kind === 'i' || kind === 'q' || kind === 'h') ? ' lk-special' : ''}">${sk.name}${on ? ' (equipped)' : ''}</span><span class="lk-need">${owned ? (sk.need ? 'Unlocked' : (sk.desc || need)) : 'Locked: ' + need}</span></button>`;
         }
 
         function cosLockerRender() {
@@ -14266,6 +14569,7 @@
             if (gt) gt.innerHTML = LK_TYPES.map(t => `<button type="button" class="lk-type${lkSwap && t[0] === lkType ? ' pick' : ''}" data-type="${t[0]}" aria-label="${t[0]}" aria-pressed="${t[0] === lkType}">${t[1]}\uFE0E</button>`).join('');
             gp.classList.toggle('swap', lkSwap);
             gp.innerHTML = Object.keys(PIECE_SKINS).map(id => cosCardHtml('p', id, PIECE_SKINS[id], s)).join('') +
+                (lkType === 'pawn' ? cosCardHtml('h', 'hikaru', PAWN_SKINS.hikaru, s) : '') +
                 (lkType === 'knight' ? cosCardHtml('n', 'alien', KNIGHT_SKINS.alien, s) : '') +
                 (lkType === 'rook' ? cosCardHtml('r', 'gotham', ROOK_SKINS.gotham, s) : '') +
                 (lkType === 'king' ? cosCardHtml('k', 'magnus', KING_SKINS.magnus, s) : '') +
@@ -14421,17 +14725,24 @@
                 if (!f) continue;
                 const fs = Math.max(12, 7.5 / scale), pad = fs * 0.9;
                 const col = f.team === 1 ? '#38bdf8' : '#fb7185';
-                const pop = age < 160 ? (1 - age / 160) * 10 : 0;
+                // pop in with a small overshoot, ease out at the end
+                const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                const kin = Math.min(1, age / 220), kout = Math.max(0, Math.min(1, (EMOTE_MS - age) / 300));
+                const k1 = kin - 1, grow = calm ? 1 : (1 + 2.7 * k1 * k1 * k1 + 1.7 * k1 * k1) * (0.8 + 0.2 * kout * (2 - kout));
+                const lift = calm ? 0 : (1 - kout) * (1 - kout) * 12;
                 c.save();
                 c.shadowBlur = 0;
-                c.globalAlpha = age > EMOTE_MS - 400 ? Math.max(0, (EMOTE_MS - age) / 400) : 1;
+                c.globalAlpha = Math.min(1, age / 100, kout);
                 c.font = `${fs}px "Press Start 2P", monospace`;
                 c.textAlign = 'center';
                 c.textBaseline = 'middle';
                 const bw = c.measureText(ef.txt).width + pad * 2, bh = fs + pad * 1.4;
                 const cx = f.x + f.w / 2;
                 const bx = Math.min(WORLD_W - bw / 2 - 8, Math.max(bw / 2 + 8, cx));
-                const by = Math.max(bh / 2 + 8, f.y - 62 - pop);
+                const by = Math.max(bh / 2 + 8, f.y - 62 - lift);
+                c.translate(cx, by + bh / 2 + 9);          // scale from the tip of the pointer
+                c.scale(grow, grow);
+                c.translate(-cx, -(by + bh / 2 + 9));
                 c.fillStyle = 'rgba(5, 7, 14, 0.92)';
                 c.fillRect(bx - bw / 2, by - bh / 2, bw, bh);
                 c.strokeStyle = col; c.lineWidth = 3;
@@ -14521,6 +14832,15 @@
                     cosSave();
                     cosLockerRender();
                     cosToast('UNLOCKED: GOTHAM ROOK. EQUIP IN LOCKER', 5200);
+                    return;
+                }
+                if (cheatBuf.endsWith('hikaru')) {
+                    cheatBuf = '';
+                    if (COS.owned['h:hikaru']) { cosToast('HIKARU PAWN ALREADY UNLOCKED', 2600); return; }
+                    COS.owned['h:hikaru'] = 1;
+                    cosSave();
+                    cosLockerRender();
+                    cosToast('UNLOCKED: HIKARU PAWN. EQUIP IN LOCKER', 5200);
                     return;
                 }
                 if (cheatBuf.endsWith('magnus')) {
