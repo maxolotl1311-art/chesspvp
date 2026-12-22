@@ -1181,15 +1181,8 @@
         html[data-theme="frosty"] .os-hl { background: rgba(155, 231, 255, .65); }
         html[data-theme="frosty"] .os-burst { border-color: #9be7ff; box-shadow: 0 0 16px rgba(155, 231, 255, .9); }
         html[data-theme="frosty"] body:has(#lobby-screen:not(.hidden)) :is(#btn-settings, #btn-controls, #btn-locker) { background: #eef8ff; color: #0d2438; border-color: #0d2438; }
-        html[data-theme="frosty"] body:has(#lobby-screen:not(.hidden))::after {
-            content: ''; position: fixed; inset: 0; z-index: 9999; pointer-events: none; opacity: .75;
-            background:
-                radial-gradient(circle, #fff 2px, transparent 3px) 0 0 / 130px 170px,
-                radial-gradient(circle, #dff4ff 1.5px, transparent 2.5px) 60px 40px / 90px 110px;
-            animation: frost-snow 9s linear infinite;
-        }
-        @keyframes frost-snow { to { background-position: 130px 510px, -30px 370px; } }
-        @media (prefers-reduced-motion: reduce) { html[data-theme="frosty"] body::after { animation: none !important; } }
+        #frost-snow[hidden] { display: none; }
+        #frost-snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9999; pointer-events: none; }
     </style>
 </head>
 <body>
@@ -1304,6 +1297,7 @@
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">F</kbd> LIGHT ATK / LEDGE ATK</div>
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">G</kbd> SPECIAL MOVE</div>
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">H</kbd> BLOCK / PARRY</div>
+                    <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">J</kbd> SUPER (FULL METER)</div>
                 </div>
                 <div class="space-y-1.5">
                     <div class="text-rose-400">PLAYER 2 / AI TARGET</div>
@@ -1314,6 +1308,7 @@
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">K</kbd> / <kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">1</kbd> LIGHT ATK</div>
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">L</kbd> / <kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">2</kbd> SPECIAL</div>
                     <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">;</kbd> / <kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">3</kbd> BLOCK / PARRY</div>
+                    <div><kbd class="bg-slate-800 border border-slate-600 px-1.5 py-0.5">'</kbd> SUPER (2 PLAYER)</div>
                 </div>
             </div>
         </div>
@@ -2056,7 +2051,9 @@
                 bus.connect(muffle);
                 muffle.connect(duck);
                 duck.connect(comp);
-                comp.connect(audioCtx.destination);
+                gate = audioCtx.createGain();
+                comp.connect(gate);
+                gate.connect(audioCtx.destination);
                 noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
                 const d = noiseBuf.getChannelData(0);
                 for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -2530,7 +2527,12 @@
                 bus.gain.setTargetAtTime((held || !userOn) ? 0 : LEVEL, t, Math.max(0.03, (secs || 0.5) / 3));
             }
 
-            return { setMode, setStage, toggle, isOn: () => userOn, setMuffled, hold };
+            let gate = null;
+            function duckArena(on) {
+                if (!gate) return;
+                gate.gain.setTargetAtTime(on ? 0 : 1, audioCtx.currentTime, on ? 0.04 : 0.35);
+            }
+            return { setMode, setStage, toggle, isOn: () => userOn, setMuffled, hold, duckArena };
         })();
 
         function toggleMusic() { Music.toggle(); }
@@ -4253,7 +4255,7 @@
             target.ledgeGrabbed = false;
             if (attacker) target.lastHitBy = attacker;
             if (attacker) {
-                attacker.hitsLanded = (attacker.hitsLanded || 0) + 1;
+                if (!(superHitting && attacker.id === 'pawn')) attacker.hitsLanded = (attacker.hitsLanded || 0) + 1;
                 if (attacker.id === 'pawn' && !attacker.promoted && attacker.hitsLanded >= 6) {
                     triggerPawnPromotion(attacker, '6 HITS LANDED');
                 }
@@ -4309,7 +4311,15 @@
             }
         }
 
+        let superBusy = () => false;
+        let superHue = null;   // set while a super is running, so its bursts match the skin
+        (() => {
+            const d = Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype, 'shadowBlur');
+            Object.defineProperty(CanvasRenderingContext2D.prototype, 'shadowBlur', { configurable: true, get: d.get,
+                set(v) { d.set.call(this, v && superBusy() ? 0 : v); } });
+        })();
         function spawnBurst(x, y, color, count) {
+            if (superBusy()) count = Math.min(Math.ceil(count / 2), Math.max(0, 160 - particles.length)); color = cosTint(color, superHue);
             for (let i = 0; i < count; i++) {
                 const a = Math.random() * Math.PI * 2;
                 const s = 2 + Math.random() * 6;
@@ -5078,6 +5088,8 @@
                 if (f.stocks <= 0) { f.out = true; f.respawnTimer = 1e9; st.twist.losers.push(f); }
                 else twSnap(st, f);
             });
+            twReviveLosers(st);
+            st.twist.losers.forEach(f => { f.lean = -f.facing * 1.5; f.twDir = -f.facing; f.y -= f.w * 0.4; });
             spawnBanner('CHECKMATE!', `${fighters.length > 2 ? 'TEAM ' + winner.team : winner.def.name} WINS THE MATCH`, '#ef4444');
             const b = banners[banners.length - 1];
             if (b) b.life = b.maxLife = 170;
@@ -5107,7 +5119,7 @@
                 f.facing = winnerLeft ? -1 : 1;
                 f.scaleX = 1; f.scaleY = 1; f.lean = 0;
                 f.attackTimer = 0; f.attackType = ''; f.hitstun = 0; twClearFx(f);
-                spawnBurst(f.x + f.w / 2, f.y + f.h / 2, '#94a3b8', 12);
+                
             });
         }
         function twEnterBasement(st) {
@@ -5149,16 +5161,20 @@
             const alive = fighters.filter(f => f && !f.out);
 
             if (t < TW_A) {                                        // ---- 1. the fake victory: the winner celebrates
-                if (t > 16) alive.forEach(f => { f.y = f.twY - Math.abs(Math.sin(t * 0.16 + f.player)) * 14; });
+                if (t > 16) alive.filter(f => !tw.losers.includes(f)).forEach(f => { f.y = f.twY - Math.abs(Math.sin(t * 0.16 + f.player)) * 14; });
                 if (t % 22 === 1 && t < 150) alive.forEach((f, i) => spawnBurst(f.x + f.w / 2, f.y - 6, i % 2 ? '#facc15' : '#38bdf8', 9));
             } else if (t < TW_C) {                                 // ---- 2. something is wrong with the floor
                 if (t === TW_A) {
                     alive.forEach(f => { f.y = f.twY; });
-                    twReviveLosers(st);
                     spawnBanner('SILENCE', 'THE CROWD STOPPED CHEERING', '#f59e0b');
                     playSfx('crack3');
                     try { Music.hold(true, 0.3); } catch (e) {}
                 }
+                // ...and gets back up while the floor starts to shake
+                tw.losers.forEach(f => {
+                    const down = 1 - sEase((t - TW_A - 15) / 60);
+                    f.lean = f.twDir * 1.5 * down; f.y = m.y - f.h - f.w * 0.4 * down;
+                });
                 const p = (t - TW_A) / TW_B;
                 shakeMag = Math.max(shakeMag, 2 + p * 9);
                 if (t % 6 === 0) spawnDust(m.x + 40 + Math.random() * (m.w - 80), m.y, 0, 1 + ((p * 3) | 0));
@@ -5855,7 +5871,29 @@
             updateHudDynamic();
         }
 
+        function updateSuperBars() {
+            ['p1', 'p2', 'a1', 'a2'].forEach((k, i) => {
+                const f = fighters[i], stocks = document.getElementById('hud-' + k + '-stocks');
+                if (!f || !stocks) return;
+                let bar = document.getElementById('hud-' + k + '-super');
+                if (!bar) {
+                    bar = document.createElement('div'); bar.id = 'hud-' + k + '-super';
+                    bar.style.cssText = 'position:relative;width:110px;height:11px;margin-top:4px;background:#020617;border:1px solid #475569;overflow:hidden';
+                    if (k === 'p2' || k === 'a2') bar.style.marginLeft = 'auto';
+                    bar.innerHTML = '<div style="height:100%;width:0"></div><span style="position:absolute;inset:0;font-size:7px;line-height:9px;text-align:center;color:#fff;text-shadow:1px 1px 0 #000">SUPER</span>';
+                    stocks.after(bar);
+                }
+                const v = Math.min(100, f.meter || 0), full = v >= 100;
+                bar.style.display = NET.room ? 'none' : '';   // supers are off in online matches
+                bar.style.borderColor = full ? '#facc15' : '#475569';
+                bar.firstChild.style.width = v + '%';
+                bar.firstChild.style.background = full ? (tick % 16 < 8 ? '#fff' : '#facc15') : f.def.color;
+                bar.lastChild.textContent = full ? 'SUPER READY' : 'SUPER';
+            });
+        }
+
         function updateHudDynamic() {
+            updateSuperBars();
             if (fighters.length < 2) return;
             [1, 2].forEach(n => {
                 const f = fighters[n - 1];
@@ -7919,7 +7957,15 @@
             const id = Object.keys(PIECE_SKINS).find(k => PIECE_SKINS[k] === sk);
             return id in ATK_HUE ? ATK_HUE[id] : null;
         }
+        const TINT_MEMO = new Map(), CTX_MEMO = new WeakMap();
         function cosTint(col, hue) {
+            if (hue === null || typeof col !== 'string') return col;
+            const key = hue + '|' + col;
+            let out = TINT_MEMO.get(key);
+            if (out === undefined) { if (TINT_MEMO.size > 3000) TINT_MEMO.clear(); TINT_MEMO.set(key, out = cosTintRaw(col, hue)); }
+            return out;
+        }
+        function cosTintRaw(col, hue) {
             if (hue === null || typeof col !== 'string') return col;
             let r, g, b, a = 1, m;
             if ((m = /^#([0-9a-f]{3,8})$/i.exec(col))) {
@@ -7939,6 +7985,14 @@
         // Canvas context that recolours everything drawn through it
         function cosTintCtx(c, hue) {
             if (hue === null) return c;
+            let byHue = CTX_MEMO.get(c);
+            if (!byHue) CTX_MEMO.set(c, byHue = new Map());
+            let wrapped = byHue.get(hue);
+            if (!wrapped) byHue.set(hue, wrapped = cosTintWrap(c, hue));
+            return wrapped;
+        }
+        function cosTintWrap(c, hue) {
+            const bound = new Map();
             return new Proxy(c, {
                 get(t, k) {
                     const v = t[k];
@@ -7949,7 +8003,9 @@
                         g.addColorStop = (o, col) => add(o, cosTint(col, hue));
                         return g;
                     };
-                    return v.bind(t);
+                    let b = bound.get(k);
+                    if (!b) bound.set(k, b = v.bind(t));
+                    return b;
                 },
                 set(t, k, v) {
                     t[k] = (k === 'fillStyle' || k === 'strokeStyle' || k === 'shadowColor') ? cosTint(v, hue) : v;
@@ -8398,6 +8454,11 @@
                 c.fillStyle = '#1b110b'; c.fillRect(x, y, w, w);
                 c.strokeStyle = '#2d1c11'; c.lineWidth = 3; c.strokeRect(x + 1.5, y + 1.5, w - 3, w - 3);
                 c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y + w); c.moveTo(x + w, y); c.lineTo(x, y + w); c.stroke();
+                // stencilled pawn on a plate, over the cross bracing
+                c.fillStyle = '#2d1c11'; c.beginPath(); c.arc(x + w / 2, y + w / 2, w * 0.33, 0, Math.PI * 2); c.fill();
+                c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `${Math.round(w * 0.55)}px serif`;
+                c.fillStyle = '#b08d57'; c.fillText('\u265F\uFE0E', x + w / 2, y + w / 2 + 1);
+                c.textBaseline = 'alphabetic';
             });
             // scratched into the wall
             c.textAlign = 'center';
@@ -8512,25 +8573,31 @@
                 const vg = c.createRadialGradient(640, 330, 230, 640, 330, 780);
                 vg.addColorStop(0, 'rgba(0, 0, 0, 0)'); vg.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
                 c.fillStyle = vg; c.fillRect(x0, y0, W, H);
-                // bulbs on cords
-                const xs = [310, 640, 970];
-                xs.forEach((bx0, i) => {
-                    const sw = Math.sin(tick * 0.018 + i * 2) * 16, bx = bx0 + sw, by = 150;
-                    c.strokeStyle = '#0c0808'; c.lineWidth = 3; c.beginPath(); c.moveTo(bx0, 64); c.lineTo(bx, by - 8); c.stroke();
-                    const flick = ((Math.sin(tick * 0.31 + i * 5) + Math.sin(tick * 0.77 + i * 2.3)) > 1.6) ? 0.2 : 1, k = flick * (out ? 0.12 : 1);
-                    c.fillStyle = `rgba(255, 226, 170, ${0.25 + 0.75 * k})`; c.beginPath(); c.arc(bx, by, 9, 0, Math.PI * 2); c.fill();
+                // wall torches
+                [310, 640, 970].forEach((bx, i) => {
+                    const by = 190, f1 = Math.sin(tick * 0.07 + i * 5), f2 = Math.sin(tick * 0.13 + i * 2.3);
+                    const k = (0.88 + 0.07 * f1 + 0.05 * f2) * (out ? 0.12 : 1);
+                    c.fillStyle = '#2b2b31'; c.fillRect(bx - 14, by + 30, 28, 7); c.fillRect(bx - 4, by + 30, 8, 30);   // iron bracket
+                    c.fillStyle = '#4a2c17'; c.beginPath(); c.moveTo(bx - 7, by + 8); c.lineTo(bx + 7, by + 8); c.lineTo(bx + 3, by + 50); c.lineTo(bx - 3, by + 50); c.fill();
+                    c.fillStyle = '#1c1210'; c.fillRect(bx - 9, by + 4, 18, 10);   // pitch-soaked wrap
                     c.globalCompositeOperation = 'lighter';
-                    const cone = c.createLinearGradient(0, by, 0, m.y + 10);
-                    cone.addColorStop(0, `rgba(255, 170, 80, ${0.3 * k})`); cone.addColorStop(1, 'rgba(255, 170, 80, 0)');
-                    c.fillStyle = cone; c.beginPath();
-                    c.moveTo(bx - 7, by); c.lineTo(bx + 7, by); c.lineTo(bx + 170, m.y + 10); c.lineTo(bx - 170, m.y + 10); c.fill();
-                    const gl = c.createRadialGradient(bx, by, 0, bx, by, 80);
-                    gl.addColorStop(0, `rgba(255, 200, 120, ${0.55 * k})`); gl.addColorStop(1, 'rgba(255, 200, 120, 0)');
-                    c.fillStyle = gl; c.fillRect(bx - 80, by - 80, 160, 160);
+                    const gl = c.createRadialGradient(bx, by - 8, 0, bx, by - 8, 250);
+                    gl.addColorStop(0, `rgba(255, 150, 50, ${0.45 * k})`); gl.addColorStop(0.4, `rgba(230, 90, 20, ${0.16 * k})`); gl.addColorStop(1, 'rgba(200, 60, 10, 0)');
+                    c.fillStyle = gl; c.fillRect(bx - 250, by - 258, 500, 500);
                     c.globalCompositeOperation = 'source-over';
+                    [['#ea580c', 13, 38], ['#f59e0b', 9, 28], ['#fef3c7', 4, 15]].forEach(([col, w, h], j) => {
+                        const tall = h * k * (1 + 0.14 * Math.sin(tick * 0.11 + i + j * 2)), lean = f2 * (6 - j * 2);
+                        c.fillStyle = col; c.beginPath(); c.moveTo(bx - w, by + 2);
+                        c.quadraticCurveTo(bx - w, by - tall * 0.45, bx + lean, by - tall);
+                        c.quadraticCurveTo(bx + w, by - tall * 0.45, bx + w, by + 2);
+                        c.quadraticCurveTo(bx, by + 8, bx - w, by + 2); c.fill();
+                    });
+                    for (let e = 0; e < 4; e++) { const u = (tick / 160 + e * 0.25 + i * 0.13) % 1;   // embers
+                        c.fillStyle = `rgba(251, 146, 60, ${(1 - u) * k})`; c.fillRect(bx + Math.sin(u * 9 + e) * 9, by - 20 - u * 55, 2.5, 2.5); }
                 });
-                // eyes watching from the pit under the arena
-                [[150, 612], [330, 668], [505, 628], [700, 684], [880, 622], [1060, 662], [1180, 606]].forEach(([ex, ey], i) => {
+                            // eyes watching from the pit under the arena
+                [[50, 650], [252, 622], [422, 690], [648, 668], [1010, 626], [1215, 674]]   // only in gaps between the rubble
+                    .forEach(([ex, ey], i) => {
                     if (Math.sin(tick * 0.03 + i * 2.1) < -0.88) return;                 // blink
                     c.fillStyle = '#ef4444'; c.shadowColor = '#ef4444'; c.shadowBlur = 10;
                     c.beginPath(); c.ellipse(ex - 9, ey, 4, 2.4, 0, 0, Math.PI * 2); c.ellipse(ex + 9, ey, 4, 2.4, 0, 0, Math.PI * 2); c.fill();
@@ -8542,6 +8609,7 @@
                 c.globalCompositeOperation = 'lighter';
                 fighters.forEach(f => {
                     if (!f || f.out) return;
+                    if (!tw.base && t < TW_A && tw.losers.includes(f)) return;
                     const fake = !tw.base && t < TW_A, cx = f.x + f.w / 2, cy = f.y + f.h / 2;
                     const col = fake ? '250, 204, 21' : (f.team === 1 ? '56, 189, 248' : '251, 113, 133');
                     const r = fake ? 150 : 115, a = fake ? 0.22 : (dark > 0 ? 0.13 : 0);
@@ -8573,13 +8641,10 @@
                 const glitch = (tick % 47 < 4) ? (Math.random() - 0.5) * 14 : 0;
                 c.globalAlpha = ta;
                 c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-                c.font = '16px "Press Start 2P", monospace'; c.fillStyle = '#9ca3af';
-                c.fillText('BELOW THE ARENA', 640, 300);
                 c.font = '54px "Press Start 2P", monospace';
-                c.fillStyle = '#7f1d1d'; c.fillText('THE BASEMENT', 640 + 4 + glitch, 372 + 3);
-                c.fillStyle = '#ef4444'; c.fillText('THE BASEMENT', 640 + glitch, 372);
-                c.font = '14px "Press Start 2P", monospace'; c.fillStyle = '#d1d5db';
-                c.fillText('NO ONE LEAVES UNTIL THE SHOW IS OVER', 640, 424);
+                c.fillStyle = '#7f1d1d'; c.fillText('BASEMENT', 640 + 4 + glitch, 372 + 3);
+                c.fillStyle = '#ef4444'; c.fillText('BASEMENT', 640 + glitch, 372);
+                c.font = '14px "Press Start 2P", monospace';
                 c.fillStyle = '#facc15';
                 c.fillText('\u2605\u2605\u2605     LIVES RESTORED     \u2605\u2605\u2605', 640, 462);
             }
@@ -10290,7 +10355,7 @@
                         c.restore();
                         return;
                     }
-                    if (f.invuln > 0 && f.dashTimer <= 0 && Math.floor(tick / 4) % 2 === 0) return;
+                    if (f.invuln > 0 && f.dashTimer <= 0 && Math.floor(tick / 4) % 2 === 0 && !superCine && !supers.length) return;   // no invulnerability blink while any super runs
                     const cx = f.x + f.w / 2;
                     const cy = f.y + f.h / 2;
                     const feetY = f.y + f.h;
@@ -10480,8 +10545,10 @@
             });
             c.globalAlpha = 1;
             drawColoTwistTop(c, st);
+            superDrawWorld(c);
 
             c.restore();
+            superDrawScreen(c, cw, ch);
 
             if (koFlash > 0) {
                 c.fillStyle = `rgba(255,255,255,${koFlash * 0.45})`;
@@ -10524,6 +10591,661 @@
         const STEP_MS = 1000 / 60;
         let lastFrameTime = 0;
         let stepAccumulator = 0;
+        /* ===================== SUPERS (final smashes) ===================== */
+        const SUPER_NAMES = { pawn: ['PROMOTION MARCH', '♟'], knight: ["KNIGHT'S TOUR", '♞'], rook: ['CASTLE CRUSH', '♜'],
+            bishop: ['HOLY DIAGONALS', '♝'], queen: ['ROYAL DOMINION', '♛'], king: ['CHECKMATE', '♚'] };
+        let supers = [], superCine = null, superHitting = false;
+        superBusy = () => supers.length > 0 || !!superCine;
+        const CINE = 120;
+        let sAlpha = 1, sDt = 1, sLast = 0;
+        const sLerp = (a, b, u) => a + (b - a) * u;
+        const sEase = u => { u = Math.min(1, Math.max(0, u)); return u * u * u * (u * (u * 6 - 15) + 10); };
+        // spins one way, then swings back and forth (same speed at the handover, so no jerk)
+        const sAngle = (s, t) => {
+            const u = Math.max(0, t - 25), v = 0.016, ramp = 30, spin = 100, swing = 0.34;
+            const turn = x => (x < ramp ? x * x / (2 * ramp) : x - ramp / 2) * v;
+            return (u < spin ? turn(u) : turn(spin) + swing * Math.sin((u - spin) * v / swing)) * (s.spin || s.dir);
+        };
+        const cineT = () => superCine ? superCine.t + sAlpha : 0;
+        const cineK = () => superCine ? sEase(cineT() / 32) * sEase((CINE - cineT()) / 24) : 0;
+        const sMid = o => ({ x: o.x + o.w / 2, y: o.y + o.h / 2 });
+        const sFoes = f => enemiesOf(f).filter(o => !(o.respawnTimer > 0));
+        function sHit(f, o, dmg, kb, dx, dy) {
+            o.shielding = false; superHitting = true;
+            applyHit(f, o, dmg * 1.35, kb >= 15 ? kb * 1.3 : kb, dx, dy, true);
+            superHitting = false;
+        }
+        // Meter fills slower than before, and far slower once a fighter has spent a super.
+        const sGain = (f, amt) => { f.meter = Math.min(100, (f.meter || 0) + amt * (f.usedSuper ? 0.2 : 0.65)); };
+        const baseApplyHit = applyHit;
+        applyHit = function (a, t, ...rest) {
+            const before = t.damage;
+            baseApplyHit(a, t, ...rest);
+            const d = t.damage - before;
+            if (superHitting || d <= 0) return;
+            if (a) sGain(a, d * 0.8);
+            sGain(t, d * 0.55);
+        };
+        function castSuper(f, free) {
+            if (NET.room || appState !== 'playing' || !f || f.out || f.respawnTimer > 0) return;
+            if (supers.some(s => s.f === f) || (!free && (f.meter || 0) < 100)) return;
+            const [name, icon] = SUPER_NAMES[f.id];
+            f.meter = 0; if (!free) f.usedSuper = true; f.ledgeGrabbed = false; f.hitstun = 0; f.shielding = false;
+            supers.push({ f, id: f.id, t: f.id === 'knight' ? 154 : 0, home: { x: f.x, y: f.y }, dir: f.facing, fx: [],
+                spin: f.id === 'queen' ? (simRand() < 0.5 ? -1 : 1) : 0 });
+            superCine = { f, t: 0 };
+            sAura(f.id); shakeMag = 10;
+        }
+        const QUEEN_SPOT = { x: 640, y: 230 };
+        const SKY = { pawn: { glyph: '♟', end: 307 }, bishop: { glyph: '♝', end: 439 }, queen: { glyph: '♛', end: 390 } };
+        const SUPER_RUN = {
+            // Eight pawns march across the board; the caster is promoted at the end.
+            pawn(s, f, st) {
+                const t = s.t - 45;   // flight time before the march
+                f.vx = 0; f.vy = 0;
+                if (s.t <= 30) { f.x = s.home.x; f.y = s.home.y; }
+                else { f.x = st.main.x + st.main.w / 2 - f.w / 2; f.y = st.main.y - f.h; }
+                const start = s.dir > 0 ? st.main.x - 60 : st.main.x + st.main.w + 60;
+                if (t % 9 === 1 && t < 198) s.fx.push({ x: start, y: st.main.y, hit: new Set() });
+                s.fx.forEach(p => {
+                    p.x += s.dir * 15;
+                    sFoes(f).forEach(o => {
+                        const m = sMid(o);
+                        if (!p.hit.has(o) && Math.abs(m.x - p.x) < 40 && Math.abs(m.y - p.y + 40) < 130) { p.hit.add(o); sHit(f, o, 9, 3, s.dir * 0.5, -0.8); }
+                    });
+                });
+                if (t === 230) {
+                    if (!f.promoted) triggerPawnPromotion(f, 'MARCH COMPLETE');
+                    sFoes(f).forEach(o => { if (Math.abs(o.x - f.x) < 330) sHit(f, o, 30, 17, Math.sign(o.x - f.x) || 1, -0.8); });
+                    spawnBurst(sMid(f).x, sMid(f).y, '#facc15', 40);
+                }
+                return t > 262;
+            },
+            // Five L-shaped leaps through the enemy, then a dive.
+            knight(s, f) {
+                const t = s.t;
+                if (t < 170) {   // immediate dash: the combo only starts if the dash connects
+                    if (s.y === undefined) s.y = f.y;
+                    f.y = s.y; f.vx = 0; f.vy = 0; f.facing = s.dir;
+                    if (t === 155) { spawnBurst(f.x + f.w / 2, f.y + f.h / 2, f.def.color, 22); playSfx('dash'); }
+                    f.x += s.dir * 32; f.scaleX = 1.36; f.scaleY = 0.72;
+                    if (t % 2 === 0) spawnDashAfterimage(f);
+                    (s.trail = s.trail || []).push(sMid(f));
+                    if (s.trail.length > 10) s.trail.shift();
+                    s.o = sFoes(f).find(e => Math.abs(e.x - f.x) < 60 && Math.abs(e.y - f.y) < 60);
+                    if (s.o) { sHit(f, s.o, 5, 2, s.dir * 0.4, -0.4); s.t = 169; return false; }
+                    return t >= 169;   // whiffed
+                }
+                const o = sFoes(f).includes(s.o) ? s.o : null;
+                if (o && t >= 170 && t < 300) {
+                    const n = Math.floor((t - 170) / 13), k = (t - 170) % 13, side = n % 2 ? 1 : -1;
+                    if (k === 0) s.from = { x: f.x, y: f.y };
+                    const u = Math.min(1, k / 8), tx = o.x + side * 70, ty = o.y - (n % 3) * 30;
+                    f.x = sLerp(s.from.x, tx, sEase(u)); f.y = sLerp(s.from.y, ty, sEase(u)) - Math.sin(Math.PI * u) * 70; f.facing = -side;
+                    if (k === 8) {
+                        s.fx.push({ a: { x: s.from.x + 22, y: s.from.y + 30 }, b: sMid(f), life: 34 });
+                        sHit(f, o, 12, 3, -side * 0.4, -0.5); spawnBurst(sMid(o).x, sMid(o).y, f.def.color, 16);
+                    }
+                }
+                if (t === 300) s.from = { x: f.x, y: f.y };
+                if (t >= 300 && t <= 330) {
+                    const tx = o ? o.x : s.from.x, ty = o ? o.y : s.home.y, up = sEase((t - 300) / 16), down = Math.pow(Math.max(0, (t - 320) / 10), 3);
+                    f.x = sLerp(s.from.x, tx, up); f.y = sLerp(sLerp(s.from.y, ty - 270, up), ty, down);
+                }
+                if (t === 330) { sFoes(f).forEach(e => { if (Math.abs(e.x - f.x) < 170) sHit(f, e, 75, 22, Math.sign(e.x - f.x) || s.dir, -1); }); shakeMag = 30; spawnBurst(sMid(f).x, f.y + f.h, '#fff', 50); }
+                if (t <= 330) { f.vx = 0; f.vy = 0; }
+                return t > 354;
+            },
+            // Two giant towers slam together on the target.
+            rook(s, f, st) {
+                const t = s.t, o = sFoes(f).sort((a, b) => Math.abs(sMid(a).x - 640) - Math.abs(sMid(b).x - 640))[0];
+                f.x = s.home.x; f.y = s.home.y; f.vx = 0; f.vy = 0;   // the real body waits; flight is purely visual
+                if (t === 1) s.at = { x: (o || f).x + 22, y: st.main.y };
+                if (o && t < 96) s.at.x += (o.x + 22 - s.at.x) * 0.15;
+                if (t === 95 && !(o && Math.abs(sMid(o).x - 640) < st.main.w / 2 - 130)) { s.miss = true; s.t = 250; return false; }
+                if (t === 130) s.fx = sFoes(f).filter(e => Math.abs(sMid(e).x - s.at.x) < 320 && Math.abs(sMid(e).y - (s.at.y - 165)) < 230);
+                if (t >= 130 && t < 240) s.fx.forEach(e => {
+                    if (e.respawnTimer > 0) return;
+                    const room = Math.max(8, sRookGap(t) - e.w / 2), dx = sMid(e).x - s.at.x;
+                    if (Math.abs(dx) > room) { e.x = s.at.x + Math.sign(dx) * room - e.w / 2; e.vx = 0; }
+                });
+                if (t === 150 || t === 190 || t === 240) {
+                    const last = t === 240;
+                    s.fx.forEach(e => { if (!(e.respawnTimer > 0)) sHit(f, e, last ? 90 : 32, last ? 23 : 3, last ? s.dir * 0.25 : 0, last ? -1 : -0.3); });
+                    shakeMag = last ? 34 : 18; spawnBurst(s.at.x, s.at.y - 110, '#fdba74', last ? 70 : 26);
+                }
+                if (t === 290) { shakeMag = 16; spawnBurst(f.x + 22, f.y + f.h, '#fb923c', 30); }
+                return t > 298;
+            },
+            // Three volleys of crossing beams: a thin warning, then the strike.
+            bishop(s, f) {
+                const o = sFoes(f)[0], t = s.t - 45;
+                f.x = s.home.x; f.y = s.home.y; f.vx = 0; f.vy = 0;
+                if (t % 32 === 1 && t < 364 && o) s.fx.push({ ...sMid(o), age: 0, last: t > 340, hit: new Set() });
+                s.fx.forEach(b => {
+                    if (++b.age !== 30) return;
+                    sFoes(f).forEach(e => {
+                        const m = sMid(e), dx = m.x - b.x, dy = m.y - b.y;
+                        if (!b.hit.has(e) && Math.min(Math.abs(dx - dy), Math.abs(dx + dy)) < 62) b.hit.add(e), sHit(f, e, b.last ? 64 : 32, b.last ? 18 : 6, Math.sign(dx) || 1, -0.8);
+                    });
+                    shakeMag = 14;
+                });
+                return t > 394;
+            },
+            // She rises and sweeps beams in all eight directions she can move.
+            queen(s, f, st) {
+                f.vx = 0; f.vy = 0; f.x = s.home.x; f.y = s.home.y;
+                const t = s.t - 45;   // flight time before the attack
+                s.ang = sAngle(s, t);
+                if (t > 25 && t < 250 && t % 7 === 0) sFoes(f).forEach(o => {
+                    const a = QUEEN_SPOT, m = sMid(o), d = Math.hypot(m.x - a.x, m.y - a.y), q = Math.PI / 4;
+                    const th = Math.atan2(m.y - a.y, m.x - a.x), off = ((th - s.ang) % q + q) % q;
+                    if (Math.min(off, q - off) * d < 46) { (s.marked = s.marked || new Set()).add(o); sHit(f, o, 8, 2, Math.cos(th) * 0.5, -0.4); }
+                });
+                if (t === 256) s.pins = sFoes(f).filter(e => s.marked && s.marked.has(e)).map(e => ({ e, x: e.x, y: e.y }));
+                if (t >= 256 && t < 312) s.pins.forEach(p => {
+                    if (p.e.respawnTimer > 0) return;
+                    const u = sEase((t - 278) / 26);   // held still until the pawns arrive, then hauled to center
+                    p.e.x = sLerp(p.x, QUEEN_SPOT.x - p.e.w / 2, u); p.e.y = sLerp(p.y, st.main.y - p.e.h, u); p.e.vx = 0; p.e.vy = 0; p.e.hitstun = 3;
+                });
+                if (t === 312) {
+                    s.pins.forEach(p => { if (!(p.e.respawnTimer > 0)) sHit(f, p.e, 100, 25, s.dir * 0.35, -1); });
+                    shakeMag = 40; koFlash = 1; spawnBurst(QUEEN_SPOT.x, st.main.y - 30, '#f9a8d4', 90);
+                }
+                return t > 345;
+            },
+            // One second to get away from the king; anyone still close is caged until the last king falls.
+            king(s, f) {
+                const u = s.t - 60;
+                if (u < 1) return false;
+                if (u === 1) {
+                    s.fx = sFoes(f).filter(o => Math.hypot(sMid(o).x - sMid(f).x, sMid(o).y - sMid(f).y) < 280).map(o => ({ o, x: o.x, y: o.y }));
+                    if (!s.fx.length) return true;
+                }
+                s.fx = s.fx.filter(p => !(p.o.respawnTimer > 0));
+                const t = (u - 1) % 90 + 1, last = u > 180;
+                if (u < 260) s.fx.forEach(p => { p.o.x = p.x; p.o.y = p.y; p.o.vx = 0; p.o.vy = 0; p.o.hitstun = 3; });
+                if (t === 80) { s.fx.forEach(p => sHit(f, p.o, last ? 90 : 34, last ? 23 : 6, s.dir * 0.6, -1)); shakeMag = 34; koFlash = 1; s.fx.forEach(p => spawnBurst(p.x + 22, p.y + 30, '#facc15', 45)); }
+                return u > 285;
+            }
+        };
+        // ---- Super sounds (synthesized, respects the mute toggle) ----
+        let sBus = null;
+        function sOut() {
+            if (isMuted || window.__quiet) return null;
+            initAudio(); if (!audioCtx) return null;
+            if (!sBus) { sBus = audioCtx.createDynamicsCompressor(); sBus.connect(audioCtx.destination); }
+            return audioCtx;
+        }
+        // shared envelope: soft attack, smooth exponential tail
+        function sEnv(ac, src, at, dur, vol, attack) {
+            const g = ac.createGain();
+            g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + attack);
+            g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+            src.connect(g); g.connect(sBus); src.start(at); src.stop(at + dur + 0.05);
+        }
+        function sTone(f0, f1, dur, vol, type = 'sine', delay = 0, attack = 0.01) {
+            const ac = sOut(); if (!ac) return;
+            const o = ac.createOscillator(), at = ac.currentTime + delay;
+            o.type = type; o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur);
+            sEnv(ac, o, at, dur, vol, attack);
+        }
+        function sNoise(f0, f1, dur, vol, delay = 0, attack = 0.01, type = 'bandpass') {
+            const ac = sOut(); if (!ac) return;
+            const n = ac.createBufferSource(), fl = ac.createBiquadFilter(), at = ac.currentTime + delay;
+            n.buffer = noiseBuffer(ac); fl.type = type;
+            fl.frequency.setValueAtTime(f0, at); fl.frequency.exponentialRampToValueAtTime(f1, at + dur);
+            n.connect(fl);
+            const out = { connect: g => fl.connect(g), start: t => n.start(t), stop: t => n.stop(t) };
+            sEnv(ac, out, at, dur, vol, attack);
+        }
+        const sBoom = (v = 0.35) => { sTone(130, 30, 0.8, v); sNoise(2400, 80, 0.7, v * 0.8, 0, 0.005, 'lowpass'); };
+        const sChord = (notes, dur, vol, type, gap = 0) => notes.forEach((n, i) => sTone(n, n * 1.003, dur, vol, type, i * gap, 0.03));
+        const S_ROOT = { pawn: 110, knight: 98, rook: 65, bishop: 131, queen: 147, king: 73 };
+        function sAura(id) {   // swelling drone, rising wind and a heartbeat
+            const r = S_ROOT[id];
+            [1, 1.5, 2.01].forEach((m, i) => sTone(r * m, r * m * 1.06, 1.9, 0.09 - i * 0.02, i ? 'triangle' : 'sawtooth', 0, 0.9));
+            sNoise(180, 3200, 1.8, 0.12, 0, 1.3);
+            [0, 0.45, 0.9].forEach(d => sTone(70, 40, 0.3, 0.25, 'sine', d));   // heartbeat
+        }
+        function sCue(id, t) {
+            if (id === 'queen' || id === 'bishop' || id === 'pawn') t -= 45;
+            if (id === 'king') t = t > 60 ? (t - 61) % 90 + 1 : 0;
+            if (id === 'pawn') {
+                if (t < 198 && t % 9 === 1) { sTone(160, 60, 0.14, 0.25); sNoise(1800, 900, 0.09, 0.12); }
+                if (t === 220) sChord([392, 523, 659, 784], 0.8, 0.09, 'square', 0.07);
+                if (t === 230) sBoom();
+            } else if (id === 'knight') {
+                if (t >= 170 && t < 300 && (t - 170) % 13 === 0) sNoise(400, 3200, 0.18, 0.16, 0, 0.09);
+                if (t >= 170 && t < 300 && (t - 170) % 13 === 8) { sChord([880, 1320, 2093], 0.22, 0.05, 'triangle'); sTone(180, 55, 0.15, 0.22); }
+                if (t === 300) sTone(200, 1400, 0.45, 0.11, 'sawtooth', 0, 0.3);
+                if (t === 320) sNoise(4000, 200, 0.18, 0.28);
+                if (t === 330) { sBoom(0.6); sChord([55, 110, 165], 1.4, 0.1, 'square'); }
+            } else if (id === 'rook') {
+                if (t === 8) { sNoise(200, 4000, 0.45, 0.3, 0, 0.2); sTone(80, 500, 0.45, 0.15, 'sawtooth', 0, 0.2); }
+                if (t === 34) sNoise(3000, 120, 1.1, 0.25, 0, 0.4, 'lowpass');
+                if (t === 96) { sChord([65, 98, 131], 1.4, 0.11, 'sawtooth'); sNoise(80, 300, 1.2, 0.3, 0, 0.4, 'lowpass'); }
+                if (t === 150 || t === 190) { sBoom(0.35); sChord([98, 147], 0.4, 0.09, 'square'); }
+                if (t === 214) sTone(55, 220, 0.42, 0.14, 'sawtooth', 0, 0.35);
+                if (t === 240) { sBoom(0.6); sChord([49, 98, 147, 233], 1.4, 0.09, 'square'); }
+                if (t === 262) sNoise(3500, 250, 0.45, 0.2, 0, 0.3);
+                if (t === 290) sBoom(0.3);
+            } else if (id === 'bishop') {
+                if (t < 364 && t % 32 === 1) sChord([784, 988, 1175], 0.45, 0.05, 'sine', 0.08);
+                if (t < 384 && t % 32 === 30) { sTone(1600, 200, 0.35, 0.09, 'sawtooth'); sNoise(5000, 900, 0.3, 0.18); sChord([262, 392, 523], 0.6, 0.07, 'triangle'); }
+            } else if (id === 'queen') {
+                if (t >= 258 && t < 304 && t % 7 === 0) { sTone(150, 60, 0.12, 0.2); sNoise(1600, 800, 0.08, 0.1); }
+                if (t === 278) sChord([330, 494], 0.25, 0.07, 'square');
+                if (t === 1) sTone(220, 880, 0.45, 0.12, 'triangle', 0, 0.3);
+                if (t === 26) [220, 277, 330, 440].forEach(n => sTone(n, n * 1.5, 3.8, 0.05, 'sawtooth', 0, 0.3));
+                if (t > 25 && t < 250 && t % 14 === 0) sNoise(1500, 4000, 0.2, 0.09, 0, 0.08);
+                if (t === 256) { sTone(110, 1760, 0.9, 0.12, 'sawtooth', 0, 0.8); sNoise(200, 7000, 0.9, 0.2, 0, 0.82); }
+                if (t === 312) { sBoom(0.65); sChord([73, 147, 294, 370, 440], 1.8, 0.08, 'sawtooth'); sNoise(8000, 500, 1.2, 0.25); }
+            } else if (id === 'king') {
+                if (t === 1) { [0, 0.08, 0.16, 0.24].forEach(d => sNoise(3000, 2500, 0.07, 0.15, d)); sChord([147, 220], 1.2, 0.09, 'square'); }
+                if (t === 45) sTone(900, 80, 0.6, 0.12, 'sawtooth', 0, 0.45);
+                if (t === 80) { sBoom(0.6); sChord([73, 176, 220, 311], 2, 0.1, 'sine'); }
+            }
+        }
+        // ---- Super soundtrack: arena music cuts out, a 172 BPM battle loop takes over ----
+        let sMus = null, sNext = 0, sStep = 0;
+        const baseMusicTick = musicTick;
+        musicTick = function () {
+            baseMusicTick();
+            const on = !paused && appState === 'playing' && !!(superCine || supers.length);
+            Music.duckArena(on);
+            const ac = audioCtx; if (!ac) return;
+            if (!on || isMuted || !Music.isOn() || !sOut()) {   // fade the loop away
+                if (sMus) { const old = sMus; sMus = null; old.gain.setTargetAtTime(0, ac.currentTime, 0.08); setTimeout(() => old.disconnect(), 700); }
+                return;
+            }
+            if (!sMus) { sMus = ac.createGain(); sMus.connect(sBus); sNext = ac.currentTime + 0.03; sStep = 0; }
+            if (sNext < ac.currentTime) sNext = ac.currentTime;
+            const sd = 60 / 172 / 4;
+            while (sNext < ac.currentTime + 0.15) { superBeat(sStep++, sNext - ac.currentTime, sd); sNext += sd; }
+        };
+        function superBeat(i, d, sd) {
+            const dest = sBus; sBus = sMus;   // send this step's notes through the loop's own fader
+            const s = i % 16, hz = n => 55 * Math.pow(2, n / 12), root = [0, 0, -4, -2][Math.floor(i / 16) % 4];
+            if (s % 4 === 0 || s === 14) sTone(150, 42, 0.18, 0.42, 'sine', d, 0.004);              // kick
+            if (s === 4 || s === 12) { sNoise(2200, 1200, 0.16, 0.25, d, 0.003); sTone(220, 120, 0.1, 0.12, 'triangle', d); }
+            sNoise(9000, 8000, 0.04, s % 2 ? 0.05 : 0.09, d, 0.002, 'highpass');                     // hats
+            const b = hz(root + (s % 8 === 6 ? 12 : s % 8 === 7 ? 1 : 0));                           // galloping bass
+            sTone(b, b, sd * 0.9, 0.13, 'sawtooth', d);
+            if (s % 2 === 0) { const n = hz(root + 36 + [0, 3, 7, 12, 8, 7, 3, 1][s / 2]); sTone(n, n, sd * 1.7, 0.035, 'square', d); }
+            if (s === 0) [24, 27, 31].forEach(n => sTone(hz(root + n), hz(root + n) * 1.006, sd * 15, 0.035, 'sawtooth', d, 0.06));   // choir-like stab
+            if (s === 0) { sNoise(120, 160, sd * 16, 0.18, d, 0.2, 'lowpass'); sNoise(300, 6000, sd * 16, 0.05, d, sd * 14); }   // roar and riser
+            sBus = dest;
+        }
+        const baseSimStep = simStep;
+        simStep = function () {
+            if (paused) return;
+            if (appState !== 'playing') { supers = []; superCine = null; return baseSimStep(); }
+            if (superCine) { if (++superCine.t >= CINE || !fighters.includes(superCine.f)) superCine = null; return; }   // cinematic freeze
+            const frozen = hitstop > 0;
+            fighters.forEach(f => { f.px = f.x; f.py = f.y; });
+            particles.forEach(p => { p.px = p.x; p.py = p.y; });
+            baseSimStep();
+            if (frozen || NET.room || appState !== 'playing') return;
+            fighters.forEach((f, i) => {
+                if (f.out || f.respawnTimer > 0) return;
+                sGain(f, 0.008);
+                const bot = i > 1 || (i === 1 && mode !== 'pvp');
+                if (bot && f.meter >= 100 && Math.random() < 0.02) castSuper(f);
+            });
+            supers = supers.filter(s => {
+                if (!fighters.includes(s.f) || s.f.out || s.f.respawnTimer > 0) return false;
+                s.t++; s.f.invuln = Math.max(s.f.invuln, 2);
+                sCue(s.id, s.t);
+                superHue = sHue(s.f);
+                const done = SUPER_RUN[s.id](s, s.f, STAGES[stageId]);
+                superHue = null;
+                return !done;
+            });
+        };
+        window.addEventListener('keydown', e => {
+            if (e.repeat || paused || (e.target && e.target.tagName === 'INPUT')) return;
+            if (e.code === 'KeyJ') castSuper(fighters[0]);
+            if (e.code === 'Quote' && mode === 'pvp') castSuper(fighters[1]);
+        });
+        function sGlyph(c, ch, x, y, size, fill) {
+            c.font = `${size}px serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineWidth = Math.max(3, size / 22); c.strokeStyle = '#020617'; c.strokeText(ch + '\uFE0E', x, y);
+            c.fillStyle = fill; c.fillText(ch + '\uFE0E', x, y);
+        }
+        function sLine(c, pts, w, color) {
+            c.strokeStyle = color; c.lineWidth = w; c.beginPath();
+            pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.stroke();
+        }
+        function sBeam(c, pts, w, color) { sLine(c, pts, w, color + '55'); sLine(c, pts, w * 0.55, color); sLine(c, pts, w * 0.2, '#fff'); }
+        /* ---------- special-skin super animations (visual only) ---------- */
+        const sTheme = f => cosAlien(f) ? 'alien' : cosGotham(f) ? 'gotham' : cosMagnus(f) ? 'magnus' : cosFischer(f) ? 'fischer' : cosGambit(f) ? 'gambit' : null;
+        const S_HUE = { alien: 135, gotham: 182, magnus: 202, fischer: 38, gambit: 350 };
+        function sHue(f) { const k = f && sTheme(f); return k ? S_HUE[k] : cosAtkHue(f); }
+        if (document.fonts) document.fonts.load('20px "Press Start 2P"').catch(() => {});
+        function sPixelText(c, text, x, y, size) {
+            c.font = `${Math.round(size)}px "Press Start 2P", monospace`; c.textAlign = 'center'; c.textBaseline = 'middle';
+            c.lineWidth = 5; c.strokeStyle = '#020617'; c.strokeText(text, x, y);
+            c.fillStyle = '#e0f2fe'; c.fillText(text, x, y);
+        }
+        const S_FLY = new Map(), FLY_MS = 650;   // alien + magnus props: when each arrived / left
+        function sDrawSpecials(c) {
+            const now = performance.now();
+            supers.forEach(s => {
+                const k = sTheme(s.f);
+                if (k !== 'alien' && k !== 'magnus' && k !== 'gotham') return sSpecial(c, s, s.t - 1 + sAlpha, 1);
+                if (!superCine && !S_FLY.has(s)) S_FLY.set(s, { born: now, gone: 0 });
+            });
+            S_FLY.forEach((v, s) => {
+                if (!v.gone && !supers.includes(s)) v.gone = now;
+                const inn = Math.min(1, (now - v.born) / FLY_MS), out = v.gone ? (now - v.gone) / FLY_MS : 0;
+                if (out >= 1 || appState !== 'playing') return S_FLY.delete(s);
+                sSpecial(c, s, (now - v.born) * 0.06, sEase(inn) * (1 - sEase(out)), v.gone ? 1 : -1);
+            });
+        }
+        function sSpecial(c, s, rt, p, side) {
+            const f = s.f, k = sTheme(f); if (!k) return;
+            const sky = SKY[s.id] || s.id === 'rook', m = sky ? { x: 640, y: 230 } : sMid(f), foes = sFoes(f);
+            const ring = (x, y, r, col, w, a) => { c.globalAlpha = a; c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); };
+            const fade = sEase(rt / 20);
+            c.save(); c.shadowBlur = 22;
+            if (k === 'alien') {            // mothership, tractor beams, orbiting drones
+                const x = m.x + Math.sin(rt * 0.04) * 90 + (side || 0) * (1 - p) * 800, y = m.y - 190 - (1 - p) * 220, beam = p * p * p;
+                c.shadowColor = '#22c55e';
+                foes.forEach(e => { const q = sMid(e); c.globalAlpha = beam * (0.18 + 0.1 * Math.sin(rt * 0.3)); c.fillStyle = '#4ade80';
+                    c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.lineTo(q.x + 42, q.y + 34); c.lineTo(q.x - 42, q.y + 34); c.fill();
+                    for (let i = 0; i < 3; i++) { const u = (rt / 30 + i / 3) % 1; c.globalAlpha = beam * (1 - u); c.strokeStyle = '#bbf7d0'; c.lineWidth = 2;
+                        c.beginPath(); c.ellipse(q.x, sLerp(q.y + 34, y + 20, u), sLerp(40, 14, u), 7, 0, 0, 7); c.stroke(); } });
+                c.globalAlpha = Math.min(1, p * 3); c.fillStyle = '#14532d'; c.beginPath(); c.ellipse(x, y, 78, 20, 0, 0, 7); c.fill();
+                c.fillStyle = '#86efac'; c.beginPath(); c.ellipse(x, y - 12, 30, 22, 0, Math.PI, 0); c.fill();
+                for (let i = 0; i < 6; i++) { c.fillStyle = (i + (rt / 6 | 0)) % 2 ? '#f0fdf4' : '#22c55e'; c.fillRect(x - 58 + i * 22, y - 2, 6, 6); }
+                for (let i = 0; i < 4; i++) { const a = rt * 0.08 + i * 1.57; sGlyph(c, '👽', m.x + Math.cos(a) * (85 + (1 - p) * 600), m.y + Math.sin(a) * (30 + (1 - p) * 350), 20, '#4ade80'); }
+            } else if (k === 'gotham') {    // searchlights, pixel shouts
+                c.shadowColor = '#38bdf8';
+                [-1, 1].forEach(d => { const x = m.x + d * 320, y = m.y + 260, tx = m.x + Math.sin(rt * 0.05 * d) * 200;
+                    const far = 3, ex = w => x + (tx + w - x) * far, ey = y - 480 * far;   // beam runs well past the top of the screen
+                    const g = c.createLinearGradient(0, y, 0, m.y - 420);
+                    g.addColorStop(0, 'rgba(125,211,252,1)'); g.addColorStop(0.55, 'rgba(125,211,252,0.65)'); g.addColorStop(1, 'rgba(125,211,252,0)');
+                    c.globalAlpha = p * 0.24; c.fillStyle = g;
+                    c.beginPath(); c.moveTo(x, y); c.lineTo(ex(-60), ey); c.lineTo(ex(60), ey); c.fill(); });
+                const u = (rt % 55) / 55; c.globalAlpha = p * (1 - u);
+                sPixelText(c, ['THE ROOK!!', 'BOOM!', 'WHAT?!', 'SACRIFICE!'][(rt / 55 | 0) % 4], m.x, m.y - 110 - u * 30, 20 + 10 * sEase(u * 4));
+            } else if (k === 'magnus') {    // ice crown, frost shockwaves, orbiting shards
+                c.shadowColor = '#7dd3fc';
+                for (let i = 0; i < 3; i++) { const u = (rt / 50 + i / 3) % 1; ring(m.x, m.y, 20 + u * 260, '#bae6fd', 8 * (1 - u), p * (1 - u)); }
+                c.globalAlpha = Math.min(1, p * 3);
+                for (let i = 0; i < 10; i++) { const a = rt * 0.05 + i * 0.628; c.save(); c.translate(m.x + Math.cos(a) * (110 + (1 - p) * 600), m.y + Math.sin(a) * (45 + (1 - p) * 350)); c.rotate(a);
+                    c.fillStyle = '#e0f2fe'; c.beginPath(); c.moveTo(0, -18); c.lineTo(5, 0); c.lineTo(0, 18); c.lineTo(-5, 0); c.fill(); c.restore(); }
+                sGlyph(c, '♛', m.x, m.y - 80 - (1 - p) * 450 + Math.sin(rt * 0.1) * 6, 46, '#7dd3fc');
+                foes.forEach(e => sGlyph(c, '❄', sMid(e).x, e.y - 30 - (1 - p) * 450, 30 + 6 * Math.sin(rt * 0.2), '#f0f9ff'));
+            } else if (k === 'fischer') {   // target rings, ticking clock, move 11...
+                c.shadowColor = '#f59e0b';
+                foes.forEach(e => { const q = sMid(e); ring(q.x, q.y, 36 + 6 * Math.sin(rt * 0.2), '#fde68a', 3, fade); });
+                } else {                        // gambit: ceiling chessboard, falling pieces, rose petals
+                c.shadowColor = '#dc2626';
+                for (let y = 0; y < 4; y++) for (let x = 0; x < 8; x++) { c.globalAlpha = fade * 0.3 * (1 - y / 5); c.fillStyle = (x + y) % 2 ? '#dc2626' : '#f8fafc';
+                    const w = 80 - y * 7; c.fillRect(m.x + (x - 4) * w, m.y - 250 + y * 32, w, 30); }
+                for (let i = 0; i < 26; i++) { const u = (rt / 110 + i * 0.038) % 1; c.globalAlpha = fade * (1 - u); c.fillStyle = '#e11d48';
+                    c.beginPath(); c.ellipse(m.x - 300 + (i * 97) % 600 + Math.sin(rt * 0.08 + i) * 20, m.y - 200 + u * 340, 7, 4, rt * 0.1 + i, 0, 7); c.fill(); }
+            }
+            c.restore();
+        }
+        function superDrawWorld(baseC) {
+            supers.forEach(s => { const c = cosTintCtx(baseC, sHue(s.f));
+                const f = s.f, m = sMid(f), col = f.def.color, rt = s.t - 1 + sAlpha;
+                c.save(); c.globalAlpha = sEase(rt / 10); c.lineCap = 'round';
+                if (s.id === 'pawn') s.fx.forEach(q => {
+                    const p = { x: q.x - s.dir * 15 * (1 - sAlpha), y: q.y };
+                    c.globalAlpha = sEase((p.x - (s.dir > 0 ? STAGES[stageId].main.x - 60 : STAGES[stageId].main.x + STAGES[stageId].main.w + 60)) * s.dir / 120);
+                    sGlyph(c, '♟', p.x - s.dir * 28, p.y - 42, 84, col + '55');
+                    sGlyph(c, '♟', p.x, p.y - 42 - Math.abs(Math.sin(p.x / 30)) * 14, 88, col);
+                });
+                if (s.id === 'knight' && s.t < 169 && s.trail && s.trail.length > 1) fxRibbon(c, s.trail, 40, col, '#f5f3ff', s.trail.length / 10);
+                if (s.id === 'knight') s.fx.forEach(l => {
+                    l.life -= sDt; if (l.life <= 0) return;
+                    c.globalAlpha = l.life / 34;
+                    sBeam(c, [[l.a.x, l.a.y], [l.b.x, l.a.y], [l.b.x, l.b.y]], 16, col);
+                });
+                if (s.id === 'rook' && rt >= 130 && !s.miss) sRookWalls(c, s, rt);
+                if (s.id === 'bishop') s.fx.forEach(b => {
+                    const age = b.age + sAlpha; if (age > 48) return;
+                    [-1, 1].forEach(k => {
+                        const pts = [[b.x - 700, b.y - 700 * k], [b.x + 700, b.y + 700 * k]];
+                        if (age < 30) { c.globalAlpha = sEase(age / 12); c.setLineDash([14, 12]); c.lineDashOffset = -age * 3; sLine(c, pts, 1 + age / 10, col); c.setLineDash([]); }
+                        else { c.globalAlpha = 1 - sEase((age - 38) / 10); sBeam(c, pts, sEase((age - 30) / 5) * (1 - sEase((age - 36) / 12)) * (b.last ? 120 : 80), col); }
+                    });
+                });
+                if (s.id === 'queen') {
+                    const m = QUEEN_SPOT, qt = rt - 45;
+                    if (qt > 25 && qt < 253) for (let i = 0; i < 8; i++) {
+                        const a = sAngle(s, qt) + i * Math.PI / 4;
+                        sBeam(c, [[m.x, m.y], [m.x + Math.cos(a) * 900, m.y + Math.sin(a) * 900]], (36 + Math.sin(qt * 0.35) * 5) * sEase((qt - 25) / 14) * sEase((253 - qt) / 10), col);
+                    }
+                    
+                    const floor = STAGES[stageId].main.y;
+                    if (qt > 256 && qt < 312) {   // gathering: rings collapse into a growing orb
+                        const g = sEase((qt - 256) / 44);
+                        for (let i = 0; i < 3; i++) {
+                            const u = ((qt - 256) / 20 + i / 3) % 1;
+                            c.globalAlpha = u; c.strokeStyle = col; c.lineWidth = 6 * u;
+                            c.beginPath(); c.arc(m.x, m.y, 220 * (1 - u) + 10, 0, 7); c.stroke();
+                        }
+                        c.globalAlpha = 1; sBeam(c, [[m.x, m.y], [m.x + 0.1, m.y]], 140 * g, col);
+                        
+                    }
+                    if (s.pins && qt < 346) s.pins.forEach(p => [-1, 1].forEach(side => {   // pawn escorts
+                        const edge = side < 0 ? -420 : 1700, haul = sEase((qt - 278) / 26);
+                        const hx = sLerp(p.x + 22, m.x, haul) + side * 34, hy = sLerp(p.y + p.e.h, floor, haul);
+                        const inn = sEase((qt - 256) / 22), out = sEase((qt - 308) / 36);
+                        const x = sLerp(sLerp(edge, hx, inn), edge, out), y = sLerp(sLerp(floor, hy, inn), floor, out);
+                        const moving = qt < 304 || qt > 308;
+                        c.globalAlpha = 1;
+                        sGlyph(c, '♟', x, y - 30 - (moving ? Math.abs(Math.sin(qt * 0.45 + side)) * 9 : 0), 66, col);
+                        if (qt > 275 && qt < 308) sLine(c, [[x - side * 12, y - 32], [x - side * 30, y - 32]], 7, '#fbcfe8');   // grabbing arm
+                    }));
+                    if (qt >= 308) {   // the strike and its shockwave
+                        const u = Math.min(1, (qt - 308) / 36);
+                        c.globalAlpha = 1 - sEase((u - 0.4) / 0.6);
+                        sBeam(c, [[m.x, -200], [m.x, -200 + (floor + 200) * sEase((qt - 308) / 4)]], 250 * (1 - u * 0.7), col);
+                        if (qt >= 312) [1, 0.65].forEach(k => { c.strokeStyle = k < 1 ? '#fff' : col; c.lineWidth = 22 * (1 - u); c.beginPath(); c.ellipse(m.x, floor, 30 + 560 * u * k, 10 + 230 * u * k, 0, 0, 7); c.stroke(); });
+                    }
+                }
+                if (s.id === 'king' && rt >= 61) {
+                    const u = rt - 60, lt = u < 270 ? u % 90 : 90, st = STAGES[stageId];
+                    const fall = Math.pow(Math.min(1, u / 22), 2), bounce = Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 22) / 12))) * 18;
+                    const lift = (1 - fall) * 460 + bounce, fade = sEase(u / 8) * (1 - sEase((u - 265) / 21));
+                    s.fx.forEach(p => {
+                        const x = p.x + 22, y = p.y + 60 - lift;
+                        c.globalAlpha = fade;
+                        for (let i = -3; i < 3; i++) { c.fillStyle = i % 2 ? st.tileA : st.tileB; c.fillRect(x + i * 28, y, 28, 14); c.fillStyle = i % 2 ? st.tileB : st.tileA; c.fillRect(x + i * 28, y - 144, 28, 14); }
+                        [-60, -30, 30, 60].forEach(d => sLine(c, [[x + d, y], [x + d, y - 130]], 5, '#facc15'));
+                        const thud = (u - 22) / 18;   // dust ring when the cage lands
+                        if (thud > 0 && thud < 1) { c.globalAlpha = 1 - thud; c.strokeStyle = '#fff'; c.lineWidth = 8 * (1 - thud); c.beginPath(); c.ellipse(x, p.y + 68, 80 + 90 * sEase(thud), 14 + 16 * thud, 0, 0, 7); c.stroke(); }
+                    });
+                    s.fx.forEach(p => {
+                        const drop = Math.pow(Math.min(1, Math.max(0, (lt - 58) / 22)), 3), hit = Math.sin(Math.PI * Math.min(1, Math.max(0, (lt - 80) / 8)));
+                        c.save(); c.globalAlpha = sEase(lt / 18) * (1 - sEase((lt - 82) / 8));
+                        c.translate(p.x + 22, p.y - 260 - 40 * sEase((lt - 24) / 34) + 290 * drop + hit * 14);
+                        c.scale(1 + hit * 0.18, 1 - hit * 0.18);
+                        sGlyph(c, '♚', 0, 0, 210, '#facc15');
+                        c.restore();
+                    });
+                }
+                c.restore();
+            });
+            const c = baseC;   // shared layers
+            sDrawSpecials(c);
+            cineFront(c);
+            fighters.forEach(f => {
+                if (NET.room || superCine || appState !== 'playing' || f.out || f.respawnTimer > 0) return;
+                const v = f.meter || 0, full = v >= 100;
+                if (full) sGlyph(c, '★', f.x + f.w / 2, f.y - 24, 22, '#facc15');
+            });
+        }
+        function superDrawScreen(c, cw, ch) {
+            const k = cineK(); if (!k) return;
+            const g = c.createRadialGradient(cw / 2, ch / 2, ch * 0.2, cw / 2, ch / 2, Math.max(cw, ch) * 0.65);
+            g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${0.85 * k})`);
+            c.fillStyle = g; c.fillRect(0, 0, cw, ch);
+            c.fillStyle = '#000'; c.fillRect(0, 0, cw, ch * 0.1 * k); c.fillRect(0, ch - ch * 0.1 * k, cw, ch * 0.1 * k);
+        }
+        // ---- Aura farming intro: slow push-in, the piece floats, unbothered ----
+        const baseCamera = vfxCamera;
+        vfxCamera = function (c, cw, ch, scale, offX, offY) {
+            baseCamera(c, cw, ch, scale, offX, offY);
+            const k = cineK(); if (!k) return;
+            const m = sMid(superCine.f), cx = (cw / 2 - offX) / scale, cy = (ch / 2 - offY) / scale;
+            const z = 1 + k * (2.3 + 0.35 * cineT() / CINE);   // keeps creeping in while held
+            c.translate(cx, cy); c.scale(z, z); c.translate(-sLerp(cx, m.x, k), -sLerp(cy, m.y - 14, k));
+        };
+        // Wall half-width over time: [frame, gap]. Two squeezes, a wind-up, then the crush.
+        const ROOK_KEYS = [[130, 330], [150, 55], [170, 250], [190, 45], [218, 340], [228, 350], [240, 0], [252, 0], [272, 330]];
+        function sRookGap(t) {
+            for (let i = 1; i < ROOK_KEYS.length; i++) {
+                const [a, g] = ROOK_KEYS[i - 1], [b, h] = ROOK_KEYS[i];
+                if (t <= b) { const u = Math.max(0, (t - a) / (b - a)); return sLerp(g, h, h < g ? u * u * u : sEase(u)); }
+            }
+            return 330;
+        }
+        function sRookWalls(c, s, rt) { c = cosTintCtx(c, sHue(s.f));
+            const gap = sRookGap(rt), d = sEase((rt - 94) / 36), fade = sEase((rt - 94) / 14) * sEase((284 - rt) / 22);
+            if (fade <= 0) return;
+            [-1, 1].forEach(k => {
+                c.save(); c.globalAlpha = fade;
+                // travel forward out of the giant rook: small and high, then full size on the board
+                c.translate(sLerp(640 + k * 60, s.at.x + k * gap, d), sLerp(250, s.at.y, d));
+                c.scale(k * sLerp(0.08, 1, d), sLerp(0.08, 1, d));
+                const g = c.createLinearGradient(0, 0, 110, 0);
+                g.addColorStop(0, '#cbd5e1'); g.addColorStop(0.12, '#64748b'); g.addColorStop(1, '#0f172a');
+                c.shadowColor = '#93c5fd'; c.shadowBlur = 24; c.fillStyle = g;
+                c.fillRect(0, -330, 100, 330);
+                for (let i = 0; i < 3; i++) c.fillRect(i * 39, -362, 24, 33);
+                c.restore();
+            });
+        }
+        function sRookSky(c, s) { c = cosTintCtx(c, sHue(s.f));
+            const rt = s.t - 1 + sAlpha;
+            if (rt < 30) return;
+            const inn = sEase((rt - 30) / 54), out = Math.pow(Math.min(1, Math.max(0, (rt - 250) / 22)), 3);
+            if (out >= 1) return;
+            const punch = [96, 150, 190, 240].reduce((v, at) => v + (rt >= at ? Math.max(0, 1 - (rt - at) / 18) : 0), 0);
+            const size = sLerp(520, 170, inn) + punch * 14 + out * 250;
+            const y = sLerp(-420, 200, inn) + Math.sin(rt * 0.05) * 7 - out * 600;
+            c.save();
+            c.fillStyle = `rgba(20,6,2,${0.55 * sEase((rt - 30) / 30) * (1 - out)})`; c.fillRect(-3000, -3000, 7000, 7000);
+            const f = s.f, got = cosGotham(f), skin = cosFighterSkin(f);   // exactly what the fighter's own piece wears
+            const body = got ? (f.team === 1 ? '#8ff0ec' : '#3ad4cf') : (cosFill(skin) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6'));
+            c.globalAlpha = sEase((rt - 30) / 20); c.shadowColor = got ? '#38bdf8' : (cosGlow(skin) || f.def.color); c.shadowBlur = 30 + punch * 40;
+            sGlyph(c, '♜', 640, y, size, body);
+            if (rt > 96) for (let i = 0; i < 2; i++) {   // command pulse that summons the walls
+                const u = (rt - 96 - i * 12) / 40;
+                if (u <= 0 || u >= 1) continue;
+                c.globalAlpha = 1 - u; c.strokeStyle = '#fdba74'; c.lineWidth = 10 * (1 - u);
+                c.beginPath(); c.arc(640, y, 60 + u * 700, 0, 7); c.stroke();
+            }
+            c.restore();
+        }
+        function sSky(c, s) { const raw = c; c = cosTintCtx(c, sHue(s.f));
+            const rt = s.t - 1 + sAlpha;
+            if (rt < 25) return;
+            const inn = sEase((rt - 25) / 45), out = Math.pow(Math.min(1, Math.max(0, (rt - SKY[s.id].end + 22) / 20)), 3);
+            if (out >= 1) return;
+            const size = sLerp(520, 170, inn) + out * 250, f = s.f, skin = cosFighterSkin(f);
+            const y = sLerp(-420, QUEEN_SPOT.y, inn) + Math.sin(rt * 0.05) * 7 - out * 700;
+            c.save();
+            c.fillStyle = `rgba(20,2,14,${0.55 * sEase((rt - 25) / 30) * (1 - out)})`; c.fillRect(-3000, -3000, 7000, 7000);
+            if (sTheme(f) === 'gambit') {   // falling pieces: drawn before the queen so they pass behind her
+                const show = sEase((rt - 25) / 25) * (1 - out);
+                raw.save(); raw.shadowColor = '#dc2626'; raw.shadowBlur = 22;
+                for (let i = 0; i < 8; i++) { const u = (rt / 80 + i * 0.125) % 1; raw.globalAlpha = show * Math.sin(Math.PI * u);
+                    sGlyph(raw, '♟♞♝♜♛♚♞♝'[i], QUEEN_SPOT.x - 280 + i * 80, QUEEN_SPOT.y - 220 + u * 300, 34, i % 2 ? '#f8fafc' : '#dc2626'); }
+                raw.restore();
+            }
+            if (sTheme(f) === 'fischer') {   // chess clock face, drawn before the bishop so it sits behind
+                const show = sEase((rt - 25) / 25) * (1 - out), cx = QUEEN_SPOT.x, cy = y;
+                const dot = (px, py, r, col, w) => { raw.strokeStyle = col; raw.lineWidth = w; raw.beginPath(); raw.arc(px, py, r, 0, 7); raw.stroke(); };
+                raw.save(); raw.globalAlpha = show; raw.shadowColor = '#f59e0b'; raw.shadowBlur = 22;
+                dot(cx, cy, 140, '#f59e0b', 6);
+                for (let i = 0; i < 12; i++) { const a = i * 0.524; dot(cx + Math.cos(a) * 122, cy + Math.sin(a) * 122, 4, '#fff7ed', 4); }
+                sLine(raw, [[cx, cy], [cx + Math.cos(rt * 0.12) * 114, cy + Math.sin(rt * 0.12) * 114]], 5, '#fff7ed');
+                raw.restore();
+            }
+            c.shadowColor = cosGlow(skin) || f.def.color; c.shadowBlur = 30;
+            sGlyph(c, SKY[s.id].glyph, QUEEN_SPOT.x, y, size, cosFill(skin) || (f.team === 1 ? '#e0f2fe' : '#ffe4e6'));
+            c.restore();
+        }
+        const baseDrawBack = vfxDrawBack;
+        vfxDrawBack = function (c) {
+            baseDrawBack(c);
+            supers.forEach(s => { if (s.id === 'rook') sRookSky(c, s); if (SKY[s.id]) sSky(c, s); });
+            const k = cineK(); if (!k) return; c = cosTintCtx(c, sHue(superCine.f));
+            const f = superCine.f, t = cineT(), m = sMid(f), col = f.def.color, base = f.y + f.h + 14 * k;
+            c.save(); c.fillStyle = `rgba(2,4,12,${0.8 * k})`; c.fillRect(-3000, -3000, 7000, 7000);
+            c.globalCompositeOperation = 'lighter'; c.globalAlpha = k;
+            const glow = c.createRadialGradient(m.x, m.y, 4, m.x, m.y, 120);
+            glow.addColorStop(0, col + 'aa'); glow.addColorStop(1, col + '00');
+            c.fillStyle = glow; c.fillRect(m.x - 120, m.y - 120, 240, 240);
+            for (let layer = 0; layer < 3; layer++) {   // flowing flame aura
+                const w = 52 - layer * 13, h = (135 - layer * 28) * k;
+                c.fillStyle = layer === 2 ? '#ffffff30' : col + '48';
+                c.beginPath(); c.moveTo(m.x - w, base);
+                for (let i = 1; i < 12; i++) {
+                    const u = i / 12, edge = Math.sin(Math.PI * u);
+                    c.lineTo(m.x - w + 2 * w * u + Math.sin(t * 0.09 + i) * 5, base - edge * h * (0.72 + 0.28 * Math.sin(t * 0.17 + i * 2.3 + layer)));
+                }
+                c.lineTo(m.x + w, base); c.quadraticCurveTo(m.x, base + 16, m.x - w, base); c.fill();
+            }
+            for (let i = 0; i < 3; i++) {   // ground rings
+                const u = (t / 45 + i / 3) % 1;
+                c.globalAlpha = k * (1 - u); c.strokeStyle = col; c.lineWidth = 3 * (1 - u);
+                c.beginPath(); c.ellipse(m.x, base, 20 + u * 95, 5 + u * 20, 0, 0, Math.PI * 2); c.stroke();
+            }
+            c.restore();
+        };
+        function cineFront(c) {
+            const k = cineK(); if (!k) return; c = cosTintCtx(c, sHue(superCine.f));
+            const f = superCine.f, t = cineT(), m = sMid(f), col = f.def.color, id = f.id;
+            c.save(); c.globalAlpha = k;
+            for (let i = 0; i < 22; i++) {   // rising embers
+                const u = (t / 60 + i * 0.137) % 1;
+                c.globalAlpha = k * Math.sin(Math.PI * u); c.fillStyle = i % 4 ? col : '#fff';
+                c.beginPath(); c.arc(m.x + Math.sin(i * 7.3) * 55 + Math.sin(t * 0.05 + i) * 6, f.y + f.h + 10 - u * 130, 1 + (i % 3) * 0.7, 0, 7); c.fill();
+            }
+            c.globalAlpha = k * sEase((t - 30) / 20);
+            if (id === 'bishop') { c.strokeStyle = '#fef9c3'; c.lineWidth = 3; c.beginPath(); c.ellipse(m.x, f.y - 14, 22, 6, 0, 0, 7); c.stroke(); }
+            c.restore();
+        }
+        // ---- Frame interpolation: glide between 60Hz steps on any refresh rate ----
+        const baseRender = render;
+        render = function () {
+            const a = paused ? 1 : Math.min(1, stepAccumulator / STEP_MS), now = performance.now();
+            sDt = paused ? 0 : Math.min(3, (now - sLast) / STEP_MS); sLast = now; sAlpha = a;
+            const undo = [];
+            const lerp = o => {
+                if (o.px === undefined || Math.abs(o.x - o.px) + Math.abs(o.y - o.py) > 90) return;   // don't smear respawns
+                undo.push([o, o.x, o.y]); o.x = sLerp(o.px, o.x, a); o.y = sLerp(o.py, o.y, a);
+            };
+            if (appState === 'playing' && !superCine && !hitstop && !NET.room) { fighters.forEach(lerp); particles.forEach(lerp); }
+            if (superCine) { const f = superCine.f; undo.push([f, f.x, f.y]); f.y -= cineK() * (14 + 3 * Math.sin(cineT() * 0.07)); }
+            supers.forEach(s => {
+                if ((s.id !== 'rook' && !SKY[s.id]) || superCine) return;
+                const f = s.f, rt = s.t - 1 + a;
+                undo.push([f, f.x, f.y]);
+                if (SKY[s.id]) {
+                    const end = SKY[s.id].end;
+                    if (rt > 25 && rt < end - 20) { f.out = true; undo.push([f, f.x, f.y, true]); }
+                    else if (rt <= 25) f.y -= 900 * Math.pow(Math.max(0, (rt - 5) / 20), 3);
+                    else f.y -= 900 * Math.pow(Math.max(0, (end - rt) / 20), 3);
+                    return;
+                }
+                if (rt > 30 && rt < 262) { f.out = true; undo.push([f, f.x, f.y, true]); }
+                else if (rt <= 30) f.y += 10 * Math.sin(Math.PI * Math.min(1, rt / 9)) - 900 * Math.pow(Math.max(0, (rt - 8) / 22), 3);
+                else f.y -= 900 * Math.pow(Math.max(0, (290 - rt) / 28), 3);
+            });
+            baseRender();
+            undo.reverse().forEach(([o, x, y, hid]) => { o.x = x; o.y = y; if (hid) o.out = false; });
+        };
+
         function loop(now) {
             if (typeof now !== 'number') now = performance.now();
             if (!lastFrameTime) lastFrameTime = now;
@@ -13799,10 +14521,10 @@
                 const sec = (title, cls, rows) => `<div class="space-y-1.5"><div class="${cls}">${title}</div>${rows.map(r => `<div>${r}</div>`).join('')}</div>`;
                 return sec('PLAYER 1', 'text-sky-400', [
                     kbd(L('KeyA') + ' / ' + L('KeyD')) + ' MOVE', kbd(L('Space')) + ' JUMP / LEDGE HOP', kbd(L('KeyW') + ' + ' + L('KeyF')) + ' UPWARD STRIKE',
-                    kbd(L('KeyS')) + ' DROP / FAST FALL', kbd(L('KeyF')) + ' LIGHT ATK / LEDGE ATK', kbd(L('KeyG')) + ' SPECIAL MOVE', kbd(L('KeyH')) + ' BLOCK / PARRY'
+                    kbd(L('KeyS')) + ' DROP / FAST FALL', kbd(L('KeyF')) + ' LIGHT ATK / LEDGE ATK', kbd(L('KeyG')) + ' SPECIAL MOVE', kbd(L('KeyH')) + ' BLOCK / PARRY', kbd('J') + ' SUPER (FULL METER)'
                 ]) + sec('PLAYER 2 / AI TARGET', 'text-rose-400', [
                     kbd(L('ArrowLeft') + ' / ' + L('ArrowRight')) + ' MOVE', kbd(L('ArrowUp')) + ' JUMP / LEDGE HOP', kbd(L('ArrowUp') + ' + ' + L('KeyK') + '/1') + ' UPWARD STRIKE',
-                    kbd(L('ArrowDown')) + ' DROP / FAST FALL', kbd(L('KeyK')) + ' / ' + kbd('1') + ' LIGHT ATK', kbd(L('KeyL')) + ' / ' + kbd('2') + ' SPECIAL', kbd(L('Semicolon')) + ' / ' + kbd('3') + ' BLOCK / PARRY'
+                    kbd(L('ArrowDown')) + ' DROP / FAST FALL', kbd(L('KeyK')) + ' / ' + kbd('1') + ' LIGHT ATK', kbd(L('KeyL')) + ' / ' + kbd('2') + ' SPECIAL', kbd(L('Semicolon')) + ' / ' + kbd('3') + ' BLOCK / PARRY', kbd("'") + ' SUPER (2 PLAYER)'
                 ]);
             }
             function refreshHelp() {
@@ -13859,6 +14581,53 @@
             });
             refreshHelp();
         })();
+</script>
+<canvas id="frost-snow" hidden></canvas>
+<script>
+/* frosty theme snow: layered depth, gusting wind, a few real snowflakes */
+(() => {
+    const cv = document.getElementById('frost-snow'), c = cv.getContext('2d');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const flakes = Array.from({ length: 170 }, (_, i) => {
+        const z = Math.pow(Math.random(), 1.8);   // 0 far, 1 near; most are far
+        return { x: Math.random(), y: Math.random(), z, star: i % 11 === 0, ph: Math.random() * 7, spin: Math.random() - 0.5 };
+    });
+    let last = 0;
+    function tick(now) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(0.05, (now - last) / 1000); last = now;
+        const lobby = document.getElementById('lobby-screen');
+        const on = document.documentElement.dataset.theme === 'frosty' && lobby && !lobby.classList.contains('hidden') && !still.matches;
+        cv.hidden = !on;
+        if (!on) return;
+        const w = innerWidth, h = innerHeight, t = now / 1000;
+        if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+        c.clearRect(0, 0, w, h);
+        const wind = 18 + 30 * Math.sin(t * 0.23) * Math.sin(t * 0.11);
+        for (const f of flakes) {
+            f.y += (28 + f.z * 90) * dt / h;
+            f.x += (wind * (0.3 + f.z) + Math.sin(t * 1.3 + f.ph) * 14) * dt / w;
+            if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+            f.x = (f.x + 1) % 1;
+            const x = f.x * w, y = f.y * h;
+            c.globalAlpha = 0.35 + f.z * 0.6;
+            if (f.star) {
+                const r = 5 + f.z * 7, a = t * f.spin * 2 + f.ph;
+                c.strokeStyle = '#fff'; c.lineWidth = 1.4; c.beginPath();
+                for (let k = 0; k < 6; k++) {
+                    const q = a + k * Math.PI / 3, px = x + Math.cos(q) * r, py = y + Math.sin(q) * r, mx = x + Math.cos(q) * r * 0.6, my = y + Math.sin(q) * r * 0.6;
+                    c.moveTo(x, y); c.lineTo(px, py);
+                    for (const d of [-0.8, 0.8]) { c.moveTo(mx, my); c.lineTo(mx + Math.cos(q + d) * r * 0.32, my + Math.sin(q + d) * r * 0.32); }
+                }
+                c.stroke();
+            } else {
+                c.fillStyle = f.z > 0.5 ? '#fff' : '#cfeaff';
+                c.beginPath(); c.arc(x, y, 0.8 + f.z * 2.8, 0, 7); c.fill();
+            }
+        }
+    }
+    requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>
